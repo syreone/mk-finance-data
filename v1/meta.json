@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-24T16:58:34Z",
+  "generated_at": "2026-12-24T17:01:42Z",
   "sources": [
     {
       "id": "ckb-firm-loans",
@@ -11,7 +11,7 @@
       "offers": 5,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -23,7 +23,7 @@
       "offers": 57,
       "rejected": 0,
       "skipped": 9,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -35,7 +35,7 @@
       "offers": 1,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -47,7 +47,7 @@
       "offers": 176,
       "rejected": 0,
       "skipped": 48,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -59,7 +59,7 @@
       "offers": 3,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -119,7 +119,7 @@
       "offers": 7,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -131,7 +131,7 @@
       "offers": 1,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     },
     {
@@ -140,10 +140,10 @@
       "url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9E%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82_-_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D0%B2%D0%B8%D0%BD%D0%B3_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B2%D0%BE_%D0%B4%D0%B5%D0%BD%D0%B0%D1%80%D0%B8.aspx",
       "runs_on": "github",
       "status": "ok",
-      "offers": 11,
+      "offers": 12,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-24T14:20:40Z",
+      "last_success": "2026-12-24T17:01:26Z",
       "error": null
     }
   ],
