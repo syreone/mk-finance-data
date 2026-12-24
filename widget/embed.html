@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Камати: mk-finance-data</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; padding: .5rem; font: 1rem/1.5 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<script type="module">
+import "./mk-rates.js";
+const widget = document.createElement("mk-rates");
+const query = new URLSearchParams(location.search);
+for (const name of ["kind", "segment", "currency", "term", "limit"]) {
+  if (query.has(name)) widget.setAttribute(name, query.get(name));
+}
+document.body.append(widget);
+</script>
+</body>
+</html>
