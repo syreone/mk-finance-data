@@ -22,6 +22,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "За поддршка на женското претприемништво, зелени инвестиции и дигитализација. Фиксна годишна каматна стапка до 3,5%. Износот на кредитната линија е 50 милиони евра.",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "зелени инвестиции",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -53,6 +57,8 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "За производство, преработка и извоз на земјоделски производи и нивни преработки. Каматна стапка од 4% до 6,5% годишно.",
+    "purposes": null,
+    "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -84,6 +90,11 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Кредити за инвестиции во проекти и кредити за обртни средства со позитивен придонес врз креирањето на нови работни места во микро, мали и средни претпријатија. Камата до 2,5% фиксна, годишна.",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "Кредити за инвестиции во проекти и кредити за обртни средства",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -115,6 +126,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Kредити за дигитализација и дигитална трансформација за инвестиции за поддршка на микро и МСП. Каматна стапка до 2,9% годишно.",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "за инвестиции за поддршка на микро и МСП",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -146,6 +161,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Kредити за енергетска ефикасност и обновливи извори на енергија за поддршка на микро, МСП, ТП и занаетчии за инвестиции од средства на РБСМ. Каматна стапка до 2,9% годишно.",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "за инвестиции од средства на РБСМ",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -177,6 +196,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Кредити за финансирање на инвестиции во основни средства на приватни трговски друштва. 1,95% каматна стапка, годишно.",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "финансирање на инвестиции во основни средства",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -208,6 +231,11 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "За трајни обртни средства и инвестиции за МСП со над 51% во приватна сопственост. Фиксна годишна каматна стапка до 3,2%, а варијабилна годишна стапка 3М ЕУРИБОР + до 3,75%.",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "За трајни обртни средства и инвестиции",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,

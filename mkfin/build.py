@@ -202,6 +202,8 @@ EXAMPLE_OFFER = {
     "secured": True,
     "salary_in_bank": True,
     "conditions": "3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период",
+    "purposes": None,
+    "purpose_text": None,
     "apr_published": 3.4,
     "apr_published_too_low": True,
     "apr_estimate": {
@@ -224,6 +226,16 @@ ONE_RATE = {
     "apr_published": None,
     "apr_published_too_low": None,
     "apr_estimate": None,
+}
+FOR_FIRMS = {
+    **ONE_RATE,
+    "product": "Кредит за бизнисот",
+    "rate": 5.0,
+    "term_max_months": 60,
+    "salary_in_bank": None,
+    "purposes": ["investment", "working_capital"],
+    "purpose_text": "за финансирање на работен капитал или инвестициони потреби",
+    "source": "example-firm-loans",
 }
 EXAMPLE_CHANGE = {
     "id": "0123456789ab",
@@ -319,12 +331,10 @@ def openapi(with_grants: bool) -> str:
     add("institutions.json", "Every licensed institution", "Institution", EXAMPLE_INSTITUTION)
     add("loans.json", "All current loan offers", "Offer", EXAMPLE_OFFER)
     for segment in SEGMENTS["loan"]:
-        add(
-            f"loans/{segment}.json",
-            f"Current loan offers, {segment}",
-            "Offer",
-            EXAMPLE_OFFER | {"segment": segment, "id": f"example-loan-{segment}"},
-        )
+        example = EXAMPLE_OFFER | {"segment": segment, "id": f"example-loan-{segment}"}
+        if segment == "firm":
+            example |= FOR_FIRMS
+        add(f"loans/{segment}.json", f"Current loan offers, {segment}", "Offer", example)
     deposit = {
         **EXAMPLE_OFFER,
         **ONE_RATE,

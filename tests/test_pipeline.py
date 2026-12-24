@@ -457,6 +457,61 @@ def test_command_line(store, make_fetcher, monkeypatch, capsys):
     assert cli.main([*root, "build", "--data-only"]) == 0
 
 
+def test_a_lost_purpose_phrase_goes_to_the_review_request(store, make_fetcher, monkeypatch):
+    """The commands of scripts/daily.sh, on the day a phrase is gone from ЦКБ's page."""
+    offer_id = "ckb-loan-firm-rast"
+    phrase = "Финансирање инвестиции, набавка на опрема и транспортни средства"
+    page = {"handler": answer, "now": NOW}
+
+    def reworded(request):
+        text = answer(request)
+        if "ccbank.mk" not in request.url.host:
+            return text
+        return httpx.Response(200, text=text.text.replace(phrase, "Развој на бизнисот"))
+
+    monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher(page["handler"]))
+    monkeypatch.setattr(cli, "_now", lambda: page["now"])
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    def mkfin(*command):
+        assert cli.main(["--root", str(store.root), *command]) == 0
+
+    def published():
+        items = json.loads((store.root / "v1/loans/firm.json").read_text("utf-8"))["items"]
+        return next(i for i in items if i["id"] == offer_id)
+
+    mkfin("run", "--accept-changes")
+    before = published()
+    assert (before["purposes"], before["purpose_text"]) == (["investment"], phrase)
+
+    page |= {"handler": reworded, "now": LATER}
+    for command in ("fetch", "validate", "build"):
+        mkfin(command)
+    # main: the offer stays as it was and is not confirmed, the others are.
+    assert published() == before
+    assert {o.checked_at for o in store.offers() if o.id != offer_id} == {LATER}
+    assert store.changes() == []
+    # the request, and the run report, name what was lost.
+    for name in ("pull_request.md", "report.md"):
+        body = (store.out / name).read_text("utf-8")
+        assert "condition: purposes | investment | –" in body
+        row = next(line for line in body.splitlines() if phrase in line)
+        assert offer_id in row and "| investment |" in row and before["source_url"] in row
+
+    # the review branch: merging it is what removes the purpose.
+    mkfin("build", "--accept-changes", "--stamp", "keep")
+    after = published()
+    assert (after["purposes"], after["purpose_text"]) == (None, None)
+    (entry,) = store.changes()
+    assert (entry.type, entry.field, entry.old, entry.new) == (
+        "condition",
+        "purposes",
+        "investment",
+        None,
+    )
+    assert "промени намената за „Бизнис кредит – Раст“" in entry.text_mk
+
+
 # --- where each source is read ---
 
 NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}

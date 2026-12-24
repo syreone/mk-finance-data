@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1",
-  "generated_at": "2026-12-24T14:20:58Z",
+  "schema_version": "1.2",
+  "generated_at": "2026-12-24T16:58:34Z",
   "sources": [
     {
       "id": "ckb-firm-loans",
@@ -149,7 +149,7 @@
   ],
   "counts": {
     "institutions": 22,
-    "loans": 93,
+    "loans": 94,
     "deposits": 353,
     "leasing": 0,
     "stale": 0,

@@ -122,6 +122,16 @@ class Offer(Model):
         default=None, description="True if the terms need a salary or pension paid into the bank"
     )
     conditions: str | None = Field(default=None, description="Conditions as the source words them")
+    purposes: list[Literal["investment", "working_capital"]] | None = Field(
+        default=None,
+        min_length=1,
+        description="What the whole of a firm loan may be used for, if the bank's own page says "
+        "so. A capped share does not count; liquidity counts as working_capital. null: the page "
+        "does not say, or it is not a firm loan",
+    )
+    purpose_text: str | None = Field(
+        default=None, description="The phrase on the bank's page that proves purposes"
+    )
     apr_published: float | None = Field(
         default=None,
         description="ЕКС as published. For household loans: what the bank reports to НБРМ, which "
@@ -142,6 +152,14 @@ class Offer(Model):
     def _segment_fits_kind(self) -> Offer:
         if self.segment not in SEGMENTS[self.kind]:
             raise ValueError(f"segment {self.segment!r} does not fit kind {self.kind!r}")
+        return self
+
+    @model_validator(mode="after")
+    def _purposes_need_proof(self) -> Offer:
+        if (self.purposes is None) != (self.purpose_text is None):
+            raise ValueError("purposes and purpose_text go together")
+        if self.purposes and len(set(self.purposes)) != len(self.purposes):
+            raise ValueError("a purpose is listed twice")
         return self
 
 

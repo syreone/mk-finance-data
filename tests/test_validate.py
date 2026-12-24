@@ -70,6 +70,19 @@ def test_a_combined_rate_may_start_above_the_yearly_cost(make_offer):
     assert problems(offer, NOW) == []
 
 
+def test_a_purpose_needs_its_phrase(make_offer):
+    make_offer(segment="firm", purposes=["investment"], purpose_text="за инвестиции")
+    for values in (
+        {"purposes": ["investment"]},
+        {"purpose_text": "за инвестиции"},
+        {"purposes": [], "purpose_text": "за инвестиции"},
+        {"purposes": ["housing"], "purpose_text": "за стан"},
+        {"purposes": ["investment", "investment"], "purpose_text": "за инвестиции"},
+    ):
+        with pytest.raises(ValidationError):
+            make_offer(segment="firm", **values)
+
+
 def test_required_fields_and_segments(make_offer):
     with pytest.raises(ValidationError):
         make_offer(segment="term")

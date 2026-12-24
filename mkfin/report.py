@@ -33,6 +33,28 @@ def changes_table(entries: list[Change]) -> str:
     return "\n".join(lines)
 
 
+def lost_purposes(diff: Difference) -> list[str]:
+    """Loans whose page no longer has the phrase that proves their published purpose."""
+    lost = [old for old, new in diff.changed if old.purpose_text and not new.purpose_text]
+    if not lost:
+        return []
+    return [
+        "",
+        "## Purpose phrases that are gone from the bank's page",
+        "",
+        "Merging publishes these loans without a purpose. If the page only words it differently, "
+        "do not merge: update the phrase in `mkfin/sources/firm_pages.py`.",
+        "",
+        "| Offer | Published purpose | Lost phrase | Source |",
+        "| --- | --- | --- | --- |",
+        *(
+            f"| {_offer(o)} | {', '.join(o.purposes)} | „{_cell(o.purpose_text)}“ "
+            f"| [page]({o.source_url}) |"
+            for o in lost
+        ),
+    ]
+
+
 def pull_request(diff: Difference, reading: Reading, institutions: dict[str, Institution]) -> str:
     entries = to_entries(diff, institutions, reading.started_at.date())
     return "\n".join(
@@ -41,6 +63,7 @@ def pull_request(diff: Difference, reading: Reading, institutions: dict[str, Ins
             "published data. Compare each row with its source, then merge to publish.",
             "",
             changes_table(entries),
+            *lost_purposes(diff),
             "",
             "- [ ] Every new value matches its source page",
             "",
@@ -175,5 +198,5 @@ def run_report(store: Store, reading: Reading, diff: Difference) -> str:
         ]
     if diff.needs_review and store.offers():
         entries = to_entries(diff, store.institutions(), reading.started_at.date())
-        lines += ["", "## Waiting for review", "", changes_table(entries)]
+        lines += ["", "## Waiting for review", "", changes_table(entries), *lost_purposes(diff)]
     return "\n".join(lines) + "\n"

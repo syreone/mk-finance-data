@@ -79,6 +79,10 @@ Every list is `{schema_version, license, attribution, count, items}`. One offer:
 - `rate` is the yearly nominal rate in percent. `rate_qualifier` says how to read it: `exact`, `range` (up to `rate_max`) or `up_to` (the page only gives a ceiling).
 - `rate_type`: `fixed`, `variable`, or `combined` (fixed at first, then variable). For combined loans `rate` is the first period; `conditions` has the rest, in the institution's words.
 - `rate_fixed_months` and `rate_later` are the fixed period and the rate after it, read from `conditions`. `rate_later_status` says what was found: `stated`, `minimum` (the conditions give only the lowest value it can have) or `not_parsed`. What the conditions do not say clearly stays `null`; it is never guessed.
+- `purposes` says what a firm loan is for: `investment`, `working_capital` or both. `purpose_text` is the phrase on the bank's page that proves it. Liquidity („ликвидност“) counts as working capital.
+  - **A purpose counts only if the whole loan can be used for it.** A capped share does not count: a loan of which at most 30% may go to working capital is `["investment"]`.
+  - If the terms on a page differ by purpose, each purpose we publish is an offer of its own.
+  - `null` means that the page does not say, or that it is not a firm loan. It is never guessed.
 - `fees`: `null` means the source does not say, `[]` means it says there are none.
 - `apr_published` is the ЕКС/СВТ (annual percentage rate) as published. For household loans it is what banks report to НБРМ, and it can differ from the СВТ on the bank's own page. `apr_estimate` is ours.
 - `apr_published_too_low` is `true` when `apr_published` is more than 0.1 below our ЕКС for the loan's two rates. Then compare loans by `apr_estimate.value`. `null` means it was not checked, or cannot be told.
@@ -137,6 +141,7 @@ The daily workflow and the local job take the same steps:
 1. **Nothing changed:** the new dates and market series are committed to `main`.
 2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it.
    The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
+   If the phrase that proves a loan's purpose is gone from the bank's page, the request names the lost phrase. Merging it publishes the loan without a purpose; if the bank only changed the wording, the phrase in `firm_pages.py` is updated instead.
 3. **A source fails:** its data stays as it was. For a bank page an issue "Source failing: …" opens; an НБРМ source is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
@@ -227,7 +232,7 @@ make serve     # the site at http://localhost:8000
 
 1. Add it to `data/institutions.yaml` with its name as in the register and the register's address.
 2. Read its `robots.txt` and terms. If automated reading is not allowed, or there is no rate to read, set `collection: manual` with a `manual_reason` and copy a file in `data/manual/`.
-3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page, a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
+3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
 4. Save a trimmed copy of the page in `tests/fixtures/` and test the values against it.
 
 ## Design decisions

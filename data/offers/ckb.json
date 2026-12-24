@@ -22,6 +22,8 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "исплата на камата со истек на депозитот, можност за предвремено разорочување но без исплата на камата, можност за превремено повлекување средства но без исплата на камата, без можност за дополнителна уплата на средства",
+    "purposes": null,
+    "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -53,6 +55,8 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "исплата на камата со истек на депозитот, можност за предвремено разорочување но без исплата на камата, можност за превремено повлекување средства но без исплата на камата, без можност за дополнителна уплата на средства",
+    "purposes": null,
+    "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -84,6 +88,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "Финансирање инвестиции, набавка на опрема и транспортни средства",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": null,
@@ -115,6 +123,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": {
@@ -151,6 +163,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "поддршка на моменталната ликвидност",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": {
@@ -187,6 +203,11 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "Обртни средства потребни за тековната работа на претпријатието и инвестиции",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": {
@@ -223,6 +244,10 @@
     "secured": null,
     "salary_in_bank": null,
     "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": {

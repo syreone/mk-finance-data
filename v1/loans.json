@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "license": "CC-BY-4.0",
   "attribution": "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0",
-  "count": 93,
+  "count": 94,
   "items": [
     {
       "id": "halk-loan-general-mkd-fixed-95m-unsecured-salary-4ec76d",
@@ -27,6 +27,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Кредитобарателот треба да е примател на плата во Халкбанка АД Скопје последни 6 месеци. кредитна способност до 50% од месечните примања",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.04,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -63,6 +65,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Кредитна способност до 50% од месечните примања 1) апликативен трошок 500 МКД 2) 450 МКД за проверка во МКБ 3) Задолжителна полиса од смрт од несреќен случај, покриеност на кредитот во случај на траен инвалидитетнад 50% за кредитокорисникот, невработеност и боледување од Халк Осигурување АД Скопје или животно осигурување",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.57,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -99,6 +103,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Фиксна каматна стапка 5,4% за цел период кредитна способност до 40% од месечните примања апликативен трошок 500 МКД 450 МКД за проверка во МКБ и надомест за обработка 2.000 мкд годините на старост и рокот на кредитот да не надминуваат 75 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.95,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -130,6 +136,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Кредитна способност до 50% од месечните примања 1) апликативен трошок 500 МКД 2) 450 МКД за проверка во МКБ 3) Задолжителна полиса од смрт од несреќен случај, покриеност на кредитот во случај на траен инвалидитетнад 50% за кредитокорисникот, невработеност и боледување од Халк Осигурување АД Скопје или Tрошок за полиса за животно осигурување издадена од Триглав Осигурување – Живот АД Скопје со можност за еднократна и месечна уплата на премија за животно осигурување (висината на трошокот за полисата е во зависност од тарифата на Триглав Осигурување- живот АД Скопје и индивидуалните параметри на кредитокорисникот).",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.09,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -166,6 +174,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Кредитобарателот треба да е примател на плата во Халкбанка АД Скопје последни 6 месеци. Кредитобарателот треба да користи електронско банкарство.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.7,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -202,6 +212,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Фиксна каматна стапка 5,2% за цел период кредитна способност до 40% од месечните примања апликативен трошок 500 МКД 450 МКД за проверка во МКБ годините на старост и рокот на кредитот да не надминуваат 75 години. Трошок за полиса за животно осигурување издадена од Триглав Осигурување",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.43,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -238,6 +250,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Каматна стапка со плата/пензија во Халкбанк: Почнувајќи од 5% до 5,4% фиксна каматна стапка за првите 5 години, Варијабилна каматната каматна стапка дефинирана како : 1,15пп + референтната стапка за пресметување на стапката на законската казнена камата која во моментов изнесува 4,25% (5,4% номинална годишна), не пониско од 6,5% за остатокот од периодот. Кредитна способност до 50% од месечните примања Tрошок за полиса за животно осигурување издадена од Триглав Осигурување – Живот АД Скопје со можност за еднократна и месечна уплата на премија за животно осигурување (висината на трошокот за полисата е во зависност од тарифата на Триглав Осигурување- живот АД Скопје и индивидуалните параметри на кредитокорисникот).",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.12,
       "apr_published_too_low": false,
       "apr_estimate": {
@@ -274,6 +288,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Каматна стапка со плата/пензија во Халкбанк: Почнувајќи од 5,2% до 5,6% фиксна каматна стапка за првите 5 години, Варијабилна каматната каматна стапка дефинирана како : 1,15пп + референтната стапка за пресметување на стапката на законската казнена каматакоја во моментов изнесува 4,25% (5,40% номинална годишна), не пониско од 6,5% за остатокот од периодот. Кредитна способност до 50% од месечните примања",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.45,
       "apr_published_too_low": false,
       "apr_estimate": {
@@ -310,6 +326,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Каматна стапка: Фиксна каматна стапка за целиот период на отплата за електрични или хибридни возила од 4,5% или Фиксна каматна стапка за целиот период на отплата за останати автомобили од 4,9% Кредитна способност: до 45% од месечни примања",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.04,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -346,6 +364,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Резиденти на РСМ во редовен работен однос Минимум 6 месеци непрекинат работен стаж за лица вработени на неопределено време Минимум 12 месеци непрекинат работен стаж за лица вработени на определено време",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.29,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -382,6 +402,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "ЕКО ДРАЈВ е кредит наменет за купување ново или половно хибридно или целосно електрично возило старо до пет години, обезбедувајќи поволни услови за инвестиција во поодржлива мобилност.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.23,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -418,6 +440,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Резиденти на РСМ во редовен работен однос Минимум 6 месеци непрекинат работен стаж за лица вработени на неопределено време Минимум 12 месеци непрекинат работен стаж за лица вработени на определено време",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.29,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -454,6 +478,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "ЕКО ДРАЈВ е кредит наменет за купување ново или половно хибридно или целосно електрично возило старо до пет години, обезбедувајќи поволни услови за инвестиција во поодржлива мобилност.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.23,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -490,6 +516,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Договор за гаранција со извршна клаузула Хипотека на недвижен имот на територијата на РСМ до 75% од проценетата вредност Имотен лист Полиса со винкулација во корист на Банката",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.21,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -521,6 +549,8 @@
       "secured": false,
       "salary_in_bank": false,
       "conditions": "Без задолжително осигурување",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 10.2,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -557,6 +587,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Зелен потрошувачки со животно осигурување за рок на отплата до 120 м. со осигурување незгода: 7% за рок на отплата до 95 м. со осигурување незгода: 4,9% за рок на отплата до 95 м. со животно осигурување: 4,7%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.41,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -593,6 +625,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Зелен потрошувачки (ГЕФФ 3) со осигурување на живот",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 8.82,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -629,6 +663,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Хипотекарен зелен (ГЕФФ 3) со животно осигурување, фиксна камата за првите 60м. После 60 месеци, варијабилна за остатокот од периодот: 5,5 п.п. + 6 м. ЕУРИБОР",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.75,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -660,6 +696,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "дополнителни услови: дозволено пречекорување. Важност на промотивен период до 31.12.2026.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.03,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -696,6 +734,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Понудата се однесува за автомобилски кредит. Каматна стапка за неприматели на плата изнесува 6.9%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.41,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -732,6 +772,8 @@
       "secured": false,
       "salary_in_bank": false,
       "conditions": "7,50% - фиксна непроменлива во текот на целиот период на отплата (СВТ 7,82%)",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.82,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -768,6 +810,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување или осигурување во случај на неможност за враќање на кредит за вработени и осигурување од незгода на пензионери",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 8.36,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -804,6 +848,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "7,50% - фиксна непроменлива во текот на целиот период на отплата (СВТ 7,82%)",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.82,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -840,6 +886,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Без полиса за осигурување",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 8.36,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -876,6 +924,8 @@
       "secured": false,
       "salary_in_bank": false,
       "conditions": "8,50% (НРКС+5.85%, минимум 8,50) – за неприматели на плата/пензија",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.52,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -907,6 +957,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "6,90% (НРКС+4.25%, минимум 6,90%) – за приматели на плата/пензија",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.1,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -938,6 +990,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "*8,00% фиксна непроменлива за првите пет години *8,50% (6 месечен Еурибор + 4,976% минимум 8,50%)* променлива за останатиот период согласност со Одлуката за каматни стапки на Силк Роуд Банка АД Скопје",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 8.51,
       "apr_published_too_low": false,
       "apr_estimate": {
@@ -974,6 +1028,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "До 600 000 МКД - без жиранти, со административна забрана од платата на корисникот на кредитот. Над 600 000 МКД - солемнизација на Договорот за кредит на Нотар и административна забрана од платата на корисникот на кредит/жирант. Дополнително задолжително обезбедување независно од износот од кредитот е полиса за животно/неживотно осигурување од ВИНЕР ЛАЈФ АД Скопје или Македонија Осигурување Виена Иншуренс Груп АД Скопје Кредитно неживотно осигурување со еднократна премија е наменето за вработени во компании од приватен сектор за износи на кредит до 600.000 МКД. Кредитно животно осигурување со еднократна премија за износи на кредит до 600.000 МКД е наменето за вработени во ЈП и Буџетски корисници. За износи над 600.000 МКД, премијата за кредитно животно осигурување е месечна и се пресметува за цело времетраење на кредитот и е наменета за вработени во ЈП, Буџетски корисници и компании од приватен сектор. *Административен трошок 2500 МКД; Трошок за апликација 700 МКД; Tрошок за проверка во Македонското кредитно биро во висина од 450 МКД",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.19,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1010,6 +1066,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Со осигурување од незгода. Потоа променлива стапка 8.55%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.7,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1041,6 +1099,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива стапка 7.65%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.2,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1072,6 +1132,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Со осигурување од незгода. Потоа променлива стапка 7.65%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 7.11,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1103,6 +1165,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива 5.65%. За купување на деловен простор",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.34,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1134,6 +1198,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива стапка 6.25%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.73,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1165,6 +1231,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива 5.65%. За купување на градежно земјиште",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.59,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1196,6 +1264,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива 5.65%. За клиенти корисници на станбен кредит во Банката.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.62,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1227,6 +1297,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "СМАРТ без ризико животно осигурување; 5,20% фиксна во првите 2 години, 7,85% (НРКС + 5,20 процентни поени) променлива од третата година од отплатата до целосната отплата на кредитот.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.37,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1263,6 +1335,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "ВИП без ризико животно осигурување; 5,00% фиксна во првите 2 години, 7,85% (НРКС + 5,20 процентни поени) променлива од третата година од отплатата до целосната отплата на кредитот.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.35,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1299,6 +1373,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "СМАРТ со ризико животно осигурување; 5,00% фиксна во првите 2 години, 7,65% (НРКС + 5,00 процентни поени) променлива од третата година од отплатата до целосната отплата на кредитот.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.35,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1335,6 +1411,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "ВИП со ризико животно осигурување; 4,80% фиксна во првите 2 години, 7,65% (НРКС + 5,00 процентни поени) променлива од третата година од отплатата до целосната отплата на кредитот.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.14,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1371,6 +1449,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Промо ФИКС ВИП со или без ризико животно осигурување - во промотивен период до 31.01.2027 година",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.1,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1407,6 +1487,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Промо ФИКС СМАРТ без ризико животно осигурување - во промотивен период до 31.01.2027 година",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.05,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1443,6 +1525,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "Промо ФИКС СМАРТ со ризико животно осигурување - во промотивен период до 31.01.2027 година",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.52,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1479,6 +1563,8 @@
       "secured": false,
       "salary_in_bank": true,
       "conditions": "ЗЕЛЕН КРЕДИТ со 30% грант обезбеден со меница; 5,30% фиксна во првите 3 години, односно 6,90% фиксна каматна стапка во останатиот период од отплатата.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 6.66,
       "apr_published_too_low": false,
       "apr_estimate": {
@@ -1515,6 +1601,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "ЗЕЛЕН КРЕДИТ со 30% грант обезбеден со депозит.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.7,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1551,6 +1639,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "ЗЕЛЕН КРЕДИТ со 30% грант обезбеден со хипотека; 4,30% фиксна во првите 3 години односно 6,95% променлива (НРКС + 4,30) во останатиот период.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.67,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1587,6 +1677,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Хипотекарен кредит со ризико животно осигурување; 4,20% фиксна во првите 5 години, 5,596% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.3,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1623,6 +1715,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Хипотекарен кредит без ризико животно осигурување; 4,40% фиксна во првите 5 години, 5,796% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.62,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1659,6 +1753,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Наменски хипотекарен кредит со ризико животно осигурување - во промотивен период до 28.02.2027 година 3,10% фиксна во првите 5 години, 5,596% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.16,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1695,6 +1791,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Наменски хипотекарен кредит без ризико животно осигурување - во промотивен период до 28.02.2027 година 3,30% фиксна во првите 5 години, 5,796% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.48,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -1731,6 +1829,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Финансирање инвестиции, набавка на опрема и транспортни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1762,6 +1864,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1798,6 +1904,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "поддршка на моменталната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1834,6 +1944,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековната работа на претпријатието и инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1870,6 +1985,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1915,6 +2034,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Стапката е 6-месечен ЕУРИБОР плус маржа; повисока за рок над 36 месеци",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "за финансирање на работен капитал или инвестициони потреби",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -1951,6 +2075,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимално сопствено учество 20%; грејс-период до 12 месеци",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "инвестиции во нова опрема, проширување на капацитетите, подобрување на ликвидноста",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -1982,6 +2111,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За обновливи извори на енергија, енергетска ефикасност и модернизација",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "наменета за проекти поврзани со обновливи извори на енергија, енергетска ефикасност и модернизација на деловните процеси. Со ваквите инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2018,6 +2151,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Задолжително сопствено учество 20%; грејс-период до 12 месеци",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "набавка на опрема, изградба, модернизација и други инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2054,6 +2191,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За поддршка на женското претприемништво, зелени инвестиции и дигитализација. Фиксна годишна каматна стапка до 3,5%. Износот на кредитната линија е 50 милиони евра.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "зелени инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2085,6 +2226,8 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За производство, преработка и извоз на земјоделски производи и нивни преработки. Каматна стапка од 4% до 6,5% годишно.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2116,6 +2259,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Кредити за инвестиции во проекти и кредити за обртни средства со позитивен придонес врз креирањето на нови работни места во микро, мали и средни претпријатија. Камата до 2,5% фиксна, годишна.",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "Кредити за инвестиции во проекти и кредити за обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2147,6 +2295,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Kредити за дигитализација и дигитална трансформација за инвестиции за поддршка на микро и МСП. Каматна стапка до 2,9% годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за инвестиции за поддршка на микро и МСП",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2178,6 +2330,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Kредити за енергетска ефикасност и обновливи извори на енергија за поддршка на микро, МСП, ТП и занаетчии за инвестиции од средства на РБСМ. Каматна стапка до 2,9% годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за инвестиции од средства на РБСМ",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2209,6 +2365,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Кредити за финансирање на инвестиции во основни средства на приватни трговски друштва. 1,95% каматна стапка, годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "финансирање на инвестиции во основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2240,6 +2400,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За трајни обртни средства и инвестиции за МСП со над 51% во приватна сопственост. Фиксна годишна каматна стапка до 3,2%, а варијабилна годишна стапка 3М ЕУРИБОР + до 3,75%.",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "За трајни обртни средства и инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2271,6 +2436,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За претпријатија со помалку од 250 вработени; грејс-период до 24 месеци",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за МСП за инвестициони кредити",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2307,6 +2476,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За мали и средни претпријатија",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За купување материјални средства: Недвижност (освен земјиште); Опрема; Обртни средства (не повеќе од 30% од вредноста на кредитот)",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2343,6 +2516,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За мали и средни претпријатија",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За купување материјални средства: Недвижност (освен земјиште); Опрема; Обртни средства (не повеќе од 30% од вредноста на кредитот)",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2379,6 +2556,8 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2415,6 +2594,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "За финансирање краткорочни потреби на клиентите за обртни средства и подобрување на тековната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2451,6 +2634,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Долгорочни кредити за трајни обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2487,6 +2674,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Финансирање на проекти за обновливи извори на енергија",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2523,6 +2714,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимално сопствено учество од 20% од вредноста на инвестицијата",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За инвестиции во основни средства за финансирање нови проекти",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2559,6 +2754,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "За финансирање краткорочни потреби на клиентите за обртни средства и подобрување на тековната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2595,6 +2794,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 15% сопствено учество",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Средствата се наменети за финансирање обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2605,6 +2808,46 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D0%BF%D0%BE%D0%B4%D0%B4%D1%80%D1%88%D0%BA%D0%B0_%D0%BD%D0%B0_%D0%B8%D0%B7%D0%B2%D0%BE%D0%B7%D0%BE%D1%82_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
+      "checked_at": "2026-12-24T14:20:40Z",
+      "status": "published"
+    },
+    {
+      "id": "ttk-loan-firm-special-fund-working-capital-rbsm",
+      "institution_id": "ttk",
+      "kind": "loan",
+      "segment": "firm",
+      "product": "Кредит за обртни средства од Посебниот кредитен фонд преку РБСМ",
+      "currency": "MKD_EUR",
+      "rate": 5.0,
+      "rate_max": null,
+      "rate_qualifier": "exact",
+      "rate_type": "fixed",
+      "rate_fixed_months": null,
+      "rate_later": null,
+      "rate_later_status": null,
+      "fees": null,
+      "amount_min": 10000.0,
+      "amount_max": 300000.0,
+      "amount_currency": "EUR",
+      "term_min_months": null,
+      "term_max_months": 36,
+      "secured": null,
+      "salary_in_bank": null,
+      "conditions": "Минимум 20% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Набавка на обртни средтва",
+      "apr_published": null,
+      "apr_published_too_low": null,
+      "apr_estimate": {
+        "value": 5.12,
+        "basis": "rate",
+        "includes_fees": false,
+        "term_months": 36
+      },
+      "source": "ttk-firm-loans",
+      "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%9F%D0%BE%D1%81%D0%B5%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
       "checked_at": "2026-12-24T14:20:40Z",
       "status": "published"
     },
@@ -2631,6 +2874,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 20% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Набавка на основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2667,6 +2914,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 15% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Најмалку 50% од износот на кредитот да е наменет за набавка на основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -2703,6 +2954,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Кредитот е со животно осигурување намент за вработени лица во јавната администрација или во фирми прифатливи за Банката кои примаат плата на платежна сметка во Комерцијална банка и Пензионери кои ја примаат пензијата преку платежна сметка во Банката. Месечните обврски да не надминуваат 45 % од месечните нето-примања на кредитобарателот за кредити во девизна клаузула.минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека.Минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека и се купува од градежни фирми со кои Банката склучила Договор за деловна соработка.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.5,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2734,6 +2987,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Кредитот е со животно осигурување намент за вработени лица во јавната администрација или во фирми прифатливи за Банката кои примаат плата на платежна сметка во Комерцијална банка и Пензионери кои ја примаат пензијата преку платежна сметка во Банката. Месечните обврски да не надминуваат 45 % од месечните нето-примања на кредитобарателот за кредити во девизна клаузула.минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека.Минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека и се купува од градежни фирми со кои Банката склучила Договор за деловна соработка.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.7,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2765,6 +3020,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Кредитот е без животно осигурување намент за вработени лица во јавната администрација или во фирми прифатливи за Банката кои примаат плата на платежна сметка во Комерцијална банка и Пензионери кои ја примаат пензијата преку платежна сметка во Банката. Месечните обврски да не надминуваат 45 % од месечните нето-примања на кредитобарателот за кредити во девизна клаузула.минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека.Минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека и се купува од градежни фирми со кои Банката склучила Договор за деловна соработка.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.63,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2796,6 +3053,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Кредитот е без животно осигурување намент за вработени лица во јавната администрација или во фирми прифатливи за Банката кои примаат плата на платежна сметка во Комерцијална банка и Пензионери кои ја примаат пензијата преку платежна сметка во Банката. Месечните обврски да не надминуваат 45 % од месечните нето-примања на кредитобарателот за кредити во девизна клаузула.минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека.Минимум 25 % од купопродажната цена на станот, доколку истиот е предмет на хипотека и се купува од градежни фирми со кои Банката склучила Договор за деловна соработка.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.83,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2827,6 +3086,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Минимум 25% Минимум 10% при купување на прво живеалиште Можност за кредит без учество со дополнително обезбедување",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.32,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2858,6 +3119,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "со осигурување незгода, фиксна камата за првите 120 м. фиксна камата за првите 120 м. со животно осигурување: 3,7% фиксна камата за првите 120 м. за корисници на лично банкарство со осигурување незгода: 3,7% фиксна камата за првите 120 м. за корисници на лично банкарство со животно осигурување и за станбени кредити преку градежни фирми соработници (со осигурување незгода или со животно осигурување): 3,5% фиксна камата за првите 60 м. со осигурување незгода: 3,45% фиксна камата за првите 60 м. со животно осигурување: 3,25% фиксна камата за првите 60 м. за корисници на лично банкарство со осигурување незгода: 3,25 фиксна камата за првите 60 м. за корисници на лично банкарство со животно осигурување и за станбени кредити преку градежни фирми соработници (со осигурување незгода или со животно осигурување): 3,05% за купување на прв стан/куќа: поповолен показатаел за потреба кредиттоспобност (DSTI) и за хипотека/кредит (LTV) За сите типови: После 120 или 60 месеци, варијабилна за остатокот од периодот: 3,6 п.п. + НРКС",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.17,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2889,6 +3152,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "после 5та година 3,7 pp + 6m. EURIBOR, мин. 4,95%",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.88,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -2925,6 +3190,8 @@
       "secured": true,
       "salary_in_bank": false,
       "conditions": "6 месечен ЕУРИБОР* + 4,404%, минимум 7,00% - варијабилна каматна стапка за останатиот период на отплата на кредитот",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.37,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2956,6 +3223,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "6 месечен ЕУРИБОР* + 3,904%, минимум 6,50% - варијабилна каматна стапка за останатиот период на отплата на кредитот",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 5.01,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -2987,6 +3256,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Сопствено учество почнувајќи од 15%, Хипотека на стан/куќа, Винкулирана полиса за осигурување на имотот во корист на Банката Трошок за апликација 900 МКД; Административен трошок 4000 МКД, трошок за проверка во Македонското кредитно биро во висина од 450 МКД. Референтната каматна стапка за станбени кредити е 6М ЕУРИБОР. Можност за вклучување на полиса за животно осигурување: Осигурителното покритие покрива: Загуба на живот на осигуреникот како резултат на болест која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Загуба на живот на осигуреникот како резултат на несреќен случај која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица на несреќен случај Целосно покритие ги покрива следните ризици: Загуба на живот на осигуреникот како резултат на несреќен случај кој настанал за време на индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица од несреќен случај Делумно покритие ги покрива следните ризици: Загуба на живот како резултат на несреќен случај – осигурен износ: недоспеана главница на кредит Загуба на живот како резултат на болест ( 15% од преостанатото т.е. недоспеан износ од главницата на кредитот на денот на настанатиот случај)",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.49,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -3018,6 +3289,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Потоа променлива 5.65%. Со Лист за предбележување на градба",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.79,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -3049,6 +3322,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "Со животно осигурување. Потоа променлива 5.65%.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 4.87,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -3080,6 +3355,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 2,90% фиксна во првите 5 години; 4,896% (6м ЕУРИБОР + 2,30 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.43,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -3116,6 +3393,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,50% фиксна во првите 10 години, 5,296% (6м ЕУРИБОР + 2,70 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.62,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -3152,6 +3431,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 3,30% фиксна во првите 10 години, 5,096% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.35,
       "apr_published_too_low": true,
       "apr_estimate": {
@@ -3188,6 +3469,8 @@
       "secured": true,
       "salary_in_bank": true,
       "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,10% фиксна во првите 5 години; 5,096% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": 3.7,
       "apr_published_too_low": true,
       "apr_estimate": {

@@ -29,6 +29,7 @@ FIELD_TYPES = {
     "secured": "condition",
     "salary_in_bank": "condition",
     "conditions": "condition",
+    "purposes": "condition",
 }
 FIELD_NAMES_MK = {
     "rate_max": "највисоката камата",
@@ -46,6 +47,7 @@ FIELD_NAMES_MK = {
     "secured": "обезбедувањето",
     "salary_in_bank": "условот за плата во банката",
     "conditions": "условите",
+    "purposes": "намената",
 }
 CURRENCY_MK = {"MKD": "во денари", "EUR": "во евра", "MKD_EUR": "во денари со евроклаузула"}
 
@@ -161,6 +163,8 @@ def _show(value: Any) -> str | float | None:
         return value
     if isinstance(value, bool):
         return "да" if value else "не"
+    if isinstance(value, list) and value and isinstance(value[0], str):
+        return ", ".join(value)
     if isinstance(value, list):
         return (
             "; ".join(

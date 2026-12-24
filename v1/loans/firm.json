@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "license": "CC-BY-4.0",
   "attribution": "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0",
-  "count": 28,
+  "count": 29,
   "items": [
     {
       "id": "ckb-loan-firm-rast",
@@ -27,6 +27,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Финансирање инвестиции, набавка на опрема и транспортни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -58,6 +62,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -94,6 +102,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "поддршка на моменталната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -130,6 +142,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековната работа на претпријатието и инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -166,6 +183,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Обртни средства потребни за тековното работење на друштвото",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -211,6 +232,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Стапката е 6-месечен ЕУРИБОР плус маржа; повисока за рок над 36 месеци",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "за финансирање на работен капитал или инвестициони потреби",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -247,6 +273,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимално сопствено учество 20%; грејс-период до 12 месеци",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "инвестиции во нова опрема, проширување на капацитетите, подобрување на ликвидноста",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -278,6 +309,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За обновливи извори на енергија, енергетска ефикасност и модернизација",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "наменета за проекти поврзани со обновливи извори на енергија, енергетска ефикасност и модернизација на деловните процеси. Со ваквите инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -314,6 +349,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Задолжително сопствено учество 20%; грејс-период до 12 месеци",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "набавка на опрема, изградба, модернизација и други инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -350,6 +389,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За поддршка на женското претприемништво, зелени инвестиции и дигитализација. Фиксна годишна каматна стапка до 3,5%. Износот на кредитната линија е 50 милиони евра.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "зелени инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -381,6 +424,8 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За производство, преработка и извоз на земјоделски производи и нивни преработки. Каматна стапка од 4% до 6,5% годишно.",
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -412,6 +457,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Кредити за инвестиции во проекти и кредити за обртни средства со позитивен придонес врз креирањето на нови работни места во микро, мали и средни претпријатија. Камата до 2,5% фиксна, годишна.",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "Кредити за инвестиции во проекти и кредити за обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -443,6 +493,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Kредити за дигитализација и дигитална трансформација за инвестиции за поддршка на микро и МСП. Каматна стапка до 2,9% годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за инвестиции за поддршка на микро и МСП",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -474,6 +528,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Kредити за енергетска ефикасност и обновливи извори на енергија за поддршка на микро, МСП, ТП и занаетчии за инвестиции од средства на РБСМ. Каматна стапка до 2,9% годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за инвестиции од средства на РБСМ",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -505,6 +563,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Кредити за финансирање на инвестиции во основни средства на приватни трговски друштва. 1,95% каматна стапка, годишно.",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "финансирање на инвестиции во основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -536,6 +598,11 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За трајни обртни средства и инвестиции за МСП со над 51% во приватна сопственост. Фиксна годишна каматна стапка до 3,2%, а варијабилна годишна стапка 3М ЕУРИБОР + до 3,75%.",
+      "purposes": [
+        "investment",
+        "working_capital"
+      ],
+      "purpose_text": "За трајни обртни средства и инвестиции",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": null,
@@ -567,6 +634,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За претпријатија со помалку од 250 вработени; грејс-период до 24 месеци",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "за МСП за инвестициони кредити",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -603,6 +674,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За мали и средни претпријатија",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За купување материјални средства: Недвижност (освен земјиште); Опрема; Обртни средства (не повеќе од 30% од вредноста на кредитот)",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -639,6 +714,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "За мали и средни претпријатија",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За купување материјални средства: Недвижност (освен земјиште); Опрема; Обртни средства (не повеќе од 30% од вредноста на кредитот)",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -675,6 +754,8 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": null,
+      "purpose_text": null,
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -711,6 +792,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "За финансирање краткорочни потреби на клиентите за обртни средства и подобрување на тековната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -747,6 +832,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Долгорочни кредити за трајни обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -783,6 +872,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Финансирање на проекти за обновливи извори на енергија",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -819,6 +912,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимално сопствено учество од 20% од вредноста на инвестицијата",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "За инвестиции во основни средства за финансирање нови проекти",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -855,6 +952,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": null,
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "За финансирање краткорочни потреби на клиентите за обртни средства и подобрување на тековната ликвидност",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -891,6 +992,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 15% сопствено учество",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Средствата се наменети за финансирање обртни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -901,6 +1006,46 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D0%BF%D0%BE%D0%B4%D0%B4%D1%80%D1%88%D0%BA%D0%B0_%D0%BD%D0%B0_%D0%B8%D0%B7%D0%B2%D0%BE%D0%B7%D0%BE%D1%82_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
+      "checked_at": "2026-12-24T14:20:40Z",
+      "status": "published"
+    },
+    {
+      "id": "ttk-loan-firm-special-fund-working-capital-rbsm",
+      "institution_id": "ttk",
+      "kind": "loan",
+      "segment": "firm",
+      "product": "Кредит за обртни средства од Посебниот кредитен фонд преку РБСМ",
+      "currency": "MKD_EUR",
+      "rate": 5.0,
+      "rate_max": null,
+      "rate_qualifier": "exact",
+      "rate_type": "fixed",
+      "rate_fixed_months": null,
+      "rate_later": null,
+      "rate_later_status": null,
+      "fees": null,
+      "amount_min": 10000.0,
+      "amount_max": 300000.0,
+      "amount_currency": "EUR",
+      "term_min_months": null,
+      "term_max_months": 36,
+      "secured": null,
+      "salary_in_bank": null,
+      "conditions": "Минимум 20% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "working_capital"
+      ],
+      "purpose_text": "Набавка на обртни средтва",
+      "apr_published": null,
+      "apr_published_too_low": null,
+      "apr_estimate": {
+        "value": 5.12,
+        "basis": "rate",
+        "includes_fees": false,
+        "term_months": 36
+      },
+      "source": "ttk-firm-loans",
+      "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%9F%D0%BE%D1%81%D0%B5%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
       "checked_at": "2026-12-24T14:20:40Z",
       "status": "published"
     },
@@ -927,6 +1072,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 20% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Набавка на основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
@@ -963,6 +1112,10 @@
       "secured": null,
       "salary_in_bank": null,
       "conditions": "Минимум 15% сопствени средства од вкупната инвестиција",
+      "purposes": [
+        "investment"
+      ],
+      "purpose_text": "Најмалку 50% од износот на кредитот да е наменет за набавка на основни средства",
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {

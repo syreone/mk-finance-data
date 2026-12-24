@@ -1,17 +1,26 @@
 """Each source against a recorded copy of what it really returned."""
 
+import re
 from datetime import date
 
 import httpx
 import pytest
-from conftest import NOW, answer, fixture_json
+from conftest import FIXTURES, NOW, answer, fixture_json
 
 from mkfin.http import SourceError
 from mkfin.models import MarketPoint
 from mkfin.sources import nbrm_market
 from mkfin.sources.base import fingerprint, parse_amount, parse_percent, with_unique_ids
 from mkfin.sources.deposit_tables import deposit_tables
-from mkfin.sources.firm_pages import CKB_PAGES, TTK_PAGES, DevelopmentBank, firm_sources
+from mkfin.sources.firm_pages import (
+    BOTH,
+    CKB_PAGES,
+    INVESTMENT,
+    TTK_PAGES,
+    WORKING_CAPITAL,
+    DevelopmentBank,
+    firm_sources,
+)
 from mkfin.sources.nbrm_portal import INSTITUTIONS, PortalSource
 from mkfin.validate import problems
 
@@ -174,6 +183,7 @@ def test_every_firm_offer_is_plausible(firm_offers):
         ("ttk-loan-firm-investment-rbsm", 1.95, None, "exact", 180, 150_000_000),
         ("ttk-loan-firm-eib-5", 3.2, None, "up_to", 144, 3_500_000),
         ("ttk-loan-firm-special-fund-rbsm", 5.0, None, "exact", 120, 300_000),
+        ("ttk-loan-firm-special-fund-working-capital-rbsm", 5.0, None, "exact", 36, 300_000),
         ("ckb-loan-firm-obrt", 4.2, 6.0, "range", 60, None),
         ("ckb-loan-firm-rast", 4.0, 7.0, "range", None, 1_000_000),
         ("m-banka-loan-firm-green-transition", 1.95, None, "exact", 120, None),
@@ -202,6 +212,105 @@ def test_fees_unknown_none_and_some(firm_offers):
         assert firm_offers[f"m-banka-loan-firm-{name}"].fees == []
     (fee,) = firm_offers["halk-loan-firm-efse"].fees
     assert (fee.percent, fee.period, fee.up_to) == (1.5, "one_off", True)
+
+
+# --- what a firm loan is for ---
+
+PURPOSES = {
+    "ckb-loan-firm-eksport": WORKING_CAPITAL,
+    "ckb-loan-firm-mikro": BOTH,
+    "ckb-loan-firm-obrt": WORKING_CAPITAL,
+    "ckb-loan-firm-overdraft": WORKING_CAPITAL,
+    "ckb-loan-firm-rast": INVESTMENT,
+    "halk-loan-firm-efse": BOTH,
+    "m-banka-loan-firm-business-support": BOTH,
+    "m-banka-loan-firm-green-transition": INVESTMENT,
+    "m-banka-loan-firm-investment": INVESTMENT,
+    "rbsm-loan-firm-afd": INVESTMENT,
+    "rbsm-loan-firm-agro": None,
+    "rbsm-loan-firm-ceb": BOTH,
+    "rbsm-loan-firm-digital": INVESTMENT,
+    "rbsm-loan-firm-energy": INVESTMENT,
+    "rbsm-loan-firm-investment": INVESTMENT,
+    "rbsm-loan-firm-own-funds": BOTH,
+    "stopanska-loan-firm-eib-7": INVESTMENT,
+    "ttk-loan-firm-eib-4": INVESTMENT,
+    "ttk-loan-firm-eib-5": INVESTMENT,
+    "ttk-loan-firm-energy-rbsm": INVESTMENT,
+    "ttk-loan-firm-export-rbsm": WORKING_CAPITAL,
+    "ttk-loan-firm-investment-rbsm": INVESTMENT,
+    "ttk-loan-firm-overdraft": None,
+    "ttk-loan-firm-short-term-eur-clause": WORKING_CAPITAL,
+    "ttk-loan-firm-short-term-mkd": WORKING_CAPITAL,
+    "ttk-loan-firm-sme-rbsm": INVESTMENT,
+    "ttk-loan-firm-special-fund-rbsm": INVESTMENT,
+    "ttk-loan-firm-special-fund-working-capital-rbsm": WORKING_CAPITAL,
+    "ttk-loan-firm-working-capital-mkd": WORKING_CAPITAL,
+}
+
+
+def test_purposes(firm_offers):
+    found = {o.id: o.purposes and tuple(o.purposes) for o in firm_offers.values()}
+    assert found == PURPOSES
+    assert all((o.purposes is None) == (o.purpose_text is None) for o in firm_offers.values())
+
+
+def test_business_support_is_for_both(firm_offers):
+    offer = firm_offers["m-banka-loan-firm-business-support"]
+    assert offer.purposes == ["investment", "working_capital"]
+    assert offer.purpose_text == (
+        "инвестиции во нова опрема, проширување на капацитетите, подобрување на ликвидноста"
+    )
+
+
+@pytest.mark.parametrize(
+    ("slug", "page", "cap"),
+    [
+        ("eib-4", "ttk_eib_4", "Обртни средства (не повеќе од 30% од вредноста на кредитот)"),
+        ("eib-5", "ttk_eib_5", "Обртни средства (не повеќе од 30% од вредноста на кредитот)"),
+        ("sme-rbsm", "ttk_sme_rbsm", "обртни средства во рамки на проектот - до 50 % од износот"),
+        ("special-fund-rbsm", "ttk_special_fund", "(до 30% од вредноста на одобрениот кредит"),
+    ],
+)
+def test_a_capped_share_is_not_a_purpose(firm_offers, slug, page, cap):
+    assert cap in (FIXTURES / f"{page}.html").read_text("utf-8")
+    assert firm_offers[f"ttk-loan-firm-{slug}"].purposes == ["investment"]
+
+
+def test_no_phrase_for_working_capital_has_a_cap(firm_offers):
+    for offer in firm_offers.values():
+        if "working_capital" in (offer.purposes or []):
+            assert not re.search(r"%|не повеќе од", offer.purpose_text), offer.id
+
+
+def test_the_special_fund_is_two_offers(firm_offers):
+    investment = firm_offers["ttk-loan-firm-special-fund-rbsm"]
+    working = firm_offers["ttk-loan-firm-special-fund-working-capital-rbsm"]
+    assert (investment.term_max_months, working.term_max_months) == (120, 36)
+    assert working.purpose_text == "Набавка на обртни средтва"  # as the page spells it
+    own = {"id", "product", "term_max_months", "purposes", "purpose_text"}
+    assert investment.model_dump(exclude=own) == working.model_dump(exclude=own)
+
+
+def test_menus_and_slogans_are_not_a_purpose(firm_offers):
+    page = (FIXTURES / "ttk_overdraft.html").read_text("utf-8")
+    assert "трајни обртни средства" in page and "инвестирање во профитабилни проекти" in page
+    assert firm_offers["ttk-loan-firm-overdraft"].purposes is None
+
+
+def test_a_purpose_is_not_kept_without_its_phrase(make_fetcher, firm_offers):
+    phrases = sorted({o.purpose_text for o in firm_offers.values() if o.purpose_text}, key=len)
+
+    def without(request: httpx.Request) -> httpx.Response:
+        text = answer(request).text
+        for phrase in reversed(phrases):
+            text = text.replace(phrase, "…")
+        return httpx.Response(200, text=text)
+
+    fetcher = make_fetcher(without)
+    for source in firm_sources():  # and no source fails: every rate is still read
+        for offer in source.collect(fetcher, NOW).offers:
+            assert (offer.purposes, offer.purpose_text) == (None, None), offer.id
 
 
 def test_a_reworded_page_fails_loudly(make_fetcher):

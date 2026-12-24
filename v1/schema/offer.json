@@ -356,6 +356,40 @@
       "description": "Conditions as the source words them",
       "title": "Conditions"
     },
+    "purposes": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "investment",
+              "working_capital"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the whole of a firm loan may be used for, if the bank's own page says so. A capped share does not count; liquidity counts as working_capital. null: the page does not say, or it is not a firm loan",
+      "title": "Purposes"
+    },
+    "purpose_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The phrase on the bank's page that proves purposes",
+      "title": "Purpose Text"
+    },
     "apr_published": {
       "anyOf": [
         {
