@@ -1,0 +1,62 @@
+[
+ {
+  "rBr": 223,
+  "datum": "2026-11-29T00:00:00",
+  "valuta": "978",
+  "oznaka": "EUR",
+  "drzava": "ЕМУ",
+  "nomin": 1,
+  "sreden": 61.695,
+  "drzavaAng": "EMU",
+  "drzavaAl": "UEM",
+  "nazivMak": "евро",
+  "nazivAng": "Euro",
+  "nazivAl": "Euro",
+  "datum_f": "2026-11-27T00:00:00"
+ },
+ {
+  "rBr": 223,
+  "datum": "2026-11-29T00:00:00",
+  "valuta": "840",
+  "oznaka": "USD",
+  "drzava": "С А Д",
+  "nomin": 1,
+  "sreden": 56.3065,
+  "drzavaAng": "USA",
+  "drzavaAl": "SHBA",
+  "nazivMak": "САД долар",
+  "nazivAng": "US dollar",
+  "nazivAl": "Dollari Amerikan",
+  "datum_f": "2026-11-27T00:00:00"
+ },
+ {
+  "rBr": 223,
+  "datum": "2026-11-30T00:00:00",
+  "valuta": "978",
+  "oznaka": "EUR",
+  "drzava": "ЕМУ",
+  "nomin": 1,
+  "sreden": 61.695,
+  "drzavaAng": "EMU",
+  "drzavaAl": "UEM",
+  "nazivMak": "евро",
+  "nazivAng": "Euro",
+  "nazivAl": "Euro",
+  "datum_f": "2026-11-27T00:00:00"
+ },
+ {
+  "rBr": 223,
+  "datum": "2026-11-30T00:00:00",
+  "valuta": "840",
+  "oznaka": "USD",
+  "drzava": "С А Д",
+  "nomin": 1,
+  "sreden": 56.3065,
+  "drzavaAng": "USA",
+  "drzavaAl": "SHBA",
+  "nazivMak": "САД долар",
+  "nazivAng": "US dollar",
+  "nazivAl": "Dollari Amerikan",
+  "datum_f": "2026-11-27T00:00:00"
+ }
+]

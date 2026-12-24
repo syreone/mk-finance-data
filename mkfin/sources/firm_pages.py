@@ -1,0 +1,414 @@
+"""Firm loans, read from the pages of the banks that publish a rate for them.
+
+The central bank's portal covers households only. Each page is described by a
+``PageSpec``: where it is and how the sentences with the rate, term and amount
+are worded. If a sentence no longer matches, the source fails loudly instead of
+publishing a guess.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from selectolax.lexbor import LexborHTMLParser
+
+from mkfin.http import Fetcher, SourceError
+from mkfin.models import Fee, Offer
+from mkfin.sources.base import SourceResult, collapse, html_text, parse_amount, parse_percent
+
+PCT = r"(\d{1,2}(?:[.,]\d{1,3})?)\s*%"
+NUM = r"(\d[\d. ]*\d)"
+EUR = r"\s*(?:[EЕ][УU][РR]|евра)"  # pages mix Latin and Cyrillic look-alikes
+
+
+@dataclass(frozen=True)
+class PageSpec:
+    slug: str
+    product: str
+    url: str
+    rate: str  # regex: one group = one rate, two groups = a range
+    currency: str
+    rate_type: str = "fixed"
+    up_to: bool = False
+    term: str | None = None  # regex: one group (maximum) or two (minimum, maximum)
+    term_unit: int = 1  # 12 if the page gives years
+    amount_min: str | None = None
+    amount_max: str | None = None
+    amount_currency: str = "EUR"
+    fee: tuple[str, str] | None = None  # name, regex with one percent group
+    no_fees: str | None = None  # regex of the sentence that says there are none
+    conditions: str | None = None
+    extra: dict[str, object] = field(default_factory=dict)
+
+
+def find(pattern: str, text: str, what: str, slug: str) -> tuple[str, ...]:
+    match = re.search(pattern, text, re.IGNORECASE)
+    if not match:
+        raise SourceError(f"{slug}: the {what} is no longer where it was")
+    return tuple(g for g in match.groups() if g is not None)
+
+
+def rate_fields(numbers: tuple[str, ...], up_to: bool) -> dict[str, object]:
+    rates = [parse_percent(n) for n in numbers]
+    if len(rates) == 2 and rates[0] != rates[1]:
+        return {"rate": min(rates), "rate_max": max(rates), "rate_qualifier": "range"}
+    return {"rate": rates[0], "rate_qualifier": "up_to" if up_to else "exact"}
+
+
+def read_page(spec: PageSpec, text: str, institution: str, source: str, now: datetime) -> Offer:
+    fields: dict[str, object] = rate_fields(find(spec.rate, text, "rate", spec.slug), spec.up_to)
+    if spec.term:
+        months = [int(n) * spec.term_unit for n in find(spec.term, text, "term", spec.slug)]
+        fields["term_max_months"] = max(months)
+        if len(months) == 2:
+            fields["term_min_months"] = min(months)
+    for name in ("amount_min", "amount_max"):
+        if pattern := getattr(spec, name):
+            fields[name] = parse_amount(find(pattern, text, name, spec.slug)[0])
+            fields["amount_currency"] = spec.amount_currency
+    if spec.fee:
+        label, pattern = spec.fee
+        percent = parse_percent(find(pattern, text, "fee", spec.slug)[0])
+        fields["fees"] = [Fee(name=label, percent=percent, period="one_off", up_to=True)]
+    elif spec.no_fees:
+        find(spec.no_fees, text, "no-fee sentence", spec.slug)
+        fields["fees"] = []
+    return Offer(
+        id=f"{institution}-loan-firm-{spec.slug}",
+        institution_id=institution,
+        kind="loan",
+        segment="firm",
+        product=spec.product,
+        currency=spec.currency,
+        rate_type=spec.rate_type,
+        conditions=spec.conditions,
+        source=source,
+        source_url=spec.url,
+        checked_at=now,
+        **fields,
+        **spec.extra,
+    )
+
+
+class FirmPages:
+    """All firm-loan pages of one bank."""
+
+    kinds = ("loan",)
+
+    def __init__(self, institution: str, name: str, pages: tuple[PageSpec, ...]) -> None:
+        self.id = f"{institution}-firm-loans"
+        self.name = f"{name}: кредити за фирми"
+        self.institutions = (institution,)
+        self.pages = pages
+        self.url = pages[0].url
+
+    def collect(self, fetcher: Fetcher, now: datetime) -> SourceResult:
+        result = SourceResult()
+        for spec in self.pages:
+            text = html_text(fetcher.get(spec.url))
+            result.offers.append(read_page(spec, text, self.institutions[0], self.id, now))
+        return result
+
+
+TTK = "https://www.ttk.com.mk/Web/ПРАВНИ_ЛИЦА/Кредити/"
+TTK_LINES = TTK + "Кредитни_линии_/"
+TTK_PAGES = (
+    PageSpec(
+        "overdraft",
+        "Овердрафт – револвинг кредит во денари",
+        TTK + "Краткорочни_кредити/Овердрафт_-_револвинг_кредит_во_денари.aspx",
+        rate=rf"Каматна стапка {PCT}\s*-\s*{PCT} годишна фиксна",
+        currency="MKD",
+        term=r"Рок До (\d+) \(",
+    ),
+    PageSpec(
+        "short-term-mkd",
+        "Краткорочен кредит (во денари)",
+        TTK + "Краткорочни_кредити/Краткорочен_кредит.aspx",
+        rate=rf"Каматна стапка {PCT}\s*-\s*{PCT} годишна фиксна каматна стапка во денари",
+        currency="MKD",
+        term=r"Рок До (\d+) \(",
+    ),
+    PageSpec(
+        "short-term-eur-clause",
+        "Краткорочен кредит (со девизна клаузула)",
+        TTK + "Краткорочни_кредити/Краткорочен_кредит.aspx",
+        rate=rf"{PCT}\s*-\s*{PCT} годишна фиксна каматна стапка за кредити во денари со девизна",
+        currency="MKD_EUR",
+        term=r"Рок До (\d+) \(",
+    ),
+    PageSpec(
+        "working-capital-mkd",
+        "Долгорочен кредит за трајни обртни средства (до 3 години)",
+        TTK + "Долгорочни_кредити/Долгорочен_кредит_за_трајни_обртни_средства.aspx",
+        rate=rf"до 3 \(три\) години: {PCT}\s*-\s*{PCT} годишна фиксна",
+        currency="MKD",
+        term=r"Рок до (\d+) месеци",
+    ),
+    PageSpec(
+        "investment-rbsm",
+        "Кредит за инвестиции и развој на приватни трговски друштва преку РБСМ",
+        TTK_LINES + "Долгорочен_кредит_за_инвестиции_од_Кредитната_линија_за_финансирање_на_"
+        "инвестиции_и_развој_на_приватни_трговски_друштва_преку_РБСМ.aspx",
+        rate=rf"{PCT} годишна фиксна каматна стапка",
+        currency="MKD",
+        term=r"Рок До (\d+) години",
+        term_unit=12,
+        amount_max=rf"Износ До {NUM} денари",
+        amount_currency="MKD",
+        conditions="Минимално сопствено учество од 20% од вредноста на инвестицијата",
+    ),
+    PageSpec(
+        "energy-rbsm",
+        "Кредит за енергетска ефикасност и обновливи извори преку РБСМ",
+        TTK_LINES + "Кредитна_линија_за_финансирање_на_проекти_за_енергетска_ефикасност_ЕЕ_и_"
+        "за_обновливи_извори_на_енергија_ОИЕ_преку_РБСМ.aspx",
+        rate=rf"до {PCT} годишна фиксна",
+        up_to=True,
+        currency="MKD",
+        term=r"Рок До (\d+) години",
+        term_unit=12,
+    ),
+    PageSpec(
+        "eib-5",
+        "Инвестициски кредит за МСП од ЕИБ V преку РБСМ",
+        TTK_LINES + "Кредитна_линија_V_од_ЕИБ_преку_РБСМ.aspx",
+        rate=rf"Каматна стапка до {PCT} годишна фиксна",
+        up_to=True,
+        currency="EUR",
+        term=r"Од (\d+) години до (\d+) години",
+        term_unit=12,
+        amount_min=rf"Од {NUM} евра до [\d.]+ евра \(за мали",
+        amount_max=rf"Од [\d.]+ евра до {NUM} евра \(за мали",
+        conditions="За мали и средни претпријатија",
+    ),
+    PageSpec(
+        "eib-4",
+        "Инвестициски кредит за МСП од ЕИБ IV преку РБСМ",
+        TTK_LINES + "Кредитна_линија_IV_од_ЕИБ_преку_РБСМ.aspx",
+        rate=rf"Каматна стапка до {PCT} годишна фиксна",
+        up_to=True,
+        currency="EUR",
+        term=r"Од (\d+) години до (\d+) години",
+        term_unit=12,
+        amount_min=rf"Од {NUM} евра до [\d.]+ евра \(за мали",
+        amount_max=rf"Од [\d.]+ евра до {NUM} евра \(за мали",
+        conditions="За мали и средни претпријатија",
+    ),
+    PageSpec(
+        "special-fund-rbsm",
+        "Кредит од Посебниот кредитен фонд преку РБСМ",
+        TTK_LINES + "Кредитна_линија_Посебен_кредитен_фонд_преку_РБСМ.aspx",
+        rate=rf"Договорна фиксна каматна стапка {PCT}",
+        currency="MKD_EUR",
+        term=r"Рок До (\d+) години",
+        term_unit=12,
+        amount_min=rf"Минимален износ на кредитот {NUM} евра",
+        amount_max=rf"Максимален износ на кредитот {NUM} евра",
+        conditions="Минимум 20% сопствени средства од вкупната инвестиција",
+    ),
+    PageSpec(
+        "sme-rbsm",
+        "Кредит за МСП преку РБСМ",
+        TTK_LINES + "Кредитна_линија_за_МСП_преку_РБСМ.aspx",
+        rate=rf"до {PCT} годишна фиксна",
+        up_to=True,
+        currency="MKD_EUR",
+        term=r"Рок До (\d+) години",
+        term_unit=12,
+        amount_min=rf"Минимален износ на кредитот {NUM} евра",
+        amount_max=rf"Максимален износ на кредитот {NUM} евра",
+        conditions="Минимум 15% сопствени средства од вкупната инвестиција",
+    ),
+    PageSpec(
+        "export-rbsm",
+        "Кредит за поддршка на извозот преку РБСМ",
+        TTK_LINES + "Кредитна_линија_за_поддршка_на_извозот_преку_РБСМ.aspx",
+        rate=rf"до {PCT} годишна фиксна",
+        up_to=True,
+        currency="MKD_EUR",
+        term=r"Рок (\d+) месеци",
+        amount_min=rf"Минимален износ на кредитот {NUM} евра",
+        amount_max=rf"Максимален износ на кредитот {NUM} евра",
+        conditions="Минимум 15% сопствено учество",
+    ),
+)
+
+CKB = "https://www.ccbank.mk/"
+CKB_RATE = rf"Годишна каматна стапка од {PCT} до {PCT} променлива"
+CKB_NOTE = "Каматната стапка зависи од рокот, кредитоспособноста, бонитетот и обезбедувањето"
+CKB_PAGES = (
+    PageSpec(
+        "overdraft",
+        "Бизнис кредит „Доверба – овердрафт“",
+        CKB + "бизнис_кредит_„доверба_-овердрафт“.aspx",
+        rate=CKB_RATE,
+        currency="MKD",
+        rate_type="variable",
+        term=r"Рокот на кредитот е до (\d+) месеци",
+        amount_max=rf"Износ на кредитот До {NUM}{EUR}",
+        conditions=CKB_NOTE,
+    ),
+    PageSpec(
+        "obrt",
+        "Бизнис кредит – Обрт",
+        CKB + "бизнис_кредит_-_обрт.aspx",
+        rate=CKB_RATE,
+        currency="MKD",
+        rate_type="variable",
+        term=r"Рокот на кредитот е до (\d+) месеци",
+        conditions=CKB_NOTE,
+    ),
+    PageSpec(
+        "rast",
+        "Бизнис кредит – Раст",
+        CKB + "бизнис_кредит_-_раст.aspx",
+        rate=CKB_RATE,
+        currency="MKD",
+        rate_type="variable",
+        amount_min=rf"Минимален износ на кредитот {NUM}{EUR}",
+        amount_max=rf"Максимален износ на кредитот {NUM}{EUR}",
+        conditions=CKB_NOTE,
+    ),
+    PageSpec(
+        "mikro",
+        "Бизнис кредит – Микро",
+        CKB + "бизнис_кредит_-_микро.aspx",
+        rate=CKB_RATE,
+        currency="MKD",
+        rate_type="variable",
+        term=r"Рокот на кредитот е до (\d+) месеци",
+        amount_max=rf"Износ на кредитот До {NUM}{EUR}",
+        conditions=CKB_NOTE,
+    ),
+    PageSpec(
+        "eksport",
+        "Бизнис кредит – Експорт",
+        CKB + "бизнис_кредит_-_експорт.aspx",
+        rate=CKB_RATE,
+        currency="MKD",
+        rate_type="variable",
+        term=r"Рокот на кредитот е до (\d+) месеци",
+        amount_max=rf"Износ на кредитот До {NUM}{EUR}",
+        conditions=CKB_NOTE,
+    ),
+)
+
+M_BANKA_PAGES = (
+    PageSpec(
+        "business-support",
+        "Кредит за поддршка на бизнисот",
+        "https://mbank.mk/legal-entities/loans",
+        rate=rf"Максимален износ до [\d.]+ ЕУР {PCT} фиксна годишна каматна стапка за целиот",
+        currency="MKD",
+        amount_max=rf"Максимален износ до {NUM} ЕУР",
+        no_fees=r"Без провизии и дополнителни трошоци",
+        conditions="Минимално сопствено учество 20%; грејс-период до 12 месеци",
+    ),
+)
+
+STOPANSKA_PAGES = (
+    PageSpec(
+        "eib-7",
+        "Инвестициски кредит за МСП од ЕИБ 7",
+        "https://www.stb.com.mk/pravni-lica/kreditni-proizvodi/krediti-od-evropska-investiciona-banka/",
+        rate=rf"Каматна стапка: До {PCT} фиксна",
+        up_to=True,
+        currency="MKD_EUR",
+        term=r"Од (\d+) – (\d+) години",
+        term_unit=12,
+        amount_min=rf"Износ на кредитот {NUM} ЕУР –",
+        amount_max=rf"Износ на кредитот [\d.]+ ЕУР – {NUM} ЕУР",
+        conditions="За претпријатија со помалку од 250 вработени; грејс-период до 24 месеци",
+    ),
+)
+
+HALK_PAGES = (
+    PageSpec(
+        "efse",
+        "Кредит за микро, мали и средни претпријатија (ЕФСЕ)",
+        "https://www.halkbank.mk/mk-MK/finansiranje-krupni/kreditni-linii/efse-kreditna-linija/"
+        "efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
+        rate=rf"варијабилна околу {PCT}",
+        currency="MKD_EUR",
+        rate_type="variable",
+        term=r"Рок: до (\d+) години",
+        term_unit=12,
+        amount_min=rf"Износ: од {NUM} ЕУР до",
+        amount_max=rf"Износ: од [\d.]+ ЕУР до {NUM} ЕУР",
+        fee=("Надомест за обработка", rf"Надомест за обработка: до {PCT}, еднократно"),
+        conditions="Стапката е 6-месечен ЕУРИБОР плус маржа; повисока за рок над 36 месеци",
+    ),
+)
+
+
+class DevelopmentBank:
+    """Развојна банка (РБСМ): one page lists every loan it places through banks."""
+
+    id = "rbsm-firm-loans"
+    name = "Развојна банка: кредити за фирми"
+    url = "https://www.mbdp.com.mk/mk/Products/KreditiranjeKategorija/1"
+    institutions = ("rbsm",)
+    kinds = ("loan",)
+
+    #: card title -> id slug
+    CARDS = {  # noqa: RUF012
+        "ЦЕБ кредитна линија": "ceb",
+        "Кредити за инвестиции и развој": "investment",
+        "АФД кредитна линија": "afd",
+        "Кредити за дигитализација и дигитална трансформација": "digital",
+        "Кредити од РБСМ": "own-funds",
+        "Кредити за ЕЕ и ОИЕ - сопствени средства на РБСМ": "energy",
+        "Кредити за агросектор-ЗКДФ": "agro",
+    }
+
+    def collect(self, fetcher: Fetcher, now: datetime) -> SourceResult:
+        tree = LexborHTMLParser(fetcher.get(self.url).decode("utf-8", errors="replace"))
+        cards = {}
+        for box in tree.css("div.bgr-about"):
+            title, info = box.css_first(".a-kreditiranje"), box.css_first(".p-kredit")
+            if title and info:
+                cards[collapse(title.text())] = collapse(info.text(separator=" "))
+        if not cards:
+            raise SourceError("no loan cards on the page")
+        result = SourceResult()
+        for title, info in cards.items():
+            if title not in self.CARDS:
+                result.problems.append(f"new loan card, not mapped yet: {title}")
+                continue
+            result.offers.append(self._read_card(title, info, now))
+        return result
+
+    def _read_card(self, title: str, info: str, now: datetime) -> Offer:
+        slug = self.CARDS[title]
+        # Only the sentence about the rate: "над 51% во приватна сопственост" is not one.
+        sentence = next((s for s in re.split(r"(?<=[^\d])\.\s*", info) if "камат" in s.lower()), "")
+        numbers = find(rf"{PCT}(?: до {PCT})?", sentence, "rate", slug)
+        up_to = len(numbers) == 1 and bool(re.search(rf"до {PCT}", sentence))
+        return Offer(
+            id=f"rbsm-loan-firm-{slug}",
+            institution_id="rbsm",
+            kind="loan",
+            segment="firm",
+            product=title,
+            currency="MKD",
+            rate_type="fixed",
+            conditions=info,
+            source=self.id,
+            source_url=self.url,
+            checked_at=now,
+            **rate_fields(numbers, up_to),
+        )
+
+
+def firm_sources() -> list[FirmPages | DevelopmentBank]:
+    return [
+        DevelopmentBank(),
+        FirmPages("ttk", "ТТК банка", TTK_PAGES),
+        FirmPages("ckb", "Централна кооперативна банка", CKB_PAGES),
+        FirmPages("m-banka", "М банка", M_BANKA_PAGES),
+        FirmPages("stopanska", "Стопанска банка", STOPANSKA_PAGES),
+        FirmPages("halk", "Халкбанк", HALK_PAGES),
+    ]

@@ -1,0 +1,23 @@
+# ШТЕДИЛНИЦА МОЖНОСТИ ДОО СКОПЈЕ
+# Why this is filled in by hand: firm loans are not on the НБРМ portal, and the site's legal notice does not allow its data to be copied.
+#
+# To publish an offer, copy the example below under "offers:", fill it in from a public page of
+# the institution and set checked_at to the day you checked it. It goes stale 30 days later.
+# Run "python -m mkfin validate" before you commit.
+#
+# offers:
+#   - id: moznosti-loan-firm-example
+#     kind: loan
+#     segment: firm
+#     product: "Име на производот"
+#     currency: MKD_EUR          # MKD, EUR or MKD_EUR (denars with a EUR clause)
+#     rate: 5.5
+#     rate_type: fixed           # fixed, variable or combined
+#     amount_max: 50000
+#     amount_currency: EUR
+#     term_max_months: 60
+#     fees:                      # leave out if not published; [] if there are none
+#       - {name: "Трошок за одобрување", percent: 1, period: one_off}
+#     source_url: https://...
+#     checked_at: 2026-01-31T00:00:00Z
+offers: []
