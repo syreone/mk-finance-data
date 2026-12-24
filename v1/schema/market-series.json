@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Currency": {
+      "enum": [
+        "MKD",
+        "EUR",
+        "MKD_EUR"
+      ],
+      "title": "Currency",
+      "type": "string"
+    },
+    "MarketPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "month": {
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+          "title": "Month",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "value"
+      ],
+      "title": "MarketPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "description": "Label as НБРМ publishes it, with its group",
+      "title": "Title",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "loan",
+        "deposit",
+        "exchange_rate"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "holder": {
+      "anyOf": [
+        {
+          "enum": [
+            "households",
+            "firms",
+            "all"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Holder"
+    },
+    "segment": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Segment"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Currency"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "unit": {
+      "enum": [
+        "percent_per_year",
+        "mkd_per_eur"
+      ],
+      "title": "Unit",
+      "type": "string"
+    },
+    "source_url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Source Url",
+      "type": "string"
+    },
+    "source_code": {
+      "title": "Source Code",
+      "type": "string"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/MarketPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "kind",
+    "unit",
+    "source_url",
+    "source_code",
+    "points"
+  ],
+  "title": "MarketSeries",
+  "type": "object"
+}

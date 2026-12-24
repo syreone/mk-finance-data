@@ -1,0 +1,773 @@
+{
+  "schema_version": "1.0",
+  "license": "CC-BY-4.0",
+  "attribution": "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0",
+  "count": 45,
+  "items": [
+    {
+      "id": "deposits-firms-1y-2y-eur",
+      "title": "New firm term deposits 1 to 2 years, euros",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "1y-2y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC2262",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.3
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-1y-2y-mkd",
+      "title": "New firm term deposits 1 to 2 years, denars",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "1y-2y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA2212",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.26
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-1y-2y-mkd-eur",
+      "title": "New firm term deposits 1 to 2 years, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "1y-2y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB2262",
+      "points": [
+        {
+          "month": "2025-11",
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-over-2y-eur",
+      "title": "New firm term deposits over 2 years, euros",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "over-2y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC2263",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 1.61
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-over-2y-mkd",
+      "title": "New firm term deposits over 2 years, denars",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "over-2y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA2213",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.28
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-over-2y-mkd-eur",
+      "title": "New firm term deposits over 2 years, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "over-2y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB2263",
+      "points": [
+        {
+          "month": "2026-09",
+          "value": 0.7
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-total",
+      "title": "New deposits, firms",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "J",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.12
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-up-to-1y-eur",
+      "title": "New firm term deposits up to 1 year, euros",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "up-to-1y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC2261",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.55
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-up-to-1y-mkd",
+      "title": "New firm term deposits up to 1 year, denars",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "up-to-1y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA2211",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.82
+        }
+      ]
+    },
+    {
+      "id": "deposits-firms-up-to-1y-mkd-eur",
+      "title": "New firm term deposits up to 1 year, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "firms",
+      "segment": "up-to-1y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB2261",
+      "points": [
+        {
+          "month": "2026-05",
+          "value": 2.5
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-1y-2y-eur",
+      "title": "New household term deposits 1 to 2 years, euros",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "1y-2y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC21612",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.6
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-1y-2y-mkd",
+      "title": "New household term deposits 1 to 2 years, denars",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "1y-2y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA21112",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.33
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-1y-2y-mkd-eur",
+      "title": "New household term deposits 1 to 2 years, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "1y-2y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB21612",
+      "points": [
+        {
+          "month": "2022-08",
+          "value": 1.1
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-over-2y-eur",
+      "title": "New household term deposits over 2 years, euros",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "over-2y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC21613",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.66
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-over-2y-mkd",
+      "title": "New household term deposits over 2 years, denars",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "over-2y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA21113",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.7
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-over-2y-mkd-eur",
+      "title": "New household term deposits over 2 years, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "over-2y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB21613",
+      "points": [
+        {
+          "month": "2021-12",
+          "value": 0.6
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-overnight-eur",
+      "title": "Household overnight deposits, euros",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "overnight",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/5_PKSPrekunokniDepozitiObnovliviKredVrzOsnovKredKartickiMesecniMK.px",
+      "source_code": "C21061",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 0.01
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-overnight-mkd",
+      "title": "Household overnight deposits, denars",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "overnight",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/5_PKSPrekunokniDepozitiObnovliviKredVrzOsnovKredKartickiMesecniMK.px",
+      "source_code": "A2111",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 0.02
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-total",
+      "title": "New deposits, households",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "I",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.1
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-up-to-1y-eur",
+      "title": "New household term deposits up to 1 year, euros",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "up-to-1y",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC21611",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 1.93
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-up-to-1y-mkd",
+      "title": "New household term deposits up to 1 year, denars",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "up-to-1y",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA21111",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 2.74
+        }
+      ]
+    },
+    {
+      "id": "deposits-households-up-to-1y-mkd-eur",
+      "title": "New household term deposits up to 1 year, denars with a currency clause",
+      "kind": "deposit",
+      "holder": "households",
+      "segment": "up-to-1y",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB21611",
+      "points": [
+        {
+          "month": "2020-08",
+          "value": 0.65
+        }
+      ]
+    },
+    {
+      "id": "deposits-total",
+      "title": "All new deposits",
+      "kind": "deposit",
+      "holder": "all",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "H",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.11
+        }
+      ]
+    },
+    {
+      "id": "eur-mkd-middle-rate",
+      "title": "EUR/MKD middle rate, end of month",
+      "kind": "exchange_rate",
+      "holder": null,
+      "segment": null,
+      "currency": "EUR",
+      "unit": "mkd_per_eur",
+      "source_url": "https://www.nbrm.mk/KLServiceNOV/GetExchangeRate",
+      "source_code": "EUR",
+      "points": [
+        {
+          "month": "2026-12",
+          "value": 61.5029
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-250k-1m-eur",
+      "title": "New loans to firms EUR 0.25 to 1 million, euros",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "250k-1m",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC12262",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.0
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-250k-1m-mkd",
+      "title": "New loans to firms EUR 0.25 to 1 million, denars",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "250k-1m",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA1222",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.32
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-250k-1m-mkd-eur",
+      "title": "New loans to firms EUR 0.25 to 1 million, denars with a currency clause",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "250k-1m",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB1227",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.25
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-over-1m-eur",
+      "title": "New loans to firms above EUR 1 million, euros",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "over-1m",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC12263",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.7
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-over-1m-mkd",
+      "title": "New loans to firms above EUR 1 million, denars",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "over-1m",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA1223",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.97
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-over-1m-mkd-eur",
+      "title": "New loans to firms above EUR 1 million, denars with a currency clause",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "over-1m",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB1228",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.29
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-total",
+      "title": "New loans, firms",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "G",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.59
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-up-to-250k-eur",
+      "title": "New loans to firms up to EUR 0.25 million, euros",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "up-to-250k",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC12261",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.27
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-up-to-250k-mkd",
+      "title": "New loans to firms up to EUR 0.25 million, denars",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "up-to-250k",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA1221",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.98
+        }
+      ]
+    },
+    {
+      "id": "loans-firms-up-to-250k-mkd-eur",
+      "title": "New loans to firms up to EUR 0.25 million, denars with a currency clause",
+      "kind": "loan",
+      "holder": "firms",
+      "segment": "up-to-250k",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB1226",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.77
+        }
+      ]
+    },
+    {
+      "id": "loans-households-consumer-eur",
+      "title": "New consumer loans to households, euros",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "consumer",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC121602",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 5.24
+        }
+      ]
+    },
+    {
+      "id": "loans-households-consumer-mkd",
+      "title": "New consumer loans to households, denars",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "consumer",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA12112",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 5.56
+        }
+      ]
+    },
+    {
+      "id": "loans-households-consumer-mkd-eur",
+      "title": "New consumer loans to households, denars with a currency clause",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "consumer",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB12162",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.46
+        }
+      ]
+    },
+    {
+      "id": "loans-households-housing-eur",
+      "title": "New housing loans to households, euros",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "housing",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC121601",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.69
+        }
+      ]
+    },
+    {
+      "id": "loans-households-housing-mkd",
+      "title": "New housing loans to households, denars",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "housing",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA12111",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.38
+        }
+      ]
+    },
+    {
+      "id": "loans-households-housing-mkd-eur",
+      "title": "New housing loans to households, denars with a currency clause",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "housing",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB12161",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 3.36
+        }
+      ]
+    },
+    {
+      "id": "loans-households-other-eur",
+      "title": "New other loans to households, euros",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "other",
+      "currency": "EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WC121603",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 8.62
+        }
+      ]
+    },
+    {
+      "id": "loans-households-other-mkd",
+      "title": "New other loans to households, denars",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "other",
+      "currency": "MKD",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WA12113",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 7.96
+        }
+      ]
+    },
+    {
+      "id": "loans-households-other-mkd-eur",
+      "title": "New other loans to households, denars with a currency clause",
+      "kind": "loan",
+      "holder": "households",
+      "segment": "other",
+      "currency": "MKD_EUR",
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "WB12163",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 5.92
+        }
+      ]
+    },
+    {
+      "id": "loans-households-total",
+      "title": "New loans, households",
+      "kind": "loan",
+      "holder": "households",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "F",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.71
+        }
+      ]
+    },
+    {
+      "id": "loans-total",
+      "title": "All new loans",
+      "kind": "loan",
+      "holder": "all",
+      "segment": null,
+      "currency": null,
+      "unit": "percent_per_year",
+      "source_url": "https://nbstat.nbrm.mk/api/v1/mk/MS%20i%20KS/KS/Pondirani%20KS%20na%20bankite%20i%20stedilnicite%20NM%20-%20mesecni%20podatoci/2_PKSOdobreniKreditiPrimeniDepozitNovodogAktivnostiMesecniMK.px",
+      "source_code": "E",
+      "points": [
+        {
+          "month": "2026-10",
+          "value": 4.65
+        }
+      ]
+    }
+  ]
+}

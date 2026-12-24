@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0",
+  "license": "CC-BY-4.0",
+  "attribution": "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0",
+  "count": 22,
+  "items": [
+    {
+      "id": "komercijalna",
+      "name": "Комерцијална банка АД Скопје",
+      "short_name": "Комерцијална банка",
+      "type": "bank",
+      "website": "https://www.kb.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the bank's site shows no interest rate for them."
+    },
+    {
+      "id": "stopanska",
+      "name": "Стопанска банка АД Скопје",
+      "short_name": "Стопанска банка",
+      "type": "bank",
+      "website": "https://www.stb.com.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the ЕИБ 7 page; the other firm pages show no rate."
+    },
+    {
+      "id": "nlb",
+      "name": "НЛБ банка АД Скопје",
+      "short_name": "НЛБ банка",
+      "type": "bank",
+      "website": "https://www.nlb.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's page gives fees and a reference rate, but no interest rate."
+    },
+    {
+      "id": "halk",
+      "name": "Халк банка АД Скопје",
+      "short_name": "Халкбанк",
+      "type": "bank",
+      "website": "https://www.halkbank.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕФСЕ page; the other firm pages show no rate."
+    },
+    {
+      "id": "sparkasse",
+      "name": "Шпаркасе банка АД Скопје",
+      "short_name": "Шпаркасе банка",
+      "type": "bank",
+      "website": "https://www.sparkasse.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site shows no interest rate for them."
+    },
+    {
+      "id": "prokredit",
+      "name": "ПроKредит банка АД Скопје",
+      "short_name": "ПроКредит банка",
+      "type": "bank",
+      "website": "https://www.pcb.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site shows no interest rate for them."
+    },
+    {
+      "id": "univerzalna",
+      "name": "Универзална инвестициона банка АД Скопје",
+      "short_name": "Универзална инвестициона банка",
+      "type": "bank",
+      "website": "https://www.unibank.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "manual",
+      "manual_reason": "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution.",
+      "notes": null
+    },
+    {
+      "id": "ckb",
+      "name": "Централна кооперативна банка АД Скопје",
+      "short_name": "Централна кооперативна банка",
+      "type": "bank",
+      "website": "https://www.ccbank.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's product pages."
+    },
+    {
+      "id": "alta",
+      "name": "АЛТА банка АД Битола",
+      "short_name": "АЛТА банка",
+      "type": "bank",
+      "website": "https://www.altabanka.com.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "manual",
+      "manual_reason": "НБРМ's portal and the bank's site both show a deposit table last saved in December 2025, and the site often does not answer.",
+      "notes": null
+    },
+    {
+      "id": "ttk",
+      "name": "ТТК банка АД Скопје",
+      "short_name": "ТТК банка",
+      "type": "bank",
+      "website": "https://www.ttk.com.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's product pages."
+    },
+    {
+      "id": "silk-road",
+      "name": "Силк Роуд Банка АД Скопје",
+      "short_name": "Силк Роуд Банка",
+      "type": "bank",
+      "website": "https://www.silkroadbank.com.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site shows no interest rate for them."
+    },
+    {
+      "id": "m-banka",
+      "name": "M банка АД Скопје",
+      "short_name": "М Банка",
+      "type": "bank",
+      "website": "https://mbank.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's page, where a rate is shown."
+    },
+    {
+      "id": "rbsm",
+      "name": "Развојна банка на Северна Македонија АД Скопје",
+      "short_name": "Развојна банка",
+      "type": "bank",
+      "website": "https://www.mbdp.com.mk/",
+      "register_source": "https://www.nbrm.mk/banki.nspx",
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Lends to firms, mostly through other banks. Takes no household deposits."
+    },
+    {
+      "id": "fulm",
+      "name": "ШТЕДИЛНИЦА ФУЛМ ДОО СКОПЈЕ",
+      "short_name": "Штедилница ФУЛМ",
+      "type": "savings_house",
+      "website": "https://www.fulm.com.mk/",
+      "register_source": "https://www.nbrm.mk/stedilnici.nspx",
+      "collection": "manual",
+      "manual_reason": "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution.",
+      "notes": null
+    },
+    {
+      "id": "moznosti",
+      "name": "ШТЕДИЛНИЦА МОЖНОСТИ ДОО СКОПЈЕ",
+      "short_name": "Штедилница Можности",
+      "type": "savings_house",
+      "website": "https://moznosti.com.mk/",
+      "register_source": "https://www.nbrm.mk/stedilnici.nspx",
+      "collection": "manual",
+      "manual_reason": "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution.",
+      "notes": null
+    },
+    {
+      "id": "porsche-leasing",
+      "name": "Друштво за лизинг ПОРШЕ ЛИЗИНГ ДООЕЛ Скопје",
+      "short_name": "Порше Лизинг",
+      "type": "leasing",
+      "website": "https://www.porscheleasing.com.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The company's site describes its leasing but shows no interest rate.",
+      "notes": null
+    },
+    {
+      "id": "eurolease-auto",
+      "name": "Друштво за финансиски лизинг ЕВРОЛИЗ АУТО ДООЕЛ Скопје",
+      "short_name": "Евролиз Ауто",
+      "type": "leasing",
+      "website": "https://euroleaseauto.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The company's site describes its leasing but shows no interest rate.",
+      "notes": null
+    },
+    {
+      "id": "sparkasse-leasing",
+      "name": "Друштво за лизинг ШПАРКАСЕ ЛИЗИНГ ДОО Скопје",
+      "short_name": "Шпаркасе Лизинг",
+      "type": "leasing",
+      "website": "https://s-leasing.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The company's site describes its leasing but shows no interest rate.",
+      "notes": null
+    },
+    {
+      "id": "master-leasing",
+      "name": "Друштво за финансиски услуги МАСТЕР ЛИЗИНГ ДООЕЛ Скопје",
+      "short_name": "Мастер Лизинг",
+      "type": "leasing",
+      "website": null,
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "No website of the company was found.",
+      "notes": null
+    },
+    {
+      "id": "one-leasing",
+      "name": "Друштво за лизинг ОНЕ ЛИЗИНГ ДОО Скопје",
+      "short_name": "ОНЕ Лизинг",
+      "type": "leasing",
+      "website": "https://www.oneleasing.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The site gives a monthly leasing charge (1.5%–2.1%) and a 1% approval cost, but not what the charge is calculated on, so no yearly rate can be derived without guessing.",
+      "notes": null
+    },
+    {
+      "id": "stopanska-leasing",
+      "name": "Друштво за лизинг СТОПАНСКА ЛИЗИНГ ДООЕЛ Скопје",
+      "short_name": "Стопанска Лизинг",
+      "type": "leasing",
+      "website": "https://stopanskaleasing.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The company's site describes its leasing but shows no interest rate.",
+      "notes": null
+    },
+    {
+      "id": "nlb-lease-go",
+      "name": "Друштво за лизинг НЛБ ЛЕАСЕ & ГО ДОО Скопје",
+      "short_name": "НЛБ Lease&Go",
+      "type": "leasing",
+      "website": "https://www.nlbleasego.mk/",
+      "register_source": "https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf",
+      "collection": "manual",
+      "manual_reason": "The company's site describes its leasing but shows no interest rate.",
+      "notes": null
+    }
+  ]
+}

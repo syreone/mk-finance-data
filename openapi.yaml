@@ -1,0 +1,1232 @@
+openapi: 3.1.0
+info:
+  title: mk-finance-data
+  version: '1.0'
+  description: Macedonian loan, deposit and leasing offers and НБРМ market rates as static JSON files,
+    updated daily. Public terms as published by the institutions, for information only. Not financial
+    advice and not a personal offer. Verify with the institution before you decide.
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+  contact:
+    url: https://github.com/syreone/mk-finance-data
+servers:
+- url: https://syreone.github.io/mk-finance-data
+paths:
+  /v1/meta.json:
+    get:
+      summary: Last run, status of each source, counts
+      operationId: meta
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+              example:
+                schema_version: '1.0'
+                generated_at: '2026-01-15T05:00:00Z'
+                sources:
+                - id: nbrm-portal-loans
+                  name: 'НБРМ споредба: кредити'
+                  url: https://sporedi.nbrm.mk/loans
+                  status: ok
+                  offers: 164
+                  rejected: 0
+                  skipped: 0
+                  last_success: null
+                  error: null
+                counts:
+                  loans: 189
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                disclaimer: Public terms as published by the institutions, for information only. Not financial
+                  advice and not a personal offer. Verify with the institution before you decide.
+  /v1/institutions.json:
+    get:
+      summary: Every licensed institution
+      operationId: institutions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Institution'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example
+                  name: Банка А АД Скопје
+                  short_name: Банка А
+                  type: bank
+                  website: https://example.com/
+                  register_source: https://www.nbrm.mk/banki.nspx
+                  collection: scraper
+                  manual_reason: null
+                  notes: null
+  /v1/loans.json:
+    get:
+      summary: All current loan offers
+      operationId: loans
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-loan-housing
+                  institution_id: example
+                  kind: loan
+                  segment: housing
+                  product: Станбен кредит
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: nbrm-portal-loans
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: published
+  /v1/loans/firm.json:
+    get:
+      summary: Current loan offers, firm
+      operationId: loans-firm
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-loan-firm
+                  institution_id: example
+                  kind: loan
+                  segment: firm
+                  product: Станбен кредит
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: nbrm-portal-loans
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: published
+  /v1/loans/consumer.json:
+    get:
+      summary: Current loan offers, consumer
+      operationId: loans-consumer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-loan-consumer
+                  institution_id: example
+                  kind: loan
+                  segment: consumer
+                  product: Станбен кредит
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: nbrm-portal-loans
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: published
+  /v1/loans/housing.json:
+    get:
+      summary: Current loan offers, housing
+      operationId: loans-housing
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-loan-housing
+                  institution_id: example
+                  kind: loan
+                  segment: housing
+                  product: Станбен кредит
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: nbrm-portal-loans
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: published
+  /v1/deposits.json:
+    get:
+      summary: All current deposit offers
+      operationId: deposits
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-deposit-term
+                  institution_id: example
+                  kind: deposit
+                  segment: term
+                  product: Орочен депозит
+                  currency: MKD
+                  rate: 2.5
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: fixed
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: 6000
+                  amount_max: null
+                  amount_currency: MKD
+                  term_min_months: 12
+                  term_max_months: 12
+                  secured: null
+                  salary_in_bank: null
+                  conditions: null
+                  apr_published: null
+                  apr_estimate: null
+                  source: nbrm-portal-deposits
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: published
+  /v1/leasing.json:
+    get:
+      summary: All current leasing offers
+      operationId: leasing
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-leasing
+                  institution_id: example
+                  kind: leasing
+                  segment: vehicle
+                  product: Финансиски лизинг
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: manual
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: manual
+  /v1/loans-stale.json:
+    get:
+      summary: Loans not confirmed for 30 days
+      operationId: loans-stale
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-loan-housing
+                  institution_id: example
+                  kind: loan
+                  segment: housing
+                  product: Станбен кредит
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: nbrm-portal-loans
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: stale
+  /v1/deposits-stale.json:
+    get:
+      summary: Deposits not confirmed for 30 days
+      operationId: deposits-stale
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-deposit-term
+                  institution_id: example
+                  kind: deposit
+                  segment: term
+                  product: Орочен депозит
+                  currency: MKD
+                  rate: 2.5
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: fixed
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: 6000
+                  amount_max: null
+                  amount_currency: MKD
+                  term_min_months: 12
+                  term_max_months: 12
+                  secured: null
+                  salary_in_bank: null
+                  conditions: null
+                  apr_published: null
+                  apr_estimate: null
+                  source: nbrm-portal-deposits
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: stale
+  /v1/leasing-stale.json:
+    get:
+      summary: Leasing not confirmed for 30 days
+      operationId: leasing-stale
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Offer'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: example-leasing
+                  institution_id: example
+                  kind: leasing
+                  segment: vehicle
+                  product: Финансиски лизинг
+                  currency: MKD_EUR
+                  rate: 3.2
+                  rate_max: null
+                  rate_qualifier: exact
+                  rate_type: combined
+                  rate_fixed_months: null
+                  fees: null
+                  amount_min: null
+                  amount_max: 200000
+                  amount_currency: EUR
+                  term_min_months: null
+                  term_max_months: 360
+                  secured: true
+                  salary_in_bank: true
+                  conditions: 3,20% фиксна првите 5 години
+                  apr_published: 4.6
+                  apr_estimate: null
+                  source: manual
+                  source_url: https://example.com/loan
+                  checked_at: '2026-01-15T10:00:00+01:00'
+                  status: stale
+  /v1/market/latest.json:
+    get:
+      summary: Latest value of every НБРМ series
+      operationId: market-latest
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/MarketSeries'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - &id001
+                  id: loans-households-housing-mkd
+                  title: New housing loans to households, denars
+                  kind: loan
+                  holder: households
+                  segment: housing
+                  currency: MKD
+                  unit: percent_per_year
+                  source_url: https://nbstat.nbrm.mk/api/v1/mk/
+                  source_code: WA12111
+                  points:
+                  - month: 2026-01
+                    value: 3.5
+  /v1/market/history.json:
+    get:
+      summary: Every НБРМ series since 2015-01
+      operationId: market-history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/MarketSeries'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - *id001
+  /v1/changes.json:
+    get:
+      summary: Confirmed changes, newest first
+      operationId: changes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Change'
+              example:
+                schema_version: '1.0'
+                license: CC-BY-4.0
+                attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
+                count: 1
+                items:
+                - id: 0123456789ab
+                  date: '2026-01-15'
+                  type: rate
+                  institution_id: example
+                  institution: Банка А
+                  offer_id: example-loan-housing
+                  kind: loan
+                  segment: housing
+                  product: Станбен кредит
+                  field: rate
+                  old: 4.1
+                  new: 3.9
+                  source_url: https://example.com/loan
+                  text_mk: Банка А ја намали каматата на станбени кредити во денари од 4,10% на 3,90%
+components:
+  schemas:
+    AprEstimate:
+      additionalProperties: false
+      properties:
+        value:
+          description: Estimated ЕКС in percent; the institution's own is binding
+          title: Value
+          type: number
+        basis:
+          description: Whether the exact rate or the highest rate of a published range was used
+          enum:
+          - rate
+          - upper_bound
+          title: Basis
+          type: string
+        includes_fees:
+          description: False if the source publishes no fees
+          title: Includes Fees
+          type: boolean
+        term_months:
+          title: Term Months
+          type: integer
+      required:
+      - value
+      - basis
+      - includes_fees
+      - term_months
+      title: AprEstimate
+      type: object
+    Change:
+      additionalProperties: false
+      properties:
+        id:
+          title: Id
+          type: string
+        date:
+          format: date
+          title: Date
+          type: string
+        type:
+          enum:
+          - rate
+          - fee
+          - condition
+          - new
+          - removed
+          title: Type
+          type: string
+        institution_id:
+          title: Institution Id
+          type: string
+        institution:
+          title: Institution
+          type: string
+        offer_id:
+          title: Offer Id
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        segment:
+          title: Segment
+          type: string
+        product:
+          title: Product
+          type: string
+        field:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Field
+        old:
+          anyOf:
+          - type: string
+          - type: number
+          - type: 'null'
+          default: null
+          title: Old
+        new:
+          anyOf:
+          - type: string
+          - type: number
+          - type: 'null'
+          default: null
+          title: New
+        source_url:
+          format: uri
+          maxLength: 2083
+          minLength: 1
+          title: Source Url
+          type: string
+        text_mk:
+          description: One-line Macedonian sentence, ready to post
+          title: Text Mk
+          type: string
+      required:
+      - id
+      - date
+      - type
+      - institution_id
+      - institution
+      - offer_id
+      - kind
+      - segment
+      - product
+      - source_url
+      - text_mk
+      title: Change
+      type: object
+    Currency:
+      enum:
+      - MKD
+      - EUR
+      - MKD_EUR
+      title: Currency
+      type: string
+    Envelope:
+      type: object
+      required:
+      - schema_version
+      - license
+      - attribution
+      - count
+      - items
+      properties:
+        schema_version:
+          type: string
+        license:
+          type: string
+        attribution:
+          type: string
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+    Fee:
+      additionalProperties: false
+      properties:
+        name:
+          title: Name
+          type: string
+        percent:
+          anyOf:
+          - minimum: 0
+            type: number
+          - type: 'null'
+          default: null
+          description: Percent of the principal
+          title: Percent
+        fixed:
+          anyOf:
+          - minimum: 0
+            type: number
+          - type: 'null'
+          default: null
+          description: Fixed amount
+          title: Fixed
+        fixed_currency:
+          anyOf:
+          - enum:
+            - MKD
+            - EUR
+            type: string
+          - type: 'null'
+          default: null
+          title: Fixed Currency
+        period:
+          enum:
+          - one_off
+          - yearly
+          title: Period
+          type: string
+        up_to:
+          default: false
+          description: True if the source states a maximum
+          title: Up To
+          type: boolean
+      required:
+      - name
+      - period
+      title: Fee
+      type: object
+    Institution:
+      additionalProperties: false
+      properties:
+        id:
+          examples:
+          - komercijalna
+          pattern: ^[a-z0-9-]+$
+          title: Id
+          type: string
+        name:
+          description: Legal name as written in the official register
+          title: Name
+          type: string
+        short_name:
+          description: Everyday name, used in feed sentences
+          title: Short Name
+          type: string
+        type:
+          $ref: '#/components/schemas/InstitutionType'
+        website:
+          anyOf:
+          - format: uri
+            maxLength: 2083
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Website
+        register_source:
+          description: Official register that lists the institution
+          format: uri
+          maxLength: 2083
+          minLength: 1
+          title: Register Source
+          type: string
+        collection:
+          enum:
+          - scraper
+          - manual
+          title: Collection
+          type: string
+        manual_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: Why nothing is collected automatically
+          title: Manual Reason
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: What is and is not covered
+          title: Notes
+      required:
+      - id
+      - name
+      - short_name
+      - type
+      - register_source
+      - collection
+      title: Institution
+      type: object
+    InstitutionType:
+      enum:
+      - bank
+      - savings_house
+      - leasing
+      title: InstitutionType
+      type: string
+    Kind:
+      enum:
+      - loan
+      - deposit
+      - leasing
+      title: Kind
+      type: string
+    MarketPoint:
+      additionalProperties: false
+      properties:
+        month:
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          title: Month
+          type: string
+        value:
+          title: Value
+          type: number
+      required:
+      - month
+      - value
+      title: MarketPoint
+      type: object
+    MarketSeries:
+      additionalProperties: false
+      properties:
+        id:
+          title: Id
+          type: string
+        title:
+          description: Label as НБРМ publishes it, with its group
+          title: Title
+          type: string
+        kind:
+          enum:
+          - loan
+          - deposit
+          - exchange_rate
+          title: Kind
+          type: string
+        holder:
+          anyOf:
+          - enum:
+            - households
+            - firms
+            - all
+            type: string
+          - type: 'null'
+          default: null
+          title: Holder
+        segment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Segment
+        currency:
+          anyOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+          default: null
+        unit:
+          enum:
+          - percent_per_year
+          - mkd_per_eur
+          title: Unit
+          type: string
+        source_url:
+          format: uri
+          maxLength: 2083
+          minLength: 1
+          title: Source Url
+          type: string
+        source_code:
+          title: Source Code
+          type: string
+        points:
+          items:
+            $ref: '#/components/schemas/MarketPoint'
+          title: Points
+          type: array
+      required:
+      - id
+      - title
+      - kind
+      - unit
+      - source_url
+      - source_code
+      - points
+      title: MarketSeries
+      type: object
+    Meta:
+      additionalProperties: false
+      properties:
+        schema_version:
+          title: Schema Version
+          type: string
+        generated_at:
+          format: date-time
+          title: Generated At
+          type: string
+        sources:
+          items:
+            $ref: '#/components/schemas/SourceStatus'
+          title: Sources
+          type: array
+        counts:
+          additionalProperties:
+            type: integer
+          title: Counts
+          type: object
+        license:
+          default: CC-BY-4.0
+          title: License
+          type: string
+        attribution:
+          title: Attribution
+          type: string
+        disclaimer:
+          title: Disclaimer
+          type: string
+      required:
+      - schema_version
+      - generated_at
+      - sources
+      - counts
+      - attribution
+      - disclaimer
+      title: Meta
+      type: object
+    Offer:
+      additionalProperties: false
+      properties:
+        id:
+          pattern: ^[a-z0-9-]+$
+          title: Id
+          type: string
+        institution_id:
+          title: Institution Id
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        segment:
+          title: Segment
+          type: string
+        product:
+          minLength: 2
+          title: Product
+          type: string
+        currency:
+          $ref: '#/components/schemas/Currency'
+        rate:
+          description: Nominal yearly rate in percent; the lowest if a range
+          title: Rate
+          type: number
+        rate_max:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: Highest rate of a published range
+          title: Rate Max
+        rate_qualifier:
+          default: exact
+          enum:
+          - exact
+          - range
+          - up_to
+          title: Rate Qualifier
+          type: string
+        rate_type:
+          enum:
+          - fixed
+          - variable
+          - combined
+          title: Rate Type
+          type: string
+        rate_fixed_months:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          description: Initial fixed period, when the source states it separately
+          title: Rate Fixed Months
+        fees:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/Fee'
+            type: array
+          - type: 'null'
+          default: null
+          description: 'null: not published by the source; []: published as none'
+          title: Fees
+        amount_min:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Amount Min
+        amount_max:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Amount Max
+        amount_currency:
+          anyOf:
+          - enum:
+            - MKD
+            - EUR
+            type: string
+          - type: 'null'
+          default: null
+          title: Amount Currency
+        term_min_months:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          title: Term Min Months
+        term_max_months:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          title: Term Max Months
+        secured:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          default: null
+          title: Secured
+        salary_in_bank:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          default: null
+          description: True if the terms need a salary or pension paid into the bank
+          title: Salary In Bank
+        conditions:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: Conditions as the source words them
+          title: Conditions
+        apr_published:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: ЕКС / total cost rate published by the institution
+          title: Apr Published
+        apr_estimate:
+          anyOf:
+          - $ref: '#/components/schemas/AprEstimate'
+          - type: 'null'
+          default: null
+        source:
+          description: Id of the source it was read from
+          title: Source
+          type: string
+        source_url:
+          format: uri
+          maxLength: 2083
+          minLength: 1
+          title: Source Url
+          type: string
+        checked_at:
+          description: Last time the source confirmed these terms
+          format: date-time
+          title: Checked At
+          type: string
+        status:
+          default: published
+          enum:
+          - published
+          - stale
+          - manual
+          title: Status
+          type: string
+      required:
+      - id
+      - institution_id
+      - kind
+      - segment
+      - product
+      - currency
+      - rate
+      - rate_type
+      - source
+      - source_url
+      - checked_at
+      title: Offer
+      type: object
+    SourceStatus:
+      additionalProperties: false
+      properties:
+        id:
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+        url:
+          format: uri
+          maxLength: 2083
+          minLength: 1
+          title: Url
+          type: string
+        status:
+          enum:
+          - ok
+          - failing
+          title: Status
+          type: string
+        offers:
+          default: 0
+          title: Offers
+          type: integer
+        rejected:
+          default: 0
+          title: Rejected
+          type: integer
+        skipped:
+          default: 0
+          description: Rows outside the scope, such as USD deposits
+          title: Skipped
+          type: integer
+        last_success:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Success
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Error
+      required:
+      - id
+      - name
+      - url
+      - status
+      title: SourceStatus
+      type: object

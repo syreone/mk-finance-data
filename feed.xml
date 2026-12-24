@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="mk">
+  <title>mk-finance-data: промени кај кредити, депозити и лизинг</title>
+  <id>https://syreone.github.io/mk-finance-data/feed.xml</id>
+  <link rel="self" href="https://syreone.github.io/mk-finance-data/feed.xml" />
+  <link rel="alternate" href="https://syreone.github.io/mk-finance-data/" />
+  <updated>2026-01-01T05:00:00+00:00</updated>
+  <author>
+    <name>mk-finance-data</name>
+  </author>
+</feed>
