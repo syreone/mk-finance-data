@@ -10,8 +10,8 @@ from mkfin.http import SourceError
 from mkfin.models import MarketPoint
 from mkfin.sources import nbrm_market
 from mkfin.sources.base import fingerprint, parse_amount, parse_percent, with_unique_ids
+from mkfin.sources.deposit_tables import deposit_tables
 from mkfin.sources.firm_pages import CKB_PAGES, TTK_PAGES, DevelopmentBank, firm_sources
-from mkfin.sources.komercijalna import KomercijalnaDeposits
 from mkfin.sources.nbrm_portal import INSTITUTIONS, PortalSource
 from mkfin.validate import problems
 
@@ -113,11 +113,13 @@ def test_an_unusable_portal_answer_is_a_source_error(make_fetcher, body):
         PortalSource("loan").collect(make_fetcher(lambda r: httpx.Response(200, content=body)), NOW)
 
 
-# --- Комерцијална ---
+# --- deposit spreadsheets ---
+
+KOMERCIJALNA, HALK = deposit_tables()
 
 
 def test_komercijalna_spreadsheet(make_fetcher):
-    result = KomercijalnaDeposits().collect(make_fetcher(), NOW)
+    result = KOMERCIJALNA.collect(make_fetcher(), NOW)
     assert result.problems == []
     assert [(o.segment, o.rate, o.amount_min, o.term_max_months) for o in result.offers] == [
         ("demand", 0.01, None, None),
@@ -129,10 +131,26 @@ def test_komercijalna_spreadsheet(make_fetcher):
     ]
 
 
+def test_halk_spreadsheet(make_fetcher):
+    result = HALK.collect(make_fetcher(), NOW)
+    assert result.problems == [] and result.skipped >= 1  # the dollar rows
+    rates = {(o.currency, o.term_max_months, o.amount_min): o.rate for o in result.offers}
+    assert rates["MKD", 1, 3000] == 0.03
+    assert rates["MKD", 13, 30_000] == 3.6
+    # Two rows hold a page title where the link should be.
+    assert HALK.url in {str(o.source_url) for o in result.offers}
+
+
+def test_a_new_number_format_is_not_guessed(make_fetcher, monkeypatch):
+    monkeypatch.setattr(HALK, "_as_fraction", True)
+    with pytest.raises(SourceError, match="empty"):
+        HALK.collect(make_fetcher(), NOW)
+
+
 def test_not_a_spreadsheet(make_fetcher):
     fetcher = make_fetcher(lambda r: httpx.Response(200, content=b"<html>"))
     with pytest.raises(SourceError, match="spreadsheet"):
-        KomercijalnaDeposits().collect(fetcher, NOW)
+        KOMERCIJALNA.collect(fetcher, NOW)
 
 
 # --- firm pages ---

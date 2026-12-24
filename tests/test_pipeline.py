@@ -8,7 +8,7 @@ import yaml
 from conftest import NOW, ROOT, answer
 from pydantic import TypeAdapter
 
-from mkfin import cli, pipeline
+from mkfin import cli, confirm, pipeline
 from mkfin.build import SCHEMAS, atom_feed, build, split_by_age
 from mkfin.models import Change, Meta, Offer
 from mkfin.report import pull_request, run_report
@@ -20,10 +20,11 @@ LATER = NOW + timedelta(days=1)
 def run(store, make_fetcher, monkeypatch):
     """One run of the pipeline against the fixtures, or against ``handler``."""
     monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
+    monkeypatch.setattr(confirm, "RATE_LISTS", {})
 
     def once(now=NOW, handler=answer, accept=False):
         monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher(handler))
-        reading = pipeline.validate(pipeline.fetch(store, now), now)
+        reading = pipeline.validate(store, pipeline.fetch(store, now), now)
         diff = pipeline.difference(store, reading)
         entries = pipeline.apply(store, reading, accept_changes=accept)
         return reading, diff, entries
@@ -122,7 +123,14 @@ def test_an_implausible_value_goes_to_the_report_only(store, run):
     def typo(rows):
         rows[0]["nominalInterestRate"] = 550
 
-    reading, diff, _ = run(LATER, edited(typo))
+    portal = edited(typo)
+
+    def handler(request):  # the bank's page has the same typo
+        response = portal(request)
+        shown = response.content.replace(b"</body>", b" 550% </body>")
+        return httpx.Response(response.status_code, content=shown)
+
+    reading, diff, _ = run(LATER, handler)
     (rejection,) = [r for r in reading.rejected if r.offer.rate == 550]
     assert "outside 0–25%" in rejection.problems[0]
     assert not diff.needs_review
@@ -130,10 +138,41 @@ def test_an_implausible_value_goes_to_the_report_only(store, run):
     assert rejection.offer.id in text and "## Not published" in text
 
 
+def test_a_bank_that_moved_ahead_of_the_portal(store, run):
+    run(accept=True)
+    before = {o.id: o for o in store.offers()}
+
+    def moved(request):
+        if "ttk.com.mk" in str(request.url) and "%A4%D0%98%D0%97%D0%98" in str(request.url):
+            return httpx.Response(200, text="<html><body>1,11%</body></html>")
+        return answer(request)
+
+    reading, diff, _ = run(LATER, moved)
+    unconfirmed = [r.offer.id for r in reading.rejected if "does not show" in r.problems[0]]
+    assert unconfirmed and not diff.needs_review
+    # Nothing is removed or changed; the date simply stops moving until the offer is stale.
+    after = {o.id: o for o in store.offers()}
+    assert [after[i] for i in unconfirmed] == [before[i] for i in unconfirmed]
+
+
+def test_a_reviewer_can_hold_a_value_back(store, run):
+    run(accept=True)
+    offer = next(o for o in store.offers() if o.source == "nbrm-portal-loans")
+    store.save_offers([])
+    row = f"- {{offer: {offer.id}, rate: {offer.rate:g}, reason: другa понуда}}\n"
+    (store.data / "review.yaml").write_text(row, "utf-8")
+    run(accept=True)
+    assert offer.id not in {o.id for o in store.offers()}
+    (store.data / "review.yaml").write_text(row.replace(f"{offer.rate:g}", "9.99"), "utf-8")
+    run(accept=True)
+    assert offer.id in {o.id for o in store.offers()}
+
+
 def test_a_real_inconsistency_is_held_back(store, run):
     # The portal lists two fixed-rate НЛБ loans with a yearly cost below their own rate.
     reading, _, _ = run(accept=True)
-    assert [(r.offer.institution_id, r.offer.rate) for r in reading.rejected] == [
+    found = [r for r in reading.rejected if "published ЕКС" in r.problems[0]]
+    assert [(r.offer.institution_id, r.offer.rate) for r in found] == [
         ("nlb", 5.7),
         ("nlb", 7.3),
     ]
@@ -245,6 +284,7 @@ def test_feed(make_offer):
 
 def test_command_line(store, make_fetcher, monkeypatch, capsys):
     monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
+    monkeypatch.setattr(confirm, "RATE_LISTS", {})
     monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher())
     monkeypatch.setattr(cli, "_now", lambda: NOW)
     root = ["--root", str(store.root)]
@@ -272,6 +312,7 @@ def test_repository_data_is_valid():
     offers = real.offers() + real.manual_offers()
     assert {o.institution_id for o in offers} <= set(institutions)
     assert len({o.id for o in offers}) == len(offers)
+    assert not {(o.id, o.rate) for o in offers} & set(real.held())
     real.changes()
     for name in SCHEMAS:
         assert (ROOT / "schema" / f"{name}.json").exists()

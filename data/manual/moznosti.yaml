@@ -1,5 +1,5 @@
 # ШТЕДИЛНИЦА МОЖНОСТИ ДОО СКОПЈЕ
-# Why this is filled in by hand: firm loans are not on the НБРМ portal, and the site's legal notice does not allow its data to be copied.
+# Why this is filled in by hand: the legal notice on its site does not allow its data to be copied, and НБРМ's portal can lag behind it.
 #
 # To publish an offer, copy the example below under "offers:", fill it in from a public page of
 # the institution and set checked_at to the day you checked it. It goes stale 30 days later.

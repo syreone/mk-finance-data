@@ -11,12 +11,13 @@ from pydantic import BaseModel
 
 from mkfin import apr
 from mkfin.changes import Difference, compare, to_entries
+from mkfin.confirm import unconfirmed
 from mkfin.http import Fetcher, SourceError
 from mkfin.models import Change, MarketSeries, Offer, SourceStatus
 from mkfin.sources import nbrm_market
 from mkfin.sources.base import OfferSource
+from mkfin.sources.deposit_tables import deposit_tables
 from mkfin.sources.firm_pages import firm_sources
-from mkfin.sources.komercijalna import KomercijalnaDeposits
 from mkfin.sources.nbrm_portal import PortalSource
 from mkfin.store import Store, dump
 from mkfin.validate import problems
@@ -45,10 +46,11 @@ class Reading(BaseModel):
 
 
 def offer_sources() -> list[OfferSource]:
+    tables = deposit_tables()
     return [
         PortalSource("loan"),
-        PortalSource("deposit", exclude=("komercijalna",)),
-        KomercijalnaDeposits(),
+        PortalSource("deposit", exclude=tuple(t.institutions[0] for t in tables)),
+        *tables,
         *firm_sources(),
     ]
 
@@ -73,6 +75,12 @@ def _read_offers(source: OfferSource, fetcher: Fetcher, now: datetime, stored: C
         status.status = "failing"
         status.error = f"no offers any more from: {', '.join(silent)}"
     reading.answered = [(source.id, i) for i in sorted(answered)]
+    if isinstance(source, PortalSource):
+        reasons = unconfirmed(result.offers, fetcher)
+        reading.offers = [o for o in result.offers if o.id not in reasons]
+        reading.rejected = [
+            Rejection(offer=o, problems=[reasons[o.id]]) for o in result.offers if o.id in reasons
+        ]
     status.offers, status.skipped = len(result.offers), result.skipped
     status.rejected = len(result.problems)
     status.last_success = now if status.status == "ok" else None
@@ -116,6 +124,7 @@ def fetch(store: Store, now: datetime, snapshots: Path | None = None) -> Reading
     with ThreadPoolExecutor(max_workers=6) as pool:
         for part in pool.map(read, [None, *sources]):
             total.offers += part.offers
+            total.rejected += part.rejected
             total.unreadable |= part.unreadable
             total.answered += part.answered
             total.sources += part.sources
@@ -123,11 +132,14 @@ def fetch(store: Store, now: datetime, snapshots: Path | None = None) -> Reading
     return total
 
 
-def validate(reading: Reading, now: datetime) -> Reading:
-    """Move offers that fail a sanity check out of the way and add ЕКС estimates."""
+def validate(store: Store, reading: Reading, now: datetime) -> Reading:
+    """Set aside offers that fail a check or are held back by a reviewer, and add ЕКС estimates."""
+    held = store.held()
     accepted: list[Offer] = []
     for offer in reading.offers:
         found = problems(offer, now)
+        if reason := held.get((offer.id, offer.rate)):
+            found.append(f"held back in data/review.yaml: {reason}")
         if found:
             reading.rejected.append(Rejection(offer=offer, problems=found))
             continue

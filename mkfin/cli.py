@@ -31,7 +31,7 @@ def cmd_fetch(store: Store, args: argparse.Namespace) -> int:
 
 def cmd_validate(store: Store, args: argparse.Namespace) -> int:
     """Check the last reading, then write the run report while the old data is still there."""
-    reading = pipeline.validate(pipeline.load_reading(store), _now())
+    reading = pipeline.validate(store, pipeline.load_reading(store), _now())
     pipeline.save_reading(store, reading)
     store.write(
         store.out / "report.md",

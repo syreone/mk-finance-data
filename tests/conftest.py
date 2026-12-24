@@ -25,6 +25,7 @@ PAGES = {
     "api/public/loan": "portal_loan.json",
     "api/public/deposit": "portal_deposit.json",
     "Depoziti-NBRSM.xlsx": "komercijalna_deposits.xlsx",
+    "Halk_Depozitni_Proizvodi.xlsx": "halk_deposits.xlsx",
     "KreditiranjeKategorija/1": "rbsm.html",
     "Овердрафт_-_револвинг": "ttk_overdraft.html",
     "Краткорочен_кредит.aspx": "ttk_short_term.html",
@@ -48,6 +49,21 @@ PAGES = {
 }
 
 
+def _portal_rows() -> list[dict]:
+    return [r for name in ("loan", "deposit") for r in fixture_json(f"portal_{name}.json")["data"]]
+
+
+def fixture_json(name: str):
+    return json.loads((FIXTURES / name).read_text("utf-8"))
+
+
+#: The product pages the portal links to, all showing every rate the portal lists.
+BANK_PAGES = {
+    unquote(r.get("urlLoan") or r.get("urlDeposit") or "").split("#")[0] for r in _portal_rows()
+}
+RATES = " ".join(sorted({f"{r['nominalInterestRate']:.2f}%" for r in _portal_rows()}))
+
+
 def answer(request: httpx.Request) -> httpx.Response:
     url = unquote(str(request.url))
     if url.endswith("/robots.txt"):
@@ -59,6 +75,8 @@ def answer(request: httpx.Request) -> httpx.Response:
     for part, name in PAGES.items():
         if part in url:
             return httpx.Response(200, content=(FIXTURES / name).read_bytes())
+    if url.split("#")[0] in BANK_PAGES:
+        return httpx.Response(200, text=f"<html><body>{RATES}</body></html>")
     raise AssertionError(f"unexpected request: {url}")
 
 
@@ -102,7 +120,3 @@ def make_offer() -> Callable[..., Offer]:
         )
 
     return make
-
-
-def fixture_json(name: str):
-    return json.loads((FIXTURES / name).read_text("utf-8"))

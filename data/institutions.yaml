@@ -10,8 +10,7 @@
   website: https://www.kb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Household loans: НБРМ portal. Deposits: the bank''s own spreadsheet for НБРМ. Firm loans:
-    the bank''s site shows no interest rate for them.'
+  notes: "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the bank's site shows no interest rate for them."
 - id: stopanska
   name: Стопанска банка АД Скопје
   short_name: Стопанска банка
@@ -19,7 +18,7 @@
   website: https://www.stb.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the ЕИБ 7 page; the other firm pages show no rate.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the ЕИБ 7 page; the other firm pages show no rate.'
 - id: nlb
   name: НЛБ банка АД Скопје
   short_name: НЛБ банка
@@ -27,7 +26,7 @@
   website: https://www.nlb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s page gives fees and a reference rate,
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s page gives fees and a reference rate,
     but no interest rate.'
 - id: halk
   name: Халк банка АД Скопје
@@ -36,7 +35,7 @@
   website: https://www.halkbank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the ЕФСЕ page; the other firm pages show no rate.'
+  notes: "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕФСЕ page; the other firm pages show no rate."
 - id: sparkasse
   name: Шпаркасе банка АД Скопје
   short_name: Шпаркасе банка
@@ -44,7 +43,7 @@
   website: https://www.sparkasse.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s site shows no interest rate for them.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s site shows no interest rate for them.'
 - id: prokredit
   name: ПроKредит банка АД Скопје
   short_name: ПроКредит банка
@@ -52,16 +51,15 @@
   website: https://www.pcb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s site shows no interest rate for them.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s site shows no interest rate for them.'
 - id: univerzalna
   name: Универзална инвестициона банка АД Скопје
   short_name: Универзална инвестициона банка
   type: bank
   website: https://www.unibank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
-  collection: scraper
-  notes: 'Households: НБРМ portal. The bank''s own site is not read: its legal notice does not allow
-    its data to be copied or distributed.'
+  collection: manual
+  manual_reason: "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution."
 - id: ckb
   name: Централна кооперативна банка АД Скопје
   short_name: Централна кооперативна банка
@@ -69,15 +67,15 @@
   website: https://www.ccbank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s product pages.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s product pages.'
 - id: alta
   name: АЛТА банка АД Битола
   short_name: АЛТА банка
   type: bank
   website: https://www.altabanka.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
-  collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: no page with an interest rate was found.'
+  collection: manual
+  manual_reason: "НБРМ's portal and the bank's site both show a deposit table last saved in December 2025, and the site often does not answer."
 - id: ttk
   name: ТТК банка АД Скопје
   short_name: ТТК банка
@@ -85,7 +83,7 @@
   website: https://www.ttk.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s product pages.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s product pages.'
 - id: silk-road
   name: Силк Роуд Банка АД Скопје
   short_name: Силк Роуд Банка
@@ -93,7 +91,7 @@
   website: https://www.silkroadbank.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s site shows no interest rate for them.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s site shows no interest rate for them.'
 - id: m-banka
   name: M банка АД Скопје
   short_name: М Банка
@@ -101,7 +99,7 @@
   website: https://mbank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal. Firm loans: the bank''s page, where a rate is shown.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s page, where a rate is shown.'
 - id: rbsm
   name: Развојна банка на Северна Македонија АД Скопје
   short_name: Развојна банка
@@ -116,18 +114,16 @@
   type: savings_house
   website: https://www.fulm.com.mk/
   register_source: https://www.nbrm.mk/stedilnici.nspx
-  collection: scraper
-  notes: 'Loans and deposits for households: НБРМ portal. The savings house''s own site is not read:
-    its legal notice does not allow its data to be copied, distributed or used without prior approval.'
+  collection: manual
+  manual_reason: "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution."
 - id: moznosti
   name: ШТЕДИЛНИЦА МОЖНОСТИ ДОО СКОПЈЕ
   short_name: Штедилница Можности
   type: savings_house
   website: https://moznosti.com.mk/
   register_source: https://www.nbrm.mk/stedilnici.nspx
-  collection: scraper
-  notes: 'Loans and deposits for households: НБРМ portal. The savings house''s own site is not read:
-    its legal notice does not allow its data to be copied, distributed or used without prior approval.'
+  collection: manual
+  manual_reason: "Only a person can compare it: the legal notice on its site does not allow the data to be copied or distributed, and НБРМ's portal, which lists it, can lag behind the institution."
 - id: porsche-leasing
   name: Друштво за лизинг ПОРШЕ ЛИЗИНГ ДООЕЛ Скопје
   short_name: Порше Лизинг

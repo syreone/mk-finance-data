@@ -1,0 +1,54 @@
+# Values that a person compared with the institution's own page and found different.
+#
+# НБРМ's comparison portal can lag behind a bank. mkfin/confirm.py catches most of that by
+# itself; this list is for a number that does appear on the page, but for something else.
+# A hold covers one rate of one offer: when the source reports another rate, the offer is
+# read again and goes through the usual review.
+#
+# Checked on 2026-12-24.
+
+- offer: ckb-deposit-term-eur-fixed-37m-from-100-f4e92e
+  rate: 2.6
+  reason: "the bank's page shows 2.80% for 37 months in EUR"
+- offer: ckb-deposit-term-mkd-fixed-1m-from-10000-600d02
+  rate: 0.5
+  reason: "the bank's page shows 1.00% for 1 month(s) in MKD"
+- offer: ckb-deposit-term-mkd-fixed-3m-from-10000-600d02
+  rate: 1
+  reason: "the bank's page shows 1.50% for 3 month(s) in MKD"
+- offer: ckb-deposit-term-eur-fixed-3m-from-100-600d02
+  rate: 1
+  reason: "the bank's page shows 1.50% for 3 month(s) in EUR"
+- offer: ckb-deposit-term-mkd-fixed-6m-from-10000-600d02
+  rate: 2
+  reason: "the bank's page shows 2.70% for 6 month(s) in MKD"
+- offer: ckb-deposit-term-eur-fixed-6m-from-100-600d02
+  rate: 1.5
+  reason: "the bank's page shows 2.00% for 6 month(s) in EUR"
+- offer: nlb-loan-general-mkd-variable-240m-secured-salary-0ef11d
+  rate: 2
+  reason: "a margin over the rate of the pledged deposit, not a rate"
+- offer: nlb-loan-general-mkd-eur-variable-240m-secured-salary-0ef11d
+  rate: 2
+  reason: "a margin over the rate of the pledged deposit, not a rate"
+- offer: nlb-deposit-term-eur-fixed-6m-from-50-ac773d
+  rate: 0.05
+  reason: "the ТИБИ page shows 0.15% for 6 months in EUR"
+- offer: nlb-deposit-term-mkd-fixed-13m-from-18000-81ccbc
+  rate: 3
+  reason: "the bank's page shows 3.50% for 13 months with a 70/30 split"
+- offer: halk-loan-housing-mkd-eur-combined-360m-secured-salary-fc5073
+  rate: 3
+  reason: "the page shows 3% for the first 10 years, for selected employers only"
+- offer: sparkasse-deposit-term-mkd-fixed-13m-from-2000-fe7d6f
+  rate: 2.9
+  reason: "the bank's rate list shows 2.70% to 3.40% by amount for 13 months in MKD"
+- offer: sparkasse-deposit-term-mkd-fixed-13m-from-3000-f45b22
+  rate: 3
+  reason: "the bank's rate list shows 2.90% to 3.50% by amount for 13 months in MKD"
+- offer: ttk-deposit-term-mkd-fixed-60m-from-3000-5aac44
+  rate: 2.55
+  reason: "the bank's page lists terms up to 36 months only"
+- offer: ttk-deposit-term-eur-fixed-60m-from-50-787747
+  rate: 1.35
+  reason: "the bank's page lists terms up to 36 months only"

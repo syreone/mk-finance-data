@@ -91,6 +91,12 @@ class Store:
                 )
         return found
 
+    def held(self) -> dict[tuple[str, float], str]:
+        """(offer id, rate) -> why a person keeps this value out. A new rate lifts the hold."""
+        path = self.data / "review.yaml"
+        rows = yaml.safe_load(path.read_text("utf-8")) if path.exists() else None
+        return {(row["offer"], row["rate"]): row["reason"] for row in rows or []}
+
     def market(self) -> list[MarketSeries]:
         path = self.data / "market" / "series.json"
         if not path.exists():
