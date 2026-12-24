@@ -13,6 +13,7 @@ import io
 import re
 from collections import defaultdict
 from collections.abc import Callable
+from dataclasses import dataclass
 from urllib.parse import urldefrag, urljoin, urlsplit
 
 import pdfplumber
@@ -21,7 +22,7 @@ from selectolax.lexbor import LexborHTMLParser
 
 from mkfin.http import Fetcher, SourceError
 from mkfin.models import Offer
-from mkfin.sources.base import collapse, html_text
+from mkfin.sources.base import collapse, html_text, parse_percent
 from mkfin.sources.nbrm_portal import SITE
 
 TERMS = "the institution's terms do not allow an automated comparison with its site"
@@ -117,3 +118,56 @@ def unconfirmed(offers: list[Offer], fetcher: Fetcher) -> dict[str, str]:
     for _, url in order:
         check(pages[url], url, lambda u=url: page_text(fetcher.get(u)))
     return reasons
+
+
+# --- the СВТ examples on the banks' pages ---
+
+PCT = r"(\d{1,2}(?:[.,]\d{1,3})?)\s?%"
+TERM = r"рок на отплата\s*(?:од\s+)?(\d{1,3}) месеци"
+#: "7,41% СВТ за износ на кредит од 1.500.000 МКД, каматна стапка 6,80%, рок на отплата 120 месеци"
+APR_FIRST = rf"{PCT}\s?СВТ за износ на кредит((?:(?!СВТ).){{1,300}}?){TERM}"
+#: "Рок на отплата 360 месеци. … Каматна стапка 2,90% … (СВТ) 4,26%"
+APR_LAST = rf"{TERM}((?:(?!СВТ|{TERM}).){{1,600}})\(СВТ\)\s*{PCT}"
+
+
+@dataclass(frozen=True)
+class Example:
+    """A worked example on a bank's page: "4,26% СВТ at 2,90%, later 4,896%, for 360 months"."""
+
+    apr: float
+    term: int
+    rate: float
+    later: float | None = None
+
+    def fits(self, offer: Offer) -> bool:
+        """Same rate and term? A later rate counts too, where both name one."""
+        return (self.rate, self.term) == (offer.rate, offer.term_max_months) and (
+            self.later is None or offer.rate_later is None or self.later == offer.rate_later
+        )
+
+
+def examples(text: str) -> list[Example]:
+    """The examples that give an СВТ with its rate and term. One without either is skipped."""
+    found = []
+    rows = [(m[1], m[2], m[3]) for m in re.finditer(APR_FIRST, text, re.IGNORECASE)]
+    rows += [(m[4], m[2], m[1]) for m in re.finditer(APR_LAST, text, re.IGNORECASE)]
+    for value, terms, months in rows:
+        # A margin ("каматна маргина 2%") is not a rate.
+        rates = [parse_percent(n) for n in re.findall(PCT, terms)]
+        if rates and re.search("каматна стапка", terms, re.IGNORECASE):
+            later = rates[1] if len(rates) > 1 else None
+            found.append(Example(parse_percent(value), int(months), rates[0], later))
+    return found
+
+
+def page_examples(offers: list[Offer], fetcher: Fetcher) -> dict[str, list[Example]]:
+    """Offer id -> the examples on its page. For confirmed offers, whose page was just read."""
+    pages: dict[str, list[Offer]] = defaultdict(list)
+    for offer in offers:
+        if offer.apr_published is not None:
+            pages[urldefrag(str(offer.source_url)).url].append(offer)
+    result = {}
+    for url, group in pages.items():
+        if found := examples(page_text(fetcher.get(url))):
+            result |= {o.id: found for o in group}
+    return result

@@ -41,7 +41,10 @@ const link = (text, url) =>
 const percent = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
 const rate = (o) =>
   o.rate_qualifier === "range" ? `${percent(o.rate)} – ${percent(o.rate_max)}` : (o.rate_qualifier === "up_to" ? "до " : "") + percent(o.rate);
-const apr = (o) => o.apr_published ?? o.apr_estimate?.value ?? null;
+// A published ЕКС that is too low for the loan's own two rates would otherwise lead the list.
+const ours = (o) => o.apr_published == null || o.apr_published_too_low === true;
+const apr = (o) => (ours(o) ? o.apr_estimate?.value : o.apr_published) ?? null;
+const aprText = (o) => (ours(o) ? (o.apr_estimate.basis === "minimum_later_rate" ? "≥\u00a0" : "≈\u00a0") : "") + percent(apr(o));
 
 class MkRates extends HTMLElement {
   static observedAttributes = ["kind", "segment", "currency", "term", "limit"];
@@ -98,7 +101,10 @@ class MkRates extends HTMLElement {
       const name = make("th", null, { scope: "row" });
       name.append(link(names.get(o.institution_id) || o.institution_id, o.source_url));
       row.append(name, make("td", rate(o)));
-      if (withApr) row.append(make("td", apr(o) == null ? "–" : (o.apr_published == null ? "≈ " : "") + percent(apr(o))));
+      if (withApr) {
+        const note = o.apr_published_too_low ? { title: `Наша пресметка. Објавена ЕКС: ${percent(o.apr_published)}` } : {};
+        row.append(make("td", apr(o) == null ? "–" : aprText(o), note));
+      }
       row.append(make("td", o.term_max_months ? `${o.term_max_months} мес.` : "–"));
     }
     return table;

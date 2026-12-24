@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from mkfin.confirm import page_text, shows_rate, unconfirmed
+from mkfin.confirm import Example, examples, page_text, shows_rate, unconfirmed
 
 
 @pytest.mark.parametrize(
@@ -87,3 +87,39 @@ def test_a_bank_with_a_pdf_rate_list(make_fetcher, make_offer):
     assert list(unconfirmed(offers, make_fetcher(site))) == ["b"]
     link = "<a href='/x'>друго</a>"
     assert set(unconfirmed(offers, make_fetcher(site))) == {"a", "b"}
+
+
+def test_examples_with_a_rate_and_a_term():
+    nlb = (
+        "Репрезентативни примери 7,41% СВТ за износ на кредит од 1.500.000 МКД, каматна стапка "
+        "6,80%, рок на отплата 120 месеци , трошок 2.000 МКД 5,20% СВТ за износ на кредит од "
+        "1.500.000 МКД, каматна стапка 4,7%, рок на отплата 95 месеци"
+    )
+    assert examples(nlb) == [Example(7.41, 120, 6.8), Example(5.2, 95, 4.7)]
+    ttk = (
+        "Рок на отплата 360 месеци. Износ на ануитет 333,01 евра. Каматна стапка 2,90% годишна "
+        "фиксна к.с. во првите пет години; 4,896% годишна променлива к.с. за остатокот. Годишна "
+        "стапка на вкупни трошоци (СВТ) 4,26%. Вкупен износ"
+    )
+    assert examples(ttk) == [Example(4.26, 360, 2.9, 4.896)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3,65% фиксна за првите 5 години СВТ 3.88%",  # no term
+        "рок на отплата од 95 месеци со фиксна каматна стапка, СВТ изнесува 6,16%",  # no rate
+        "2,04% СВТ за износ на кредит од 35.000 ЕУР, каматна маргина 2%, рок на отплата 240 месеци",
+    ],
+)
+def test_an_incomplete_example_is_not_compared(text):
+    assert examples(text) == []
+
+
+def test_an_example_fits_only_the_same_rate_and_term(make_offer):
+    offer = make_offer(rate=2.9, term_max_months=360, rate_later=4.896)
+    assert Example(4.26, 360, 2.9, 4.896).fits(offer)
+    assert Example(4.26, 360, 2.9).fits(offer)
+    assert not Example(4.26, 300, 2.9).fits(offer)
+    assert not Example(4.26, 360, 3.1).fits(offer)
+    assert not Example(4.26, 360, 2.9, 5.2).fits(offer)

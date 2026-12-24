@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from mkfin.changes import Difference, to_entries
-from mkfin.models import Change, Institution
+from mkfin.models import Change, Institution, Offer
 from mkfin.pipeline import Reading
 from mkfin.store import Store
 
@@ -47,6 +47,75 @@ def pull_request(diff: Difference, reading: Reading, institutions: dict[str, Ins
     )
 
 
+def _offer(offer: Offer) -> str:
+    return f"{offer.institution_id}: {_cell(offer.product)}<br>`{offer.id}`"
+
+
+def apr_section(reading: Reading) -> list[str]:
+    """What we found about the published ЕКС, for a person to look at."""
+    lines: list[str] = []
+    low = [o for o in reading.offers if o.apr_published_too_low]
+    if low:
+        lines += [
+            "",
+            "## Published ЕКС below the two rate stages",
+            "",
+            "The published value is kept and flagged. The computed one leaves out every fee.",
+            "",
+            "| Offer | Rates | Published | Computed |",
+            "| --- | --- | ---: | ---: |",
+        ]
+    for o in low:
+        least = o.rate_later_status == "minimum"
+        lines.append(
+            f"| {_offer(o)} | {o.rate:g}% for {o.rate_fixed_months} months, then "
+            f"{'at least ' if least else ''}{o.rate_later:g}%, {o.term_max_months} in all "
+            f"| {o.apr_published:.2f} | {'≥ ' if least else ''}{o.apr_estimate.value:.2f} |"
+        )
+
+    compared, rows = 0, []
+    for o in reading.offers:
+        values = sorted({e.apr for e in reading.examples.get(o.id, []) if e.fits(o)})
+        compared += bool(values)
+        if values and o.apr_published not in values:
+            shown = ", ".join(f"{v:.2f}" for v in values)
+            rows.append(
+                f"| {_offer(o)} | {o.rate:g}%, {o.term_max_months} months "
+                f"| {o.apr_published:.2f} | {shown} | [page]({o.source_url}) |"
+            )
+    if reading.examples:
+        lines += [
+            "",
+            "## Published ЕКС and the СВТ on the bank's page",
+            "",
+            f"Compared where the page has an example with the same rate and term: {compared} "
+            f"offers, {len(rows)} different.",
+        ]
+    if rows:
+        lines += [
+            "",
+            "| Offer | Rate and term | Published | On the page | Source |",
+            "| --- | --- | ---: | ---: | --- |",
+            *rows,
+        ]
+
+    unchecked = [o for o in reading.offers if o.rate_later_status and o.apr_estimate is None]
+    if unchecked:
+        lines += ["", "## Two-stage loans whose ЕКС could not be checked", ""]
+    for o in unchecked:
+        missing = []
+        if o.rate_fixed_months is None:
+            missing.append("the fixed period")
+        if o.rate_later is None:
+            missing.append("the later rate")
+        lines.append(
+            f"- `{o.id}`: the conditions do not clearly give {' or '.join(missing)}"
+            if missing
+            else f"- `{o.id}`: the rate is a range or the term is not known"
+        )
+    return lines
+
+
 def run_report(store: Store, reading: Reading, diff: Difference) -> str:
     lines = [
         f"# Run report {reading.started_at:%Y-%m-%d %H:%M} UTC",
@@ -67,6 +136,7 @@ def run_report(store: Store, reading: Reading, diff: Difference) -> str:
             f"| {s.name} | {s.status} | {s.offers} | {s.rejected} | {s.skipped} "
             f"| {_cell(s.error)} |"
         )
+    lines += apr_section(reading)
     if reading.rejected or reading.unreadable:
         lines += ["", "## Not published", ""]
         lines += [f"- `{r.offer.id}`: {'; '.join(r.problems)}" for r in reading.rejected]

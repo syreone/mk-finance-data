@@ -1,4 +1,4 @@
-"""ЕКС (effective annual rate) estimate.
+"""ЕКС (effective annual rate) estimate, and the check of the published one.
 
 The borrower receives the principal minus upfront fees and repays monthly
 annuities plus any yearly fees. The monthly internal rate of return ``i`` solves
@@ -13,6 +13,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mkfin.models import AprEstimate, Fee, Offer
+from mkfin.stages import with_stages
+
+#: How far a published ЕКС may be below ours, in percentage points, before it is flagged.
+TOLERANCE = 0.1
 
 
 def annuity(principal: float, yearly_rate: float, months: int) -> float:
@@ -49,9 +53,17 @@ def monthly_irr(net: float, payments: Sequence[float]) -> float:
 
 
 def estimate_apr(
-    yearly_rate: float, months: int, fees: Sequence[Fee] = (), principal: float = 100_000.0
+    yearly_rate: float,
+    months: int,
+    fees: Sequence[Fee] = (),
+    principal: float = 100_000.0,
+    later: tuple[int, float] | None = None,
 ) -> float:
-    """ЕКС in percent. Fixed fees must be in the principal's currency."""
+    """ЕКС in percent. Fixed fees must be in the principal's currency.
+
+    ``later`` is the number of months at ``yearly_rate`` and the rate after them. The payment is
+    then worked out again for the remaining balance and term.
+    """
 
     def cost(fee: Fee, balance: float) -> float:
         return balance * (fee.percent or 0) / 100 + (fee.fixed or 0)
@@ -61,6 +73,9 @@ def estimate_apr(
     payments: list[float] = []
     balance = principal
     for month in range(1, months + 1):
+        if later and month == later[0] + 1:
+            yearly_rate = later[1]
+            payment = annuity(balance, yearly_rate, months - later[0])
         balance -= payment - balance * yearly_rate / 1200
         due = payment
         # A yearly fee is charged on the remaining balance at each anniversary.
@@ -74,11 +89,20 @@ def estimate_apr(
 def for_offer(offer: Offer) -> AprEstimate | None:
     """Estimate for one offer, or None where one would mislead.
 
-    A combined rate changes after the fixed period to a level that is not
-    published as data, so no estimate is made for it.
+    A loan whose rate changes on the way needs both stages: without the fixed period or the
+    later rate there is no estimate for it.
     """
-    if offer.kind == "deposit" or offer.rate_type == "combined" or not offer.term_max_months:
+    if offer.kind == "deposit" or not offer.term_max_months:
         return None
+    later = None
+    if offer.rate_type == "combined" or offer.rate_later_status:
+        if (
+            offer.rate_fixed_months is None
+            or offer.rate_later is None
+            or offer.rate_qualifier != "exact"
+        ):
+            return None
+        later = (offer.rate_fixed_months, offer.rate_later)
     fees = offer.fees or []
     if any(f.fixed for f in fees) and (
         offer.amount_max is None
@@ -87,10 +111,38 @@ def for_offer(offer: Offer) -> AprEstimate | None:
         return None
     exact = offer.rate_qualifier == "exact"
     rate = offer.rate if exact else (offer.rate_max or offer.rate)
-    value = estimate_apr(rate, offer.term_max_months, fees, offer.amount_max or 100_000.0)
+    value = estimate_apr(rate, offer.term_max_months, fees, offer.amount_max or 100_000.0, later)
+    basis = "rate" if exact else "upper_bound"
+    if later:
+        basis = "minimum_later_rate" if offer.rate_later_status == "minimum" else "both_rates"
     return AprEstimate(
         value=round(value, 2),
-        basis="rate" if exact else "upper_bound",
+        basis=basis,
         includes_fees=offer.fees is not None,
         term_months=offer.term_max_months,
     )
+
+
+def published_too_low(offer: Offer) -> bool | None:
+    """Is the published ЕКС below what the two rate stages already cost, before any fee?"""
+    estimate = offer.apr_estimate
+    if offer.apr_published is None or estimate is None or offer.rate_later is None:
+        return None
+    if round(estimate.value - offer.apr_published, 2) > TOLERANCE:
+        return True
+    # Above the least possible ЕКС is not the same as right.
+    return None if estimate.basis == "minimum_later_rate" else False
+
+
+def checked(offer: Offer) -> Offer:
+    """The offer with every field we work out ourselves. ``apr_published`` is never touched."""
+    offer = with_stages(offer)
+    offer = offer.model_copy(update={"apr_estimate": for_offer(offer)})
+    return offer.model_copy(update={"apr_published_too_low": published_too_low(offer)})
+
+
+def shown(offer: Offer) -> float | None:
+    """The ЕКС to rank by: the published one, or ours where that one is too low or missing."""
+    if offer.apr_published is not None and not offer.apr_published_too_low:
+        return offer.apr_published
+    return offer.apr_estimate.value if offer.apr_estimate else None

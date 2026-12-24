@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import timedelta
 from xml.etree import ElementTree as ET
 
@@ -8,11 +9,12 @@ import yaml
 from conftest import NOW, ROOT, answer
 from pydantic import TypeAdapter
 
-from mkfin import cli, confirm, pipeline
-from mkfin.build import SCHEMAS, atom_feed, build, split_by_age
+from mkfin import apr, cli, confirm, pipeline
+from mkfin.build import SCHEMAS, apr_text, atom_feed, build, split_by_age
+from mkfin.confirm import Example
 from mkfin.github import plan_issues
 from mkfin.models import Change, Meta, Offer
-from mkfin.report import pull_request, run_report
+from mkfin.report import apr_section, pull_request, run_report
 
 LATER = NOW + timedelta(days=1)
 
@@ -186,6 +188,56 @@ def test_stale_after_thirty_days(make_offer):
     current, stale = split_by_age([old, fresh], NOW)
     assert [(o.id, o.status) for o in current] == [("a", "published")]
     assert [(o.id, o.status) for o in stale] == [("b", "stale")]
+
+
+def test_report_on_the_published_apr(make_offer):
+    two_rates = {
+        "rate": 3.3,
+        "rate_type": "combined",
+        "term_max_months": 360,
+        "conditions": "3,30% фиксна во првите 10 години, 5,096% променлива во останатиот период",
+    }
+    offers = [
+        make_offer(id="low", apr_published=3.35, **two_rates),
+        make_offer(id="same", apr_published=4.06, **two_rates),
+        make_offer(id="silent", rate_type="combined", apr_published=4.5),
+    ]
+    shown = [Example(4.06, 360, 3.3, 5.096), Example(9.99, 240, 3.3)]
+    reading = pipeline.Reading(
+        started_at=NOW,
+        offers=[apr.checked(o) for o in offers],
+        examples={"low": shown, "same": shown},
+    )
+    low, page, unchecked = "\n".join(apr_section(reading)).split("\n## ")[1:]
+    assert "`low`" in low and "| 3.35 | 4.06 |" in low and "`same`" not in low
+    assert "2 offers, 1 different" in page and "| 3.35 | 4.06 |" in page and "9.99" not in page
+    assert "`silent`" in unchecked and "`low`" not in unchecked
+
+
+def test_the_page_ranks_by_our_value_when_the_published_one_is_too_low(make_offer):
+    low = apr.checked(
+        make_offer(
+            rate=2.9,
+            rate_type="combined",
+            term_max_months=360,
+            conditions="2,90% фиксна во првите 5 години; 4,896% променлива во останатиот период",
+            apr_published=3.43,
+        )
+    )
+    assert apr_text(low) == "≈ 4,26%"
+    assert apr_text(make_offer(apr_published=3.99)) == "3,99%"
+
+
+def test_old_snapshots_are_deleted(tmp_path):
+    for name in ("2026-12-09", "2026-12-10", "2026-12-24", "old.example", "new.example"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "page").write_text("x")
+    long_ago = (NOW - timedelta(days=20)).timestamp()
+    os.utime(tmp_path / "old.example", (long_ago, long_ago))
+    os.utime(tmp_path / "new.example", (NOW.timestamp(), NOW.timestamp()))
+    assert cli.delete_old_snapshots(tmp_path, NOW.date()) == ["2026-12-09", "old.example"]
+    assert {p.name for p in tmp_path.iterdir()} == {"2026-12-10", "2026-12-24", "new.example"}
+    assert cli.delete_old_snapshots(tmp_path / "none", NOW.date()) == []
 
 
 def test_published_files(store, run):

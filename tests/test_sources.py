@@ -157,7 +157,7 @@ def test_not_a_spreadsheet(make_fetcher):
 
 
 def test_every_firm_offer_is_plausible(firm_offers):
-    assert len(firm_offers) == 7 + len(TTK_PAGES) + len(CKB_PAGES) + 3
+    assert len(firm_offers) == 7 + len(TTK_PAGES) + len(CKB_PAGES) + 5
     for offer in firm_offers.values():
         assert problems(offer, NOW) == []
 
@@ -176,7 +176,9 @@ def test_every_firm_offer_is_plausible(firm_offers):
         ("ttk-loan-firm-special-fund-rbsm", 5.0, None, "exact", 120, 300_000),
         ("ckb-loan-firm-obrt", 4.2, 6.0, "range", 60, None),
         ("ckb-loan-firm-rast", 4.0, 7.0, "range", None, 1_000_000),
+        ("m-banka-loan-firm-green-transition", 1.95, None, "exact", 120, None),
         ("m-banka-loan-firm-business-support", 1.95, None, "exact", None, 200_000),
+        ("m-banka-loan-firm-investment", 1.95, None, "exact", 144, None),
         ("stopanska-loan-firm-eib-7", 3.5, None, "up_to", 144, 3_500_000),
         ("halk-loan-firm-efse", 4.75, None, "exact", 60, 250_000),
     ],
@@ -196,7 +198,8 @@ def test_an_ownership_share_is_not_read_as_a_rate(firm_offers):
 
 def test_fees_unknown_none_and_some(firm_offers):
     assert firm_offers["ckb-loan-firm-mikro"].fees is None
-    assert firm_offers["m-banka-loan-firm-business-support"].fees == []
+    for name in ("green-transition", "business-support", "investment"):
+        assert firm_offers[f"m-banka-loan-firm-{name}"].fees == []
     (fee,) = firm_offers["halk-loan-firm-efse"].fees
     assert (fee.percent, fee.period, fee.up_to) == (1.5, "one_off", True)
 

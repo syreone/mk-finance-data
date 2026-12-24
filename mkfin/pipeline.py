@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from mkfin import apr
 from mkfin.changes import Difference, compare, to_entries
-from mkfin.confirm import unconfirmed
+from mkfin.confirm import Example, page_examples, unconfirmed
 from mkfin.http import Fetcher, SourceError
 from mkfin.models import Change, MarketSeries, Offer, RunsOn, SourceStatus
 from mkfin.sources import nbrm_market
@@ -45,6 +45,7 @@ class Reading(BaseModel):
     offers: list[Offer] = []
     rejected: list[Rejection] = []
     unreadable: dict[str, list[str]] = {}
+    examples: dict[str, list[Example]] = {}  # offer id -> СВТ examples on the bank's page
     answered: list[tuple[str, str]] = []
     sources: list[SourceStatus] = []
     market: list[MarketSeries] = []
@@ -101,6 +102,7 @@ def _read_offers(source: OfferSource, fetcher: Fetcher, now: datetime, stored: C
         reading.rejected = [
             Rejection(offer=o, problems=[reasons[o.id]]) for o in result.offers if o.id in reasons
         ]
+        reading.examples = page_examples(reading.offers, fetcher)
     status.offers, status.skipped = len(result.offers), result.skipped
     status.rejected = len(result.problems)
     status.last_success = now if status.status == "ok" else None
@@ -165,6 +167,7 @@ def fetch(
             total.offers += part.offers
             total.rejected += part.rejected
             total.unreadable |= part.unreadable
+            total.examples |= part.examples
             total.answered += part.answered
             total.sources += part.sources
             total.market += part.market
@@ -182,7 +185,7 @@ def validate(store: Store, reading: Reading, now: datetime) -> Reading:
         if found:
             reading.rejected.append(Rejection(offer=offer, problems=found))
             continue
-        accepted.append(offer.model_copy(update={"apr_estimate": apr.for_offer(offer)}))
+        accepted.append(apr.checked(offer))
     reading.offers = accepted
     for status in reading.sources:
         status.rejected = len(reading.unreadable.get(status.id, [])) + sum(

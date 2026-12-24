@@ -17,7 +17,7 @@ EUR_IN_MKD = 61.5  # only to compare orders of magnitude
 def problems(offer: Offer, now: datetime) -> list[str]:
     found: list[str] = []
     low, high = RATE_LIMITS[offer.kind]
-    for name in ("rate", "rate_max"):
+    for name in ("rate", "rate_max", "rate_later"):
         value = getattr(offer, name)
         if value is not None and not low <= value <= high:
             found.append(f"{name} {value} is outside {low}–{high}%")

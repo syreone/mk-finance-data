@@ -76,7 +76,7 @@ def build(store: Store, now: datetime) -> dict[str, int]:
     for offer in store.manual_offers():
         if found := problems(offer, now):
             raise ValueError(f"data/manual/{offer.institution_id}.yaml: {offer.id}: {found}")
-        manual.append(offer.model_copy(update={"apr_estimate": apr.for_offer(offer)}))
+        manual.append(apr.checked(offer))
     offers = store.offers() + manual
     unknown = {o.institution_id for o in offers} - set(institutions)
     if unknown:
@@ -156,7 +156,9 @@ EXAMPLE_OFFER = {
     "rate_max": None,
     "rate_qualifier": "exact",
     "rate_type": "combined",
-    "rate_fixed_months": None,
+    "rate_fixed_months": 60,
+    "rate_later": 5.1,
+    "rate_later_status": "stated",
     "fees": None,
     "amount_min": None,
     "amount_max": 200000,
@@ -165,13 +167,29 @@ EXAMPLE_OFFER = {
     "term_max_months": 360,
     "secured": True,
     "salary_in_bank": True,
-    "conditions": "3,20% фиксна првите 5 години",
-    "apr_published": 4.6,
-    "apr_estimate": None,
+    "conditions": "3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период",
+    "apr_published": 3.4,
+    "apr_published_too_low": True,
+    "apr_estimate": {
+        "value": 4.5,
+        "basis": "both_rates",
+        "includes_fees": False,
+        "term_months": 360,
+    },
     "source": "nbrm-portal-loans",
     "source_url": "https://example.com/loan",
     "checked_at": "2026-01-15T10:00:00+01:00",
     "status": "published",
+}
+ONE_RATE = {
+    "rate_type": "fixed",
+    "rate_fixed_months": None,
+    "rate_later": None,
+    "rate_later_status": None,
+    "conditions": None,
+    "apr_published": None,
+    "apr_published_too_low": None,
+    "apr_estimate": None,
 }
 EXAMPLE_CHANGE = {
     "id": "0123456789ab",
@@ -267,14 +285,15 @@ def openapi(with_grants: bool) -> str:
             "Offer",
             EXAMPLE_OFFER | {"segment": segment, "id": f"example-loan-{segment}"},
         )
-    deposit = EXAMPLE_OFFER | {
+    deposit = {
+        **EXAMPLE_OFFER,
+        **ONE_RATE,
         "id": "example-deposit-term",
         "kind": "deposit",
         "segment": "term",
         "rate": 2.5,
         "product": "Орочен депозит",
         "currency": "MKD",
-        "rate_type": "fixed",
         "amount_min": 6000,
         "amount_max": None,
         "amount_currency": "MKD",
@@ -282,12 +301,12 @@ def openapi(with_grants: bool) -> str:
         "secured": None,
         "term_max_months": 12,
         "salary_in_bank": None,
-        "conditions": None,
-        "apr_published": None,
         "source": "nbrm-portal-deposits",
     }
     add("deposits.json", "All current deposit offers", "Offer", deposit)
-    lease = EXAMPLE_OFFER | {
+    lease = {
+        **EXAMPLE_OFFER,
+        **ONE_RATE,
         "id": "example-leasing",
         "kind": "leasing",
         "segment": "vehicle",
@@ -423,6 +442,12 @@ MARKET_ROWS = (
 RATE_WORDS = {"fixed": "фиксна", "variable": "променлива", "combined": "фиксна, па променлива"}
 
 
+def apr_text(offer: Offer) -> str:
+    ours = offer.apr_published_too_low and offer.apr_estimate
+    least = ours and ours.basis == "minimum_later_rate"
+    return ("≥ " if least else "≈ " if ours else "") + percent_mk(apr.shown(offer) or 0)
+
+
 def rate_text(offer: Offer) -> str:
     if offer.rate_qualifier == "range" and offer.rate_max is not None:
         return f"{percent_mk(offer.rate)} – {percent_mk(offer.rate_max)}"
@@ -474,13 +499,13 @@ def landing_page(
             for o in offers
             if o.kind == "loan" and o.segment == segment and o.apr_published is not None
         ]
-        best = best_per_institution(rows, lambda o: (o.apr_published, o.rate))
+        best = best_per_institution(rows, lambda o: (apr.shown(o), o.rate))
         return [
             (
                 link(o),
                 rate_text(o),
                 RATE_WORDS[o.rate_type],
-                percent_mk(o.apr_published or 0),
+                apr_text(o),
                 f"{o.term_max_months} мес.",
             )
             for o in best

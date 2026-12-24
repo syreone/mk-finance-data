@@ -6,8 +6,6 @@ Macedonian loan, deposit and leasing offers and central bank market rates, as a 
 
 Banks in North Macedonia publish their terms on their own sites, each in its own way: a page, a PDF, a spreadsheet. НБРМ, the central bank, collects some of them in a comparison portal, which has no history and can lag behind the banks. This project reads the public sources, checks them against each other and publishes one format that a website, a spreadsheet or a script can use.
 
-Used by [vrska.mk](https://vrska.mk).
-
 ## Endpoints
 
 Base address: `https://syreone.github.io/mk-finance-data`
@@ -59,6 +57,9 @@ Every list is `{schema_version, license, attribution, count, items}`. One offer:
   "rate": 3.65,
   "rate_qualifier": "exact",
   "rate_type": "combined",
+  "rate_fixed_months": 60,
+  "rate_later": 4.95,
+  "rate_later_status": "minimum",
   "fees": null,
   "amount_max": 500000.0,
   "amount_currency": "EUR",
@@ -66,6 +67,8 @@ Every list is `{schema_version, license, attribution, count, items}`. One offer:
   "salary_in_bank": true,
   "conditions": "после 5та година 3,7 pp + 6m. EURIBOR, мин. 4,95%",
   "apr_published": 3.88,
+  "apr_published_too_low": true,
+  "apr_estimate": {"value": 4.51, "basis": "minimum_later_rate", "includes_fees": false, "term_months": 300},
   "source_url": "https://www.pcb.mk/stanben-kredit.nspx",
   "checked_at": "2026-12-24T10:00:24+01:00",
   "status": "published"
@@ -75,8 +78,10 @@ Every list is `{schema_version, license, attribution, count, items}`. One offer:
 - `currency`: `MKD`, `EUR`, or `MKD_EUR` for denars with a EUR clause.
 - `rate` is the yearly nominal rate in percent. `rate_qualifier` says how to read it: `exact`, `range` (up to `rate_max`) or `up_to` (the page only gives a ceiling).
 - `rate_type`: `fixed`, `variable`, or `combined` (fixed at first, then variable). For combined loans `rate` is the first period; `conditions` has the rest, in the institution's words.
+- `rate_fixed_months` and `rate_later` are the fixed period and the rate after it, read from `conditions`. `rate_later_status` says what was found: `stated`, `minimum` (the conditions give only the lowest value it can have) or `not_parsed`. What the conditions do not say clearly stays `null`; it is never guessed.
 - `fees`: `null` means the source does not say, `[]` means it says there are none.
-- `apr_published` is the institution's own ЕКС/СВТ (annual percentage rate). `apr_estimate` is ours.
+- `apr_published` is the ЕКС/СВТ (annual percentage rate) as published. For household loans it is what banks report to НБРМ, and it can differ from the СВТ on the bank's own page. `apr_estimate` is ours.
+- `apr_published_too_low` is `true` when `apr_published` is more than 0.1 below our ЕКС for the loan's two rates. Then compare loans by `apr_estimate.value`. `null` means it was not checked, or cannot be told.
 - `status`: `published`, `manual` (entered by a person) or `stale`.
 
 The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/`](schema).
@@ -123,7 +128,7 @@ make install
 .venv/bin/python -m mkfin run --only local
 ```
 
-This updates the files in your copy and pushes nothing. НБРМ's answers are saved in `snapshots/`, and a second run on the same day uses them instead of asking again.
+This updates the files in your copy and pushes nothing. НБРМ's answers are saved in `snapshots/`, and a second run on the same day uses them instead of asking again. Snapshots older than 14 days are deleted.
 
 ## How an update works
 
@@ -144,7 +149,7 @@ GitHub turns off scheduled workflows in public repositories after 60 days withou
 
 ## ЕКС estimate
 
-For loans and leasing with one fixed or variable rate and a known term, `apr_estimate` is the yearly cost including the fees we know of. We take the cash flows (the amount received after upfront fees, then equal monthly payments) and find the monthly rate `i` that makes them balance. The estimate is `(1 + i)^12 − 1`.
+For loans and leasing with a known term, `apr_estimate` is the yearly cost including the fees we know of. We take the cash flows (the amount received after upfront fees, then equal monthly payments) and find the monthly rate `i` that makes them balance. The estimate is `(1 + i)^12 − 1`.
 
 Example: a loan of 10,000 for 60 months at 6% with a 1% approval fee.
 
@@ -153,13 +158,17 @@ Example: a loan of 10,000 for 60 months at 6% with a 1% approval fee.
 - monthly rate at which 60 payments of 193.33 are worth 9,900 today: 0.535%
 - ЕКС: `1.00535^12 − 1` ≈ **6.61%**
 
+A loan whose rate changes on the way is worked out in two stages: after the fixed period, the monthly payment is calculated again for the remaining balance and term at the later rate. For example, 3.3% for 10 years and then 5.096%, over 360 months, is an ЕКС of 4.06%. If the conditions give only the lowest value the later rate can have, the result is the least the ЕКС can be (`basis: minimum_later_rate`). If the fixed period or the later rate is not known, there is no estimate, also when the source calls the loan fixed.
+
+Some banks report to НБРМ an ЕКС that is lower than their own two rates allow. We keep that value in `apr_published` and set `apr_published_too_low`. The run report lists these loans. It also lists every loan whose `apr_published` differs from the СВТ on the bank's page, if the page has an example with the same rate and term.
+
 It is always an estimate. It leaves out insurance, valuation and notary costs unless they are published as fees. The institution's own figure is the binding one.
 
 ## Feed and widget
 
 `/feed.xml` is an Atom feed with one entry per confirmed change. Each entry is a sentence in Macedonian that can be posted as it is, for example „Банка А ја намали каматата на станбени кредити во денари од 4,10% на 3,90%“.
 
-The widget is one file without dependencies (2.6 kB gzipped):
+The widget is one file without dependencies (2.8 kB gzipped):
 
 ```html
 <script type="module" src="https://syreone.github.io/mk-finance-data/widget/mk-rates.js"></script>
@@ -181,7 +190,7 @@ For sites that do not allow scripts:
 | `term` | months |
 | `limit` | number of rows, 5 by default |
 
-The widget shows one offer per institution. It skips deposits that need more than 300,000 denars or 5,000 euros.
+The widget shows one offer per institution. Loans are ranked by `apr_published`, or by `apr_estimate` where the published one is missing or flagged as too low; ours is marked with ≈, or ≥ if it is the least possible. It skips deposits that need more than 300,000 denars or 5,000 euros.
 
 ## Limitations
 
@@ -251,6 +260,6 @@ mk-finance-data е слободен збир податоци за камати�
 
 **Како да ги користите.** Адресите се во табелата [Endpoints](#endpoints). За вашата страница има готова табела што се вметнува со два реда код, во делот [Feed and widget](#feed-and-widget). Промените може да ги следите преку [feed.xml](https://syreone.github.io/mk-finance-data/feed.xml).
 
-**Важно.** Ова се јавни услови, а не лична понуда. Проценката на ЕКС е наша пресметка; важи износот што ќе ви го даде институцијата. Податоците не се финансиски совет, па проверете ги условите кај институцијата пред да одлучите.
+**Важно.** Ова се јавни услови, а не лична понуда. Проценката на ЕКС е наша пресметка; важи износот што ќе ви го даде институцијата. Објавената ЕКС за кредитите на граѓаните е онаа што банките ја пријавуваат во НБРМ. Податоците не се финансиски совет, па проверете ги условите кај институцијата пред да одлучите.
 
 **Лиценца.** Податоците се под CC BY 4.0: користете ги слободно и наведете го изворот. Кодот е под MIT.

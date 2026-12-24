@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: mk-finance-data
-  version: '1.0'
+  version: '1.1'
   description: Macedonian loan, deposit and leasing offers and НБРМ market rates as static JSON files,
     updated daily. Public terms as published by the institutions, for information only. Not financial
     advice and not a personal offer. Verify with the institution before you decide.
@@ -25,7 +25,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Meta'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 generated_at: '2026-01-15T05:00:00Z'
                 sources:
                 - id: nbrm-portal-loans
@@ -63,7 +63,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Institution'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -96,7 +96,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -111,7 +111,9 @@ paths:
                   rate_max: null
                   rate_qualifier: exact
                   rate_type: combined
-                  rate_fixed_months: null
+                  rate_fixed_months: 60
+                  rate_later: 5.1
+                  rate_later_status: stated
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -120,9 +122,14 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
-                  apr_estimate: null
+                  conditions: 3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период
+                  apr_published: 3.4
+                  apr_published_too_low: true
+                  apr_estimate: &id001
+                    value: 4.5
+                    basis: both_rates
+                    includes_fees: false
+                    term_months: 360
                   source: nbrm-portal-loans
                   source_url: https://example.com/loan
                   checked_at: '2026-01-15T10:00:00+01:00'
@@ -146,7 +153,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -161,7 +168,9 @@ paths:
                   rate_max: null
                   rate_qualifier: exact
                   rate_type: combined
-                  rate_fixed_months: null
+                  rate_fixed_months: 60
+                  rate_later: 5.1
+                  rate_later_status: stated
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -170,9 +179,10 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
-                  apr_estimate: null
+                  conditions: 3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период
+                  apr_published: 3.4
+                  apr_published_too_low: true
+                  apr_estimate: *id001
                   source: nbrm-portal-loans
                   source_url: https://example.com/loan
                   checked_at: '2026-01-15T10:00:00+01:00'
@@ -196,7 +206,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -211,7 +221,9 @@ paths:
                   rate_max: null
                   rate_qualifier: exact
                   rate_type: combined
-                  rate_fixed_months: null
+                  rate_fixed_months: 60
+                  rate_later: 5.1
+                  rate_later_status: stated
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -220,9 +232,10 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
-                  apr_estimate: null
+                  conditions: 3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период
+                  apr_published: 3.4
+                  apr_published_too_low: true
+                  apr_estimate: *id001
                   source: nbrm-portal-loans
                   source_url: https://example.com/loan
                   checked_at: '2026-01-15T10:00:00+01:00'
@@ -246,7 +259,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -261,7 +274,9 @@ paths:
                   rate_max: null
                   rate_qualifier: exact
                   rate_type: combined
-                  rate_fixed_months: null
+                  rate_fixed_months: 60
+                  rate_later: 5.1
+                  rate_later_status: stated
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -270,9 +285,10 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
-                  apr_estimate: null
+                  conditions: 3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период
+                  apr_published: 3.4
+                  apr_published_too_low: true
+                  apr_estimate: *id001
                   source: nbrm-portal-loans
                   source_url: https://example.com/loan
                   checked_at: '2026-01-15T10:00:00+01:00'
@@ -296,7 +312,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -312,6 +328,8 @@ paths:
                   rate_qualifier: exact
                   rate_type: fixed
                   rate_fixed_months: null
+                  rate_later: null
+                  rate_later_status: null
                   fees: null
                   amount_min: 6000
                   amount_max: null
@@ -322,6 +340,7 @@ paths:
                   salary_in_bank: null
                   conditions: null
                   apr_published: null
+                  apr_published_too_low: null
                   apr_estimate: null
                   source: nbrm-portal-deposits
                   source_url: https://example.com/loan
@@ -346,7 +365,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -360,8 +379,10 @@ paths:
                   rate: 3.2
                   rate_max: null
                   rate_qualifier: exact
-                  rate_type: combined
+                  rate_type: fixed
                   rate_fixed_months: null
+                  rate_later: null
+                  rate_later_status: null
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -370,8 +391,9 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
+                  conditions: null
+                  apr_published: null
+                  apr_published_too_low: null
                   apr_estimate: null
                   source: manual
                   source_url: https://example.com/loan
@@ -396,7 +418,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -411,7 +433,9 @@ paths:
                   rate_max: null
                   rate_qualifier: exact
                   rate_type: combined
-                  rate_fixed_months: null
+                  rate_fixed_months: 60
+                  rate_later: 5.1
+                  rate_later_status: stated
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -420,9 +444,10 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
-                  apr_estimate: null
+                  conditions: 3,20% фиксна во првите 5 години, 5,10% променлива во останатиот период
+                  apr_published: 3.4
+                  apr_published_too_low: true
+                  apr_estimate: *id001
                   source: nbrm-portal-loans
                   source_url: https://example.com/loan
                   checked_at: '2026-01-15T10:00:00+01:00'
@@ -446,7 +471,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -462,6 +487,8 @@ paths:
                   rate_qualifier: exact
                   rate_type: fixed
                   rate_fixed_months: null
+                  rate_later: null
+                  rate_later_status: null
                   fees: null
                   amount_min: 6000
                   amount_max: null
@@ -472,6 +499,7 @@ paths:
                   salary_in_bank: null
                   conditions: null
                   apr_published: null
+                  apr_published_too_low: null
                   apr_estimate: null
                   source: nbrm-portal-deposits
                   source_url: https://example.com/loan
@@ -496,7 +524,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Offer'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -510,8 +538,10 @@ paths:
                   rate: 3.2
                   rate_max: null
                   rate_qualifier: exact
-                  rate_type: combined
+                  rate_type: fixed
                   rate_fixed_months: null
+                  rate_later: null
+                  rate_later_status: null
                   fees: null
                   amount_min: null
                   amount_max: 200000
@@ -520,8 +550,9 @@ paths:
                   term_max_months: 360
                   secured: true
                   salary_in_bank: true
-                  conditions: 3,20% фиксна првите 5 години
-                  apr_published: 4.6
+                  conditions: null
+                  apr_published: null
+                  apr_published_too_low: null
                   apr_estimate: null
                   source: manual
                   source_url: https://example.com/loan
@@ -546,12 +577,12 @@ paths:
                       items:
                         $ref: '#/components/schemas/MarketSeries'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
                 items:
-                - &id001
+                - &id002
                   id: loans-households-housing-mkd
                   title: New housing loans to households, denars
                   kind: loan
@@ -583,12 +614,12 @@ paths:
                       items:
                         $ref: '#/components/schemas/MarketSeries'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
                 items:
-                - *id001
+                - *id002
   /v1/changes.json:
     get:
       summary: Confirmed changes, newest first
@@ -608,7 +639,7 @@ paths:
                       items:
                         $ref: '#/components/schemas/Change'
               example:
-                schema_version: '1.0'
+                schema_version: '1.1'
                 license: CC-BY-4.0
                 attribution: mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0
                 count: 1
@@ -637,10 +668,14 @@ components:
           title: Value
           type: number
         basis:
-          description: Whether the exact rate or the highest rate of a published range was used
+          description: 'rate: one rate for the whole term; upper_bound: the highest rate of a published
+            range; both_rates: the first rate and the later one; minimum_later_rate: the first rate and
+            the lowest the later one can be, so the ЕКС is at least this'
           enum:
           - rate
           - upper_bound
+          - both_rates
+          - minimum_later_rate
           title: Basis
           type: string
         includes_fees:
@@ -1064,8 +1099,28 @@ components:
           - type: integer
           - type: 'null'
           default: null
-          description: Initial fixed period, when the source states it separately
+          description: Initial fixed period in months, if the conditions state it
           title: Rate Fixed Months
+        rate_later:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: Yearly rate after the fixed period, read from the conditions
+          title: Rate Later
+        rate_later_status:
+          anyOf:
+          - enum:
+            - stated
+            - minimum
+            - not_parsed
+            type: string
+          - type: 'null'
+          default: null
+          description: 'stated: the conditions give the later rate; minimum: they give only its lowest
+            possible value, which is then rate_later; not_parsed: it could not be read; null: the loan
+            has one rate'
+          title: Rate Later Status
         fees:
           anyOf:
           - items:
@@ -1133,8 +1188,17 @@ components:
           - type: number
           - type: 'null'
           default: null
-          description: ЕКС / total cost rate published by the institution
+          description: 'ЕКС as published. For household loans: what the bank reports to НБРМ, which can
+            differ from the СВТ on the bank''s own page'
           title: Apr Published
+        apr_published_too_low:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          default: null
+          description: 'true: apr_published is more than 0.1 below the ЕКС of the two rate stages, see
+            apr_estimate; false: it is not; null: not checked, or it cannot be told'
+          title: Apr Published Too Low
         apr_estimate:
           anyOf:
           - $ref: '#/components/schemas/AprEstimate'

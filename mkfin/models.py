@@ -77,8 +77,10 @@ class Fee(Model):
 
 class AprEstimate(Model):
     value: float = Field(description="Estimated ЕКС in percent; the institution's own is binding")
-    basis: Literal["rate", "upper_bound"] = Field(
-        description="Whether the exact rate or the highest rate of a published range was used"
+    basis: Literal["rate", "upper_bound", "both_rates", "minimum_later_rate"] = Field(
+        description="rate: one rate for the whole term; upper_bound: the highest rate of a "
+        "published range; both_rates: the first rate and the later one; minimum_later_rate: the "
+        "first rate and the lowest the later one can be, so the ЕКС is at least this"
     )
     includes_fees: bool = Field(description="False if the source publishes no fees")
     term_months: int
@@ -96,7 +98,16 @@ class Offer(Model):
     rate_qualifier: Literal["exact", "range", "up_to"] = "exact"
     rate_type: Literal["fixed", "variable", "combined"]
     rate_fixed_months: int | None = Field(
-        default=None, description="Initial fixed period, when the source states it separately"
+        default=None, description="Initial fixed period in months, if the conditions state it"
+    )
+    rate_later: float | None = Field(
+        default=None, description="Yearly rate after the fixed period, read from the conditions"
+    )
+    rate_later_status: Literal["stated", "minimum", "not_parsed"] | None = Field(
+        default=None,
+        description="stated: the conditions give the later rate; minimum: they give only its "
+        "lowest possible value, which is then rate_later; not_parsed: it could not be read; "
+        "null: the loan has one rate",
     )
     fees: list[Fee] | None = Field(
         default=None, description="null: not published by the source; []: published as none"
@@ -112,7 +123,14 @@ class Offer(Model):
     )
     conditions: str | None = Field(default=None, description="Conditions as the source words them")
     apr_published: float | None = Field(
-        default=None, description="ЕКС / total cost rate published by the institution"
+        default=None,
+        description="ЕКС as published. For household loans: what the bank reports to НБРМ, which "
+        "can differ from the СВТ on the bank's own page",
+    )
+    apr_published_too_low: bool | None = Field(
+        default=None,
+        description="true: apr_published is more than 0.1 below the ЕКС of the two rate stages, "
+        "see apr_estimate; false: it is not; null: not checked, or it cannot be told",
     )
     apr_estimate: AprEstimate | None = None
     source: str = Field(description="Id of the source it was read from")

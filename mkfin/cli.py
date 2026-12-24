@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from mkfin import pipeline, report
@@ -14,9 +15,25 @@ from mkfin.http import SourceError
 from mkfin.models import Meta
 from mkfin.store import Store
 
+KEEP_SNAPSHOTS = timedelta(days=14)
+
 
 def _now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
+
+
+def delete_old_snapshots(folder: Path, today: date) -> list[str]:
+    """Remove the days older than ``KEEP_SNAPSHOTS``, by the date in the folder name."""
+    old = []
+    for path in sorted(folder.glob("*")):
+        try:
+            day = date.fromisoformat(path.name)
+        except ValueError:  # the first runs named folders after sites: go by their age
+            day = datetime.fromtimestamp(path.stat().st_mtime, UTC).date()
+        if path.is_dir() and not path.is_symlink() and today - day > KEEP_SNAPSHOTS:
+            shutil.rmtree(path)
+            old.append(path.name)
+    return old
 
 
 def cmd_fetch(store: Store, args: argparse.Namespace) -> int:
@@ -25,7 +42,10 @@ def cmd_fetch(store: Store, args: argparse.Namespace) -> int:
     skipped = sorted(i for i, place in pipeline.runs_on().items() if place not in where)
     if not where:
         raise SourceError(f"these sources are not read in a workflow: {', '.join(skipped)}")
-    reading = pipeline.fetch(store, now, store.root / "snapshots" / f"{now:%Y-%m-%d}", where)
+    snapshots = store.root / "snapshots"
+    if deleted := delete_old_snapshots(snapshots, now.date()):
+        print(f"old snapshots deleted: {', '.join(deleted)}")
+    reading = pipeline.fetch(store, now, snapshots / f"{now:%Y-%m-%d}", where)
     pipeline.save_reading(store, reading)
     failing = [s for s in reading.sources if s.status == "failing"]
     print(f"{len(reading.offers)} offers and {len(reading.market)} market series read")

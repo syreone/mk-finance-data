@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 
-# The job names are required checks in the ruleset for main.
+# These checks are not required: the ruleset for main only stops force pushes and deletion.
 jobs:
   gitleaks:
     runs-on: ubuntu-latest

@@ -53,7 +53,7 @@
     "url": "https://mbank.mk/legal-entities/loans",
     "runs_on": "github",
     "status": "ok",
-    "offers": 1,
+    "offers": 3,
     "rejected": 0,
     "skipped": 0,
     "last_success": "2026-12-24T13:19:00Z",

@@ -297,11 +297,35 @@ CKB_PAGES = (
     ),
 )
 
+M_BANKA = "https://mbank.mk/legal-entities/loans"  # one page, one section per loan
+M_BANKA_GREEN = r"Зелена транзиција Фиксна каматна стапка: "
+M_BANKA_INVESTMENT = r"Инвестициски кредит Инвестицискиот кредит е наменет.{1,700}?"
 M_BANKA_PAGES = (
+    PageSpec(
+        "green-transition",
+        "Кредит за зелена транзиција",
+        M_BANKA,
+        rate=M_BANKA_GREEN + PCT,
+        currency="MKD",
+        term=M_BANKA_GREEN + r"[\d.,]+% Рок на отплата: до (\d+) месеци",
+        no_fees=M_BANKA_GREEN + r".{1,60}Дополнителни трошоци: нема",
+        conditions="За обновливи извори на енергија, енергетска ефикасност и модернизација",
+    ),
+    PageSpec(
+        "investment",
+        "Инвестициски кредит",
+        M_BANKA,
+        rate=M_BANKA_INVESTMENT + rf"{PCT} фиксна годишна каматна стапка за целиот период",
+        currency="MKD",
+        term=M_BANKA_INVESTMENT + r"Рок на отплата до (\d+) години",
+        term_unit=12,
+        no_fees=M_BANKA_INVESTMENT + r"Без редовни или дополнителни провизии и трошоци",
+        conditions="Задолжително сопствено учество 20%; грејс-период до 12 месеци",
+    ),
     PageSpec(
         "business-support",
         "Кредит за поддршка на бизнисот",
-        "https://mbank.mk/legal-entities/loans",
+        M_BANKA,
         rate=rf"Максимален износ до [\d.]+ ЕУР {PCT} фиксна годишна каматна стапка за целиот",
         currency="MKD",
         amount_max=rf"Максимален износ до {NUM} ЕУР",

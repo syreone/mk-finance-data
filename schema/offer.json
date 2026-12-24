@@ -10,10 +10,12 @@
           "type": "number"
         },
         "basis": {
-          "description": "Whether the exact rate or the highest rate of a published range was used",
+          "description": "rate: one rate for the whole term; upper_bound: the highest rate of a published range; both_rates: the first rate and the later one; minimum_later_rate: the first rate and the lowest the later one can be, so the ЕКС is at least this",
           "enum": [
             "rate",
-            "upper_bound"
+            "upper_bound",
+            "both_rates",
+            "minimum_later_rate"
           ],
           "title": "Basis",
           "type": "string"
@@ -202,8 +204,39 @@
         }
       ],
       "default": null,
-      "description": "Initial fixed period, when the source states it separately",
+      "description": "Initial fixed period in months, if the conditions state it",
       "title": "Rate Fixed Months"
+    },
+    "rate_later": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Yearly rate after the fixed period, read from the conditions",
+      "title": "Rate Later"
+    },
+    "rate_later_status": {
+      "anyOf": [
+        {
+          "enum": [
+            "stated",
+            "minimum",
+            "not_parsed"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "stated: the conditions give the later rate; minimum: they give only its lowest possible value, which is then rate_later; not_parsed: it could not be read; null: the loan has one rate",
+      "title": "Rate Later Status"
     },
     "fees": {
       "anyOf": [
@@ -333,8 +366,21 @@
         }
       ],
       "default": null,
-      "description": "ЕКС / total cost rate published by the institution",
+      "description": "ЕКС as published. For household loans: what the bank reports to НБРМ, which can differ from the СВТ on the bank's own page",
       "title": "Apr Published"
+    },
+    "apr_published_too_low": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "true: apr_published is more than 0.1 below the ЕКС of the two rate stages, see apr_estimate; false: it is not; null: not checked, or it cannot be told",
+      "title": "Apr Published Too Low"
     },
     "apr_estimate": {
       "anyOf": [
