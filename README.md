@@ -12,7 +12,7 @@ Base address: `https://syreone.github.io/mk-finance-data`
 
 | File | Contents |
 | --- | --- |
-| `/v1/meta.json` | Last run, status of every source, counts, schema version |
+| `/v1/meta.json` | `generated_at`, status of every source, counts, schema version |
 | `/v1/institutions.json` | 13 banks, 2 savings houses, 7 leasing companies, and how each is collected |
 | `/v1/loans.json` | All loan offers; also `/v1/loans/firm.json`, `consumer.json`, `housing.json` |
 | `/v1/deposits.json` | Deposit offers |
@@ -40,7 +40,7 @@ curl -s https://syreone.github.io/mk-finance-data/v1/market/latest.json \
   | jq '.items[] | select(.id == "loans-households-housing-mkd") | .points[0]'
 ```
 
-There is no key and no rate limit of our own. GitHub Pages sends `Access-Control-Allow-Origin: *`, so browser code on any site can fetch these files directly. Please cache: the data changes at most once a day.
+There is no key and no rate limit of our own. GitHub Pages sends `Access-Control-Allow-Origin: *`, so browser code on any site can fetch these files directly. Please cache: the data rarely changes more than once a day. `generated_at` in `meta.json` moves when a data file under `v1/` changes and only then, so it tells you when to download again.
 
 ## Data model
 
@@ -96,7 +96,7 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
 | РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк | Firm loans | Their product pages |
 
-**A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
+**A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal or a bank's spreadsheet is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
 
 Institutions come from the official registers: [banks](https://www.nbrm.mk/banki.nspx) and [savings houses](https://www.nbrm.mk/stedilnici.nspx) from НБРМ, leasing companies from the [Ministry of Finance](https://finance.gov.mk/mk-MK/oblasti/registri) ([register, 17 April 2026, PDF](https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf)).
 
@@ -135,7 +135,7 @@ This updates the files in your copy and pushes nothing. НБРМ's answers are s
 The daily workflow and the local job take the same steps:
 
 1. **Nothing changed:** the new dates and market series are committed to `main`.
-2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value.
+2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it.
    The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
 3. **A source fails:** its data stays as it was. For a bank page an issue "Source failing: …" opens; an НБРМ source is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
 
@@ -219,7 +219,7 @@ make serve     # the site at http://localhost:8000
 | --- | --- |
 | `python -m mkfin fetch` | Read every source into `out/reading.json`; `--only github` or `--only local` reads one group |
 | `python -m mkfin validate` | Set aside what fails a check |
-| `python -m mkfin build` | Update dates in `data/` and write the API; `--accept-changes` also writes changed offers, `--data-only` only rebuilds |
+| `python -m mkfin build` | Update dates in `data/` and write the API; `--accept-changes` also writes changed offers, `--data-only` only rebuilds. `generated_at` moves if a published file changes; `--stamp keep` or `--stamp new` overrides that |
 | `python -m mkfin report` | Print the run report |
 | `python -m mkfin run` | All of the above |
 

@@ -15,7 +15,7 @@ servers:
 paths:
   /v1/meta.json:
     get:
-      summary: Last run, status of each source, counts
+      summary: Time of the last change, status of each source, counts
       operationId: meta
       responses:
         '200':
@@ -1015,6 +1015,7 @@ components:
           title: Schema Version
           type: string
         generated_at:
+          description: When a data file under v1/ last changed. Download the data again when it moves
           format: date-time
           title: Generated At
           type: string

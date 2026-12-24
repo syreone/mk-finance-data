@@ -203,7 +203,9 @@ class SourceStatus(Model):
 
 class Meta(Model):
     schema_version: str
-    generated_at: datetime
+    generated_at: datetime = Field(
+        description="When a data file under v1/ last changed. Download the data again when it moves"
+    )
     sources: list[SourceStatus]
     counts: dict[str, int]
     license: str = "CC-BY-4.0"

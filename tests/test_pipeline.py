@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import shutil
@@ -7,7 +8,8 @@ from xml.etree import ElementTree as ET
 import httpx
 import pytest
 import yaml
-from conftest import NOW, ROOT, answer
+from conftest import FIXTURES, NOW, ROOT, answer
+from openpyxl import load_workbook
 from pydantic import TypeAdapter
 
 from mkfin import apr, cli, confirm, pipeline
@@ -210,6 +212,60 @@ def test_a_known_portal_error_stays_corrected(store, run):
     reading, diff, _ = run(LATER, portal_says(maxAmount=35000.0))  # another value: ask a person
     assert [new.id for _, new in diff.changed] == [M_BANKA_LOAN]
     assert not reading.corrected and amount() == (32000, "EUR")
+
+
+HALK_DEPOSIT = "halk-deposit-term-{}-fixed-36m-from-50-139792"
+
+
+def test_a_known_spreadsheet_error_stays_corrected(store, run):
+    """Халкбанк's file has 50 МКД for this deposit; its page says 50 ЕУР. GitHub reads the file."""
+    shutil.copy(ROOT / "data" / "corrections.yaml", store.data)
+    wrong, right = HALK_DEPOSIT.format("mkd"), HALK_DEPOSIT.format("eur")
+
+    def file_says(currency="МКД ", minimum=50, rate=3):
+        book = load_workbook(FIXTURES / "halk_deposits.xlsx")
+        text = (
+            "За клиенти приматели на плата/пензија; Рочна или месечна исплата на камата; "
+            "со можност за дополнителни уплати"
+        )
+        link = "https://www.halkbank.mk/moj-depozit.nspx"
+        cells = ("Халкбанк АД Скопје", "Фиксна", currency, minimum, 36, rate, text, link)
+        for column, value in enumerate(cells, start=1):
+            book.worksheets[0].cell(row=19, column=column, value=value)
+        content = io.BytesIO()
+        book.save(content)
+
+        def handler(request):
+            if request.url.path.endswith("Halk_Depozitni_Proizvodi.xlsx"):
+                return httpx.Response(200, content=content.getvalue())
+            return refuse_nbrm(request)
+
+        return handler
+
+    def published():
+        offers = {o.id: o for o in store.offers()}
+        assert wrong not in offers
+        offer = offers[right]
+        return offer.rate, offer.currency, offer.amount_min, offer.amount_currency
+
+    def check(handler):
+        return run(LATER, handler, where=frozenset({"github"}))
+
+    run(accept=True, handler=file_says(), where=frozenset({"github"}))
+    assert published() == (3, "EUR", 50, "EUR")
+
+    reading, diff, _ = check(file_says())  # the next day the file repeats its error
+    assert not diff.needs_review and published() == (3, "EUR", 50, "EUR")
+    assert list(reading.corrected) == [wrong]
+    assert f"id {wrong} → {right}, currency MKD → EUR" in run_report(store, reading, diff)
+    assert next(o for o in store.offers() if o.id == right).checked_at == LATER
+
+    reading, diff, _ = check(file_says("ЕУР"))  # the bank corrects its file
+    assert not diff.needs_review and not reading.corrected
+
+    _, diff, _ = check(file_says(rate=3.1))  # a new rate waits for a person, on the same offer
+    assert [(new.id, new.rate) for _, new in diff.changed] == [(right, 3.1)]
+    assert not diff.new and not diff.removed and published() == (3, "EUR", 50, "EUR")
 
 
 def test_doubtful_amounts_are_listed_and_not_changed(store, run):
@@ -500,19 +556,71 @@ def test_the_command_line_in_a_workflow(store, make_fetcher, monkeypatch, capsys
     assert "not read in a workflow" in capsys.readouterr().err
 
 
-def test_accepted_changes_keep_the_published_time(store, run, monkeypatch):
+# --- generated_at: sites download the data again only when it moves ---
+
+
+@pytest.fixture
+def published(store, run, monkeypatch):
+    """Data published at NOW. Returns a build at LATER, which gives the new generated_at."""
     run(accept=True)
     build(store, NOW)
     monkeypatch.setattr(cli, "_now", lambda: LATER)
-    root = ["--root", str(store.root)]
 
-    def generated():
-        return Meta.model_validate_json((store.root / "v1/meta.json").read_bytes()).generated_at
+    def rebuild(*options):
+        assert cli.main(["--root", str(store.root), "build", *options]) == 0
+        content = (store.root / "v1/meta.json").read_bytes()
+        return Meta.model_validate_json(content).generated_at
 
-    assert cli.main([*root, "build", "--accept-changes"]) == 0
-    assert generated() == NOW
-    assert cli.main([*root, "build"]) == 0
-    assert generated() == LATER
+    return rebuild
+
+
+def lower_a_rate(rows):
+    rows[0]["nominalInterestRate"] -= 0.5
+
+
+@pytest.mark.parametrize("options", [["--data-only"], ["--accept-changes"], []])
+def test_a_rebuild_without_a_change_keeps_generated_at(store, published, options):
+    def files():
+        return {p: p.read_bytes() for p in store.root.rglob("*") if p.is_file()}
+
+    before = files()
+    assert published(*options) == NOW
+    assert files() == before
+
+
+@pytest.mark.parametrize("options", [["--data-only"], ["--accept-changes", "--data-only"]])
+def test_a_manual_correction_moves_generated_at(store, published, options):
+    first, *rest = store.offers()
+    store.save_offers([first.model_copy(update={"rate": first.rate + 0.1}), *rest])
+    assert published(*options) == LATER
+    assert store.changes() == []
+
+
+def test_an_accepted_review_moves_generated_at(store, run, published):
+    # The daily check: the changed rate waits, and only the review branch has it.
+    reading, diff, _ = run(handler=edited(lower_a_rate))
+    assert len(diff.changed) == 1
+    pipeline.save_reading(store, reading)
+    assert published() == NOW  # the same dates as before, so main did not change
+    assert (store.out / "pull_request.md").exists()
+    assert published("--accept-changes", "--stamp", "keep") == NOW
+    assert len(json.loads((store.root / "v1/changes.json").read_text("utf-8"))["items"]) == 1
+    # Merging it runs scripts/after-merge.sh.
+    assert published("--data-only") == NOW
+    assert published("--data-only", "--stamp", "new") == LATER
+
+
+def test_accepting_changes_by_hand_moves_generated_at(store, run, published):
+    reading, diff, _ = run(handler=edited(lower_a_rate))
+    assert len(diff.changed) == 1
+    pipeline.save_reading(store, reading)
+    assert published("--accept-changes") == LATER  # "make accept"
+    assert len(store.changes()) == 1
+
+
+def test_a_new_check_moves_generated_at(run, published):
+    run(LATER)
+    assert published("--data-only") == LATER
 
 
 # --- the data in this repository ---

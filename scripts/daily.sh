@@ -37,7 +37,8 @@ open_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].numb
 if [[ -f out/pull_request.md ]]; then
   # The branch is rebuilt from main every day, so the request always shows the full difference.
   git switch --quiet -C "$BRANCH"
-  python -m mkfin build --accept-changes
+  # The time stays as on main, or the two would conflict. scripts/after-merge.sh moves it later.
+  python -m mkfin build --accept-changes --stamp keep
   commit "Changes $DAY"
   git push --force origin "$BRANCH"
   if [[ -n "$open_pr" ]]; then

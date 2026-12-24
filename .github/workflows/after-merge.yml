@@ -1,0 +1,38 @@
+name: After a merge
+
+# Merging "Changes YYYY-MM-DD" publishes new data with the old generated_at. This moves it.
+# The commits of the daily check do not start workflows, and any other push that has already
+# moved the time is left alone.
+on:
+  push:
+    branches: [main]
+    paths: ["v1/**"]
+
+permissions: {}
+
+concurrency:
+  group: after-merge
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    if: github.repository == 'syreone/mk-finance-data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit the new generated_at to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # the commit before the push is compared
+          persist-credentials: true # scripts/after-merge.sh pushes to main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install --quiet -e .
+      - run: scripts/after-merge.sh "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}

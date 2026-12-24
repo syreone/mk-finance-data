@@ -5,7 +5,8 @@
 #
 #   offer   the offer's id
 #   when    what the source reports. The row is used only while all of it is still true
-#   set     the values that are published instead
+#   set     the values that are published instead. An id names the currency, so a row that
+#           corrects the currency gives the id that the offer should have too
 #   reason  where the right value stands, and the day it was checked
 #
 # Every run applies this list to what it has read, before comparing it with the published data
@@ -17,3 +18,11 @@
   when: {amount_max: 32000, amount_currency: MKD}
   set: {amount_currency: EUR}
   reason: "https://mbank.mk/loans says up to 2.000.000 МКД or 32.000 ЕУР (2026-12-24)"
+
+- offer: halk-deposit-term-mkd-fixed-36m-from-50-139792
+  when: {currency: MKD, amount_currency: MKD, amount_min: 50}
+  set:
+    id: halk-deposit-term-eur-fixed-36m-from-50-139792
+    currency: EUR
+    amount_currency: EUR
+  reason: "https://www.halkbank.mk/moj-depozit.nspx says at least 3.000 МКД or 50 ЕУР, and for 36 months 3,80% in МКД and 3,00% in ЕУР (2026-12-24)"

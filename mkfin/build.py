@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import html
+import json
 import shutil
 from datetime import UTC, date, datetime, time, timedelta
 from importlib.resources import files
+from pathlib import Path
 from string import Template
-from typing import Any
+from typing import Any, Literal
 from xml.etree import ElementTree as ET
 
 import yaml
@@ -69,7 +71,28 @@ def envelope(items: list[Any]) -> dict[str, Any]:
     }
 
 
-def build(store: Store, now: datetime) -> dict[str, int]:
+#: When ``generated_at`` moves. Sites download the data again only when it does.
+#: "auto": if the build changes a file under ``v1/``. "keep": never, for the review branch.
+#: "new": always, for the merge of that branch.
+Stamp = Literal["auto", "keep", "new"]
+
+
+def read_published(api: Path) -> tuple[dict[str, str], datetime | None]:
+    """The data files under ``v1/`` as they are now, and their ``generated_at``.
+
+    The schemas are left out: they describe the data and are not part of it.
+    """
+    found = {
+        path.relative_to(api).as_posix(): path.read_text("utf-8")
+        for path in api.rglob("*.json")
+        if path.parent != api / "schema"
+    }
+    if "meta.json" not in found:
+        return found, None
+    return found, datetime.fromisoformat(json.loads(found["meta.json"])["generated_at"])
+
+
+def build(store: Store, now: datetime, stamp: Stamp = "auto") -> dict[str, int]:
     """Write every published file and return the counts shown in ``meta.json``."""
     institutions = store.institutions()
     manual = []
@@ -85,11 +108,10 @@ def build(store: Store, now: datetime) -> dict[str, int]:
     market, changes = store.market(), store.changes()[::-1]
     sources = sorted(store.sources().values(), key=lambda s: s.id)
 
-    api = store.root / "v1"
-    shutil.rmtree(api, ignore_errors=True)
+    published: dict[str, str] = {}
 
     def publish(name: str, value: Any) -> None:
-        store.write(api / name, dump(value))
+        published[name] = dump(value)
 
     publish("institutions.json", envelope(list(institutions.values())))
     for kind, name in KIND_FILES.items():
@@ -114,22 +136,34 @@ def build(store: Store, now: datetime) -> dict[str, int]:
         "market_series": len(market),
         "changes": len(changes),
     }
-    publish(
-        "meta.json",
-        Meta(
+
+    def publish_meta(generated_at: datetime) -> None:
+        meta = Meta(
             schema_version=SCHEMA_VERSION,
-            generated_at=now,
+            generated_at=generated_at,
             sources=sources,
             counts=counts,
             attribution=ATTRIBUTION,
             disclaimer=DISCLAIMER,
-        ),
-    )
+        )
+        publish("meta.json", meta)
+
+    api = store.root / "v1"
+    before, generated_at = read_published(api)
+    publish_meta(generated_at or now)
+    if generated_at is None or stamp == "new" or (stamp == "auto" and published != before):
+        generated_at = now
+        publish_meta(now)
+
+    shutil.rmtree(api, ignore_errors=True)
+    for name, text in published.items():
+        store.write(api / name, text)
     write_schemas(store)
     store.write(store.root / "openapi.yaml", openapi(grants_file.exists()))
     store.write(store.root / "feed.xml", atom_feed(changes[:MAX_FEED]))
     store.write(
-        store.root / "index.html", landing_page(institutions, current, market, sources, now)
+        store.root / "index.html",
+        landing_page(institutions, current, market, sources, generated_at),
     )
     return counts
 
@@ -275,7 +309,13 @@ def openapi(with_grants: bool) -> str:
         attribution=ATTRIBUTION,
         disclaimer=DISCLAIMER,
     ).model_dump(mode="json")
-    add("meta.json", "Last run, status of each source, counts", "Meta", meta, listed=False)
+    add(
+        "meta.json",
+        "Time of the last change, status of each source, counts",
+        "Meta",
+        meta,
+        listed=False,
+    )
     add("institutions.json", "Every licensed institution", "Institution", EXAMPLE_INSTITUTION)
     add("loans.json", "All current loan offers", "Offer", EXAMPLE_OFFER)
     for segment in SEGMENTS["loan"]:

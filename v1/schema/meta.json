@@ -97,6 +97,7 @@
       "type": "string"
     },
     "generated_at": {
+      "description": "When a data file under v1/ last changed. Download the data again when it moves",
       "format": "date-time",
       "title": "Generated At",
       "type": "string"

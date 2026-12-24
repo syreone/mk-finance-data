@@ -12,7 +12,6 @@ from mkfin import pipeline, report
 from mkfin.build import build
 from mkfin.github import sync_issues
 from mkfin.http import SourceError
-from mkfin.models import Meta
 from mkfin.store import Store
 
 KEEP_SNAPSHOTS = timedelta(days=14)
@@ -80,12 +79,7 @@ def cmd_build(store: Store, args: argparse.Namespace) -> int:
         waiting = len(diff.changed) + len(diff.new) + len(diff.removed)
         if waiting and not args.accept_changes:
             print(f"{waiting} changes wait for review (use --accept-changes to include them)")
-    now, published = _now(), store.root / "v1" / "meta.json"
-    if args.accept_changes and published.exists():
-        # Keep the published time. Otherwise the review pull request conflicts with main as soon
-        # as the other machine commits its own check.
-        now = Meta.model_validate_json(published.read_bytes()).generated_at
-    counts = build(store, now)
+    counts = build(store, _now(), args.stamp)
     print(", ".join(f"{name}: {number}" for name, number in counts.items()))
     return 0
 
@@ -143,6 +137,13 @@ def main(argv: list[str] | None = None) -> int:
                 "--data-only",
                 action="store_true",
                 help="ignore the last reading and rebuild from data/",
+            )
+            command.add_argument(
+                "--stamp",
+                choices=("auto", "keep", "new"),
+                default="auto",
+                help="generated_at in v1/meta.json: move it if a published file changes (auto), "
+                "leave it (keep, for the review branch) or always move it (new)",
             )
     args = parser.parse_args(argv)
     try:
