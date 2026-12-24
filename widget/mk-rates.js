@@ -75,9 +75,11 @@ class MkRates extends HTMLElement {
     const term = Number(this.getAttribute("term")) || 0;
     const limit = Math.max(1, Number(this.getAttribute("limit")) || 5);
     const score = kind === "deposit" ? (o) => -o.rate : (o) => apr(o) ?? o.rate_max ?? o.rate;
+    // Rates that need a very large deposit would otherwise always lead the list.
+    const large = (o) => kind === "deposit" && o.amount_min > (o.currency === "EUR" ? 5000 : 300000);
     const best = new Map();
     items
-      .filter((o) => (!segment || o.segment === segment) && (!currency || o.currency === currency) && (!term || o.term_max_months === term))
+      .filter((o) => !large(o) && (!segment || o.segment === segment) && (!currency || o.currency === currency) && (!term || o.term_max_months === term))
       .sort((a, b) => score(a) - score(b))
       .forEach((o) => best.has(o.institution_id) || best.set(o.institution_id, o));
     return [...best.values()].slice(0, limit);

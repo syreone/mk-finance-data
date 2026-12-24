@@ -162,6 +162,8 @@ For sites that do not allow scripts:
 | `term` | months |
 | `limit` | number of rows, 5 by default |
 
+The widget shows one offer per institution. It skips deposits that need more than 300,000 denars or 5,000 euros.
+
 ## Limitations
 
 - These are public, general terms. The rate a person or firm gets depends on their own case.

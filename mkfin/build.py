@@ -497,6 +497,7 @@ def landing_page(
         and o.segment == "term"
         and o.currency == "MKD"
         and o.term_max_months == 12
+        and (o.amount_min or 0) <= 300_000  # rates for very large amounts would lead the table
     ]
     best_deposits = best_per_institution(deposits, lambda o: -o.rate)
     series = {s.id: s for s in market}
@@ -520,7 +521,7 @@ def landing_page(
             ],
         ),
         "deposits": _table(
-            "Денарски депозити на 12 месеци, највисока камата по институција",
+            "Денарски депозити на 12 месеци за влог до 300.000 ден., по институција",
             ("Институција", "Камата", "Вид", "Од износ"),
             [
                 (
