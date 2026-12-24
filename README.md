@@ -96,7 +96,7 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
 | РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк | Firm loans | Their product pages |
 
-**A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml).
+**A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
 
 Institutions come from the official registers: [banks](https://www.nbrm.mk/banki.nspx) and [savings houses](https://www.nbrm.mk/stedilnici.nspx) from НБРМ, leasing companies from the [Ministry of Finance](https://finance.gov.mk/mk-MK/oblasti/registri) ([register, 17 April 2026, PDF](https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf)).
 

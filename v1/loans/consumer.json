@@ -412,7 +412,7 @@
       "fees": null,
       "amount_min": null,
       "amount_max": 32000.0,
-      "amount_currency": "MKD",
+      "amount_currency": "EUR",
       "term_min_months": null,
       "term_max_months": 84,
       "secured": false,

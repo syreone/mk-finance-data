@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from datetime import timedelta
 from xml.etree import ElementTree as ET
 
@@ -169,6 +170,55 @@ def test_a_reviewer_can_hold_a_value_back(store, run):
     (store.data / "review.yaml").write_text(row.replace(f"{offer.rate:g}", "9.99"), "utf-8")
     run(accept=True)
     assert offer.id in {o.id for o in store.offers()}
+
+
+M_BANKA_LOAN = "m-banka-loan-general-mkd-eur-fixed-84m-unsecured-salary-6ba1c7"
+
+
+def test_a_known_portal_error_stays_corrected(store, run):
+    """The portal has 32000 МКД for this loan; the bank's page says 32.000 ЕУР."""
+    shutil.copy(ROOT / "data" / "corrections.yaml", store.data)
+
+    def amount():
+        offer = next(o for o in store.offers() if o.id == M_BANKA_LOAN)
+        return offer.amount_max, offer.amount_currency
+
+    def portal_says(**values):
+        def change(rows):
+            (row,) = [
+                r for r in rows if r["maxAmount"] == 32000 and "М Банка" in r["bankDescription"]
+            ]
+            assert row["currencyDescription"] == "МКД"
+            row.update(values)
+
+        return edited(change)
+
+    run(accept=True)
+    assert amount() == (32000, "EUR")
+
+    reading, diff, _ = run(LATER)  # the next day the portal repeats its error
+    assert not diff.needs_review and amount() == (32000, "EUR")
+    assert list(reading.corrected) == [M_BANKA_LOAN]
+    text = run_report(store, reading, diff)
+    assert "amount_currency MKD → EUR: https://mbank.mk/loans" in text
+    # "publish" in scripts/local-nbrm.sh can validate one reading more than once
+    assert pipeline.validate(store, reading, LATER).corrected == reading.corrected
+
+    reading, diff, _ = run(LATER, portal_says(currencyDescription="ЕУР"))  # the portal is fixed
+    assert not diff.needs_review and not reading.corrected
+
+    reading, diff, _ = run(LATER, portal_says(maxAmount=35000.0))  # another value: ask a person
+    assert [new.id for _, new in diff.changed] == [M_BANKA_LOAN]
+    assert not reading.corrected and amount() == (32000, "EUR")
+
+
+def test_doubtful_amounts_are_listed_and_not_changed(store, run):
+    reading, diff, _ = run(accept=True)  # without data/corrections.yaml
+    offer = next(o for o in store.offers() if o.id == M_BANKA_LOAN)
+    assert (offer.amount_max, offer.amount_currency) == (32000, "MKD")
+    text = run_report(store, reading, diff)
+    assert "## Amounts that look implausible" in text
+    assert "32,000 MKD | a household loan up to about 520 EUR | yes |" in text
 
 
 def test_a_real_inconsistency_is_held_back(store, run):
@@ -482,6 +532,8 @@ def test_repository_data_is_valid():
     assert {o.institution_id for o in offers} <= set(institutions)
     assert len({o.id for o in offers}) == len(offers)
     assert not {(o.id, o.rate) for o in offers} & set(real.held())
+    corrections = real.corrections()
+    assert not [o.id for o in offers if o.id in corrections and corrections[o.id].fits(o)]
     real.changes()
     for name in SCHEMAS:
         assert (ROOT / "schema" / f"{name}.json").exists()

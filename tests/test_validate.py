@@ -5,7 +5,7 @@ from conftest import NOW
 from pydantic import ValidationError
 
 from mkfin.models import Fee
-from mkfin.validate import problems
+from mkfin.validate import doubtful_amounts, problems
 
 
 def test_a_normal_offer_passes(make_offer):
@@ -34,6 +34,35 @@ def test_a_normal_offer_passes(make_offer):
 )
 def test_nonsense_is_caught(make_offer, values, expected):
     assert any(expected in p for p in problems(make_offer(**values), NOW))
+
+
+DEPOSIT = {"kind": "deposit", "segment": "term", "amount_max": None, "term_max_months": 12}
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({"amount_max": 32_000}, "about 520 EUR"),
+        ({"amount_max": 6_000_000, "amount_currency": "EUR"}, "about 6,000,000 EUR"),
+        ({"amount_max": 32_000, "amount_currency": "EUR"}, None),
+        ({"segment": "firm", "amount_max": 3_500_000, "amount_currency": "EUR"}, None),
+        (DEPOSIT | {"amount_min": 50}, "about 0.81 EUR"),
+        (DEPOSIT | {"amount_min": 50, "amount_currency": "EUR"}, None),
+        (DEPOSIT | {"amount_min": 0}, None),
+    ],
+)
+def test_a_doubtful_amount(make_offer, values, expected):
+    assert problems(make_offer(**values), NOW) == []  # it is still published
+    reasons = [why for _, why in doubtful_amounts([make_offer(**values)])]
+    assert [expected in why for why in reasons] == ([True] if expected else [])
+
+
+def test_the_same_loan_in_two_currencies(make_offer):
+    denars = make_offer(amount_max=6_000_000)
+    clause = {"id": "clause", "currency": "MKD_EUR", "amount_currency": "EUR"}
+    assert doubtful_amounts([denars, make_offer(amount_max=100_000, **clause)]) == []
+    ((offer, why),) = doubtful_amounts([make_offer(amount_max=10_000, **clause), denars])
+    assert offer is denars and why == "10 times apart from `clause`"
 
 
 def test_a_combined_rate_may_start_above_the_yearly_cost(make_offer):

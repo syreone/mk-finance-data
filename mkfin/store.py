@@ -10,9 +10,26 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from mkfin.models import Change, Institution, MarketSeries, Offer, SourceStatus
+
+
+class Correction(BaseModel):
+    """One row of ``data/corrections.yaml``, where the fields are explained."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    offer: str
+    when: dict[str, Any] = Field(min_length=1)
+    set: dict[str, Any] = Field(min_length=1)
+    reason: str
+
+    def fits(self, offer: Offer) -> bool:
+        return offer.id == self.offer and all(getattr(offer, k) == v for k, v in self.when.items())
+
+    def corrected(self, offer: Offer) -> Offer:
+        return Offer.model_validate(offer.model_dump() | self.set)
 
 
 def dump(value: Any) -> str:
@@ -96,6 +113,12 @@ class Store:
         path = self.data / "review.yaml"
         rows = yaml.safe_load(path.read_text("utf-8")) if path.exists() else None
         return {(row["offer"], row["rate"]): row["reason"] for row in rows or []}
+
+    def corrections(self) -> dict[str, Correction]:
+        """Offer id -> the known error in what its source reports."""
+        path = self.data / "corrections.yaml"
+        rows = yaml.safe_load(path.read_text("utf-8")) if path.exists() else None
+        return {c.offer: c for c in map(Correction.model_validate, rows or [])}
 
     def market(self) -> list[MarketSeries]:
         path = self.data / "market" / "series.json"

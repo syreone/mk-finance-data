@@ -112,7 +112,7 @@ class MkRates extends HTMLElement {
 
   show(content) {
     const credit = make("p", "Податоци: ");
-    credit.append(link("mk-finance-data", HOME), " · ", link("врска", "https://vrska.mk"));
+    credit.append(link("mk-finance-data", HOME));
     this.shadowRoot.replaceChildren(make("style", STYLE), content, credit);
   }
 }

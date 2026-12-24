@@ -6,6 +6,7 @@ from mkfin.changes import Difference, to_entries
 from mkfin.models import Change, Institution, Offer
 from mkfin.pipeline import Reading
 from mkfin.store import Store
+from mkfin.validate import doubtful_amounts
 
 MAX_ROWS = 300
 
@@ -116,6 +117,34 @@ def apr_section(reading: Reading) -> list[str]:
     return lines
 
 
+def amount_section(reading: Reading) -> list[str]:
+    """Known errors that were corrected, and amounts that a person should compare with the page."""
+    lines: list[str] = []
+    if reading.corrected:
+        lines += ["", "## Corrected by data/corrections.yaml", ""]
+        lines += [f"- `{offer}`: {_cell(what)}" for offer, what in reading.corrected.items()]
+    published = {o.id for o in reading.offers}
+    doubtful = doubtful_amounts([*reading.offers, *(r.offer for r in reading.rejected)])
+    if doubtful:
+        lines += [
+            "",
+            "## Amounts that look implausible",
+            "",
+            "Nothing was changed. Compare each one with its source; a proven error goes to "
+            "`data/corrections.yaml`.",
+            "",
+            "| Offer | Amount | Why | Passed the checks | Source |",
+            "| --- | ---: | --- | --- | --- |",
+        ]
+    for o, why in doubtful:
+        amount = o.amount_min if o.kind == "deposit" else o.amount_max
+        lines.append(
+            f"| {_offer(o)} | {amount:,.0f} {o.amount_currency} | {why} "
+            f"| {'yes' if o.id in published else 'no'} | [page]({o.source_url}) |"
+        )
+    return lines
+
+
 def run_report(store: Store, reading: Reading, diff: Difference) -> str:
     lines = [
         f"# Run report {reading.started_at:%Y-%m-%d %H:%M} UTC",
@@ -136,6 +165,7 @@ def run_report(store: Store, reading: Reading, diff: Difference) -> str:
             f"| {s.name} | {s.status} | {s.offers} | {s.rejected} | {s.skipped} "
             f"| {_cell(s.error)} |"
         )
+    lines += amount_section(reading)
     lines += apr_section(reading)
     if reading.rejected or reading.unreadable:
         lines += ["", "## Not published", ""]

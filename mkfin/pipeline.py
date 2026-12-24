@@ -46,6 +46,7 @@ class Reading(BaseModel):
     rejected: list[Rejection] = []
     unreadable: dict[str, list[str]] = {}
     examples: dict[str, list[Example]] = {}  # offer id -> СВТ examples on the bank's page
+    corrected: dict[str, str] = {}  # offer id -> what data/corrections.yaml changed, and why
     answered: list[tuple[str, str]] = []
     sources: list[SourceStatus] = []
     market: list[MarketSeries] = []
@@ -175,10 +176,18 @@ def fetch(
 
 
 def validate(store: Store, reading: Reading, now: datetime) -> Reading:
-    """Set aside offers that fail a check or are held back by a reviewer, and add ЕКС estimates."""
-    held = store.held()
+    """Correct known errors, set aside offers that fail a check or are held back by a reviewer,
+    and add ЕКС estimates."""
+    held, corrections = store.held(), store.corrections()
     accepted: list[Offer] = []
     for offer in reading.offers:
+        known = corrections.get(offer.id)
+        if known and known.fits(offer):
+            values = ", ".join(
+                f"{name} {getattr(offer, name)} → {value}" for name, value in known.set.items()
+            )
+            reading.corrected[offer.id] = f"{values}: {known.reason}"
+            offer = known.corrected(offer)
         found = problems(offer, now)
         if reason := held.get((offer.id, offer.rate)):
             found.append(f"held back in data/review.yaml: {reason}")
