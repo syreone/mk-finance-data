@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AprEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "Estimated ЕКС in percent; the institution's own is binding",
+          "title": "Value",
+          "type": "number"
+        },
+        "basis": {
+          "description": "Whether the exact rate or the highest rate of a published range was used",
+          "enum": [
+            "rate",
+            "upper_bound"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "includes_fees": {
+          "description": "False if the source publishes no fees",
+          "title": "Includes Fees",
+          "type": "boolean"
+        },
+        "term_months": {
+          "title": "Term Months",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "basis",
+        "includes_fees",
+        "term_months"
+      ],
+      "title": "AprEstimate",
+      "type": "object"
+    },
+    "Currency": {
+      "enum": [
+        "MKD",
+        "EUR",
+        "MKD_EUR"
+      ],
+      "title": "Currency",
+      "type": "string"
+    },
+    "Fee": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Percent of the principal",
+          "title": "Percent"
+        },
+        "fixed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fixed amount",
+          "title": "Fixed"
+        },
+        "fixed_currency": {
+          "anyOf": [
+            {
+              "enum": [
+                "MKD",
+                "EUR"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fixed Currency"
+        },
+        "period": {
+          "enum": [
+            "one_off",
+            "yearly"
+          ],
+          "title": "Period",
+          "type": "string"
+        },
+        "up_to": {
+          "default": false,
+          "description": "True if the source states a maximum",
+          "title": "Up To",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "period"
+      ],
+      "title": "Fee",
+      "type": "object"
+    },
+    "Kind": {
+      "enum": [
+        "loan",
+        "deposit",
+        "leasing"
+      ],
+      "title": "Kind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "institution_id": {
+      "title": "Institution Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind"
+    },
+    "segment": {
+      "title": "Segment",
+      "type": "string"
+    },
+    "product": {
+      "minLength": 2,
+      "title": "Product",
+      "type": "string"
+    },
+    "currency": {
+      "$ref": "#/$defs/Currency"
+    },
+    "rate": {
+      "description": "Nominal yearly rate in percent; the lowest if a range",
+      "title": "Rate",
+      "type": "number"
+    },
+    "rate_max": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Highest rate of a published range",
+      "title": "Rate Max"
+    },
+    "rate_qualifier": {
+      "default": "exact",
+      "enum": [
+        "exact",
+        "range",
+        "up_to"
+      ],
+      "title": "Rate Qualifier",
+      "type": "string"
+    },
+    "rate_type": {
+      "enum": [
+        "fixed",
+        "variable",
+        "combined"
+      ],
+      "title": "Rate Type",
+      "type": "string"
+    },
+    "rate_fixed_months": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Initial fixed period, when the source states it separately",
+      "title": "Rate Fixed Months"
+    },
+    "fees": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Fee"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "null: not published by the source; []: published as none",
+      "title": "Fees"
+    },
+    "amount_min": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount Min"
+    },
+    "amount_max": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount Max"
+    },
+    "amount_currency": {
+      "anyOf": [
+        {
+          "enum": [
+            "MKD",
+            "EUR"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount Currency"
+    },
+    "term_min_months": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Term Min Months"
+    },
+    "term_max_months": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Term Max Months"
+    },
+    "secured": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Secured"
+    },
+    "salary_in_bank": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "True if the terms need a salary or pension paid into the bank",
+      "title": "Salary In Bank"
+    },
+    "conditions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Conditions as the source words them",
+      "title": "Conditions"
+    },
+    "apr_published": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "ЕКС / total cost rate published by the institution",
+      "title": "Apr Published"
+    },
+    "apr_estimate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AprEstimate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "source": {
+      "description": "Id of the source it was read from",
+      "title": "Source",
+      "type": "string"
+    },
+    "source_url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Source Url",
+      "type": "string"
+    },
+    "checked_at": {
+      "description": "Last time the source confirmed these terms",
+      "format": "date-time",
+      "title": "Checked At",
+      "type": "string"
+    },
+    "status": {
+      "default": "published",
+      "enum": [
+        "published",
+        "stale",
+        "manual"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "institution_id",
+    "kind",
+    "segment",
+    "product",
+    "currency",
+    "rate",
+    "rate_type",
+    "source",
+    "source_url",
+    "checked_at"
+  ],
+  "title": "Offer",
+  "type": "object"
+}

@@ -1,0 +1,277 @@
+import json
+from datetime import timedelta
+from xml.etree import ElementTree as ET
+
+import httpx
+import pytest
+import yaml
+from conftest import NOW, ROOT, answer
+from pydantic import TypeAdapter
+
+from mkfin import cli, pipeline
+from mkfin.build import SCHEMAS, atom_feed, build, split_by_age
+from mkfin.models import Change, Meta, Offer
+from mkfin.report import pull_request, run_report
+
+LATER = NOW + timedelta(days=1)
+
+
+@pytest.fixture
+def run(store, make_fetcher, monkeypatch):
+    """One run of the pipeline against the fixtures, or against ``handler``."""
+    monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
+
+    def once(now=NOW, handler=answer, accept=False):
+        monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher(handler))
+        reading = pipeline.validate(pipeline.fetch(store, now), now)
+        diff = pipeline.difference(store, reading)
+        entries = pipeline.apply(store, reading, accept_changes=accept)
+        return reading, diff, entries
+
+    return once
+
+
+def edited(change):
+    """The recorded portal loans with one edit."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        response = answer(request)
+        if request.url.path.endswith("/public/loan"):
+            payload = json.loads(response.content)
+            change(payload["data"])
+            return httpx.Response(200, json=payload)
+        return response
+
+    return handler
+
+
+def test_first_load_is_not_news(store, run):
+    reading, _, entries = run(accept=True)
+    assert {s.status for s in reading.sources} == {"ok"}
+    assert len(store.offers()) == len(reading.offers) > 70
+    assert entries == [] and store.changes() == []
+    assert len(store.market()) == 45
+
+
+def test_a_quiet_day_moves_only_dates(store, run):
+    run(accept=True)
+    before = store.offers()
+    _, diff, _ = run(LATER)
+    assert not diff.needs_review
+    after = store.offers()
+    assert [o.model_dump(exclude={"checked_at"}) for o in before] == [
+        o.model_dump(exclude={"checked_at"}) for o in after
+    ]
+    firm = next(o for o in after if o.source == "ttk-firm-loans")
+    assert firm.checked_at == LATER
+
+
+def test_a_change_waits_for_review(store, run):
+    run(accept=True)
+
+    def cut(rows):
+        rows[0]["nominalInterestRate"] -= 0.5
+
+    old = {o.id: o.rate for o in store.offers()}
+    reading, diff, _ = run(LATER, edited(cut))
+    ((before, after),) = diff.changed
+    assert {o.id: o.rate for o in store.offers()} == old
+    assert store.changes() == []
+
+    body = pull_request(diff, reading, store.institutions())
+    assert f"| {before.rate} | {after.rate} |" in body
+    assert str(after.source_url) in body
+
+    _, _, entries = run(LATER, edited(cut), accept=True)
+    assert {o.id: o.rate for o in store.offers()}[after.id] == after.rate
+    assert [e.id for e in store.changes()] == [e.id for e in entries]
+    assert len(entries) == 1
+
+
+def test_a_broken_source_leaves_its_data_alone(store, run):
+    run(accept=True)
+    before = store.offers()
+
+    def broken(request):
+        return httpx.Response(404) if "ttk.com.mk" in str(request.url) else answer(request)
+
+    reading, diff, _ = run(LATER, broken)
+    status = {s.id: s for s in reading.sources}["ttk-firm-loans"]
+    assert status.status == "failing" and "404" in status.error
+    assert status.last_success == NOW  # from the run before
+    assert not diff.needs_review
+    kept = [o for o in store.offers() if o.source == "ttk-firm-loans"]
+    assert kept == [o for o in before if o.source == "ttk-firm-loans"]
+
+
+def test_an_institution_that_vanishes_is_a_fault_not_a_removal(store, run):
+    run(accept=True)
+
+    def drop(rows):
+        rows[:] = [r for r in rows if "Халк" not in r["bankDescription"]]
+
+    reading, diff, _ = run(LATER, edited(drop))
+    status = {s.id: s for s in reading.sources}["nbrm-portal-loans"]
+    assert status.status == "failing" and "halk" in status.error
+    assert diff.removed == []
+
+
+def test_an_implausible_value_goes_to_the_report_only(store, run):
+    run(accept=True)
+
+    def typo(rows):
+        rows[0]["nominalInterestRate"] = 550
+
+    reading, diff, _ = run(LATER, edited(typo))
+    (rejection,) = [r for r in reading.rejected if r.offer.rate == 550]
+    assert "outside 0–25%" in rejection.problems[0]
+    assert not diff.needs_review
+    text = run_report(store, reading, diff)
+    assert rejection.offer.id in text and "## Not published" in text
+
+
+def test_a_real_inconsistency_is_held_back(store, run):
+    # The portal lists two fixed-rate НЛБ loans with a yearly cost below their own rate.
+    reading, _, _ = run(accept=True)
+    assert [(r.offer.institution_id, r.offer.rate) for r in reading.rejected] == [
+        ("nlb", 5.7),
+        ("nlb", 7.3),
+    ]
+    assert not {r.offer.id for r in reading.rejected} & {o.id for o in store.offers()}
+
+
+def test_stale_after_thirty_days(make_offer):
+    fresh = make_offer(id="a", checked_at=NOW - timedelta(days=30))
+    old = make_offer(id="b", checked_at=NOW - timedelta(days=31))
+    current, stale = split_by_age([old, fresh], NOW)
+    assert [(o.id, o.status) for o in current] == [("a", "published")]
+    assert [(o.id, o.status) for o in stale] == [("b", "stale")]
+
+
+def test_published_files(store, run):
+    run(accept=True)
+    (store.data / "manual").mkdir()
+    (store.data / "manual" / "one-leasing.yaml").write_text(
+        "offers:\n  - {id: one-leasing-car, kind: leasing, segment: vehicle, product: Лизинг, "
+        "currency: EUR, rate: 6, rate_type: fixed, term_max_months: 60, "
+        f"source_url: 'https://www.oneleasing.mk/', checked_at: '{NOW.isoformat()}'}}\n"
+    )
+    counts = build(store, NOW)
+
+    def items(name):
+        content = json.loads((store.root / "v1" / name).read_text("utf-8"))
+        assert content["count"] == len(content["items"])
+        return content["items"]
+
+    loans = TypeAdapter(list[Offer]).validate_python(items("loans.json"))
+    split = [i for s in ("firm", "consumer", "housing") for i in items(f"loans/{s}.json")]
+    assert len(loans) == counts["loans"] == len(split)
+    (lease,) = items("leasing.json")
+    assert (lease["status"], lease["apr_estimate"]["value"]) == ("manual", 6.17)
+    assert all(len(s["points"]) == 1 for s in items("market/latest.json"))
+    meta = Meta.model_validate_json((store.root / "v1/meta.json").read_bytes())
+    assert meta.generated_at == NOW
+    assert not (store.root / "v1/grants.json").exists()
+    page = (store.root / "index.html").read_text("utf-8")
+    assert "$" not in page and "24.12.2026, 12:00 UTC" in page
+
+    # The same data builds the same bytes.
+    first = {p: p.read_bytes() for p in (store.root / "v1").rglob("*.json")}
+    build(store, NOW)
+    assert first == {p: p.read_bytes() for p in (store.root / "v1").rglob("*.json")}
+
+    # Once nothing confirms them, all offers leave the main files.
+    late = build(store, NOW + timedelta(days=60))
+    assert late["loans"] == late["deposits"] == 0
+    assert len(items("loans-stale.json")) == counts["loans"]
+
+
+def test_openapi_matches_the_published_files(store, run):
+    run(accept=True)
+    build(store, NOW)
+    document = yaml.safe_load((store.root / "openapi.yaml").read_text("utf-8"))
+    for path, item in document["paths"].items():
+        assert (store.root / path.lstrip("/")).exists(), path
+        content = item["get"]["responses"]["200"]["content"]["application/json"]
+        assert content["example"]
+    names = set(document["components"]["schemas"])
+    references = set()
+
+    def collect(node):
+        if isinstance(node, dict):
+            if "$ref" in node:
+                references.add(node["$ref"].rsplit("/", 1)[-1])
+            node = node.values()
+        if not isinstance(node, str) and hasattr(node, "__iter__"):
+            for child in node:
+                collect(child)
+
+    collect(document)
+    assert references <= names
+
+
+def test_openapi_examples_are_valid(store, run):
+    run(accept=True)
+    build(store, NOW)
+    paths = yaml.safe_load((store.root / "openapi.yaml").read_text("utf-8"))["paths"]
+    for name in ("loans", "deposits", "leasing", "loans/firm", "deposits-stale"):
+        get = paths[f"/v1/{name}.json"]["get"]
+        (example,) = get["responses"]["200"]["content"]["application/json"]["example"]["items"]
+        Offer.model_validate(example)
+
+
+def test_feed(make_offer):
+    change = Change(
+        id="0123456789ab",
+        date=NOW.date(),
+        type="rate",
+        institution_id="nlb",
+        institution="НЛБ банка",
+        offer_id="x",
+        kind="loan",
+        segment="housing",
+        product="A & B",
+        old=4.1,
+        new=3.9,
+        source_url="https://www.nlb.mk/?a=1&b=2",
+        text_mk="A < B",
+    )
+    feed = ET.fromstring(atom_feed([change]))
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    assert feed.findtext("a:entry/a:title", namespaces=ns) == "A < B"
+    assert feed.findtext("a:updated", namespaces=ns) == "2026-12-24T05:00:00+00:00"
+    assert ET.fromstring(atom_feed([])).findall("a:entry", ns) == []
+
+
+def test_command_line(store, make_fetcher, monkeypatch, capsys):
+    monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
+    monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher())
+    monkeypatch.setattr(cli, "_now", lambda: NOW)
+    root = ["--root", str(store.root)]
+    assert cli.main([*root, "validate"]) == 1
+    assert "fetch" in capsys.readouterr().err
+    assert cli.main([*root, "run", "--accept-changes"]) == 0
+    assert "# Run report 2026-12-24" in capsys.readouterr().out
+    assert not (store.out / "pull_request.md").exists()
+    assert cli.main([*root, "build", "--data-only"]) == 0
+
+
+# --- the data in this repository ---
+
+
+def test_repository_data_is_valid():
+    from mkfin.store import Store
+
+    real = Store(ROOT)
+    institutions = real.institutions()
+    kinds = [i.type for i in institutions.values()]
+    assert (kinds.count("bank"), kinds.count("savings_house"), kinds.count("leasing")) == (13, 2, 7)
+    for institution in institutions.values():
+        if institution.collection == "manual":
+            assert (real.data / "manual" / f"{institution.id}.yaml").exists()
+    offers = real.offers() + real.manual_offers()
+    assert {o.institution_id for o in offers} <= set(institutions)
+    assert len({o.id for o in offers}) == len(offers)
+    real.changes()
+    for name in SCHEMAS:
+        assert (ROOT / "schema" / f"{name}.json").exists()

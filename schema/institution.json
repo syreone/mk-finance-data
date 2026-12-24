@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "InstitutionType": {
+      "enum": [
+        "bank",
+        "savings_house",
+        "leasing"
+      ],
+      "title": "InstitutionType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "examples": [
+        "komercijalna"
+      ],
+      "pattern": "^[a-z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "description": "Legal name as written in the official register",
+      "title": "Name",
+      "type": "string"
+    },
+    "short_name": {
+      "description": "Everyday name, used in feed sentences",
+      "title": "Short Name",
+      "type": "string"
+    },
+    "type": {
+      "$ref": "#/$defs/InstitutionType"
+    },
+    "website": {
+      "anyOf": [
+        {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Website"
+    },
+    "register_source": {
+      "description": "Official register that lists the institution",
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Register Source",
+      "type": "string"
+    },
+    "collection": {
+      "enum": [
+        "scraper",
+        "manual"
+      ],
+      "title": "Collection",
+      "type": "string"
+    },
+    "manual_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Why nothing is collected automatically",
+      "title": "Manual Reason"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What is and is not covered",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "short_name",
+    "type",
+    "register_source",
+    "collection"
+  ],
+  "title": "Institution",
+  "type": "object"
+}
