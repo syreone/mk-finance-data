@@ -40,7 +40,9 @@ if [[ -f out/pull_request.md ]]; then
   commit "Changes $DAY"
   git push --force origin "$BRANCH"
   if [[ -n "$open_pr" ]]; then
-    gh pr edit "$open_pr" --title "Changes $DAY" --body-file out/pull_request.md
+    # "gh pr edit" also asks for classic projects, which GitHub has retired, and can fail on that.
+    gh api --silent -X PATCH "repos/{owner}/{repo}/pulls/$open_pr" \
+      -f title="Changes $DAY" -F body=@out/pull_request.md
   else
     gh pr create --base main --head "$BRANCH" --title "Changes $DAY" --body-file out/pull_request.md
   fi
