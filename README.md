@@ -140,7 +140,7 @@ It is always an estimate. It leaves out insurance, valuation and notary costs un
 
 `/feed.xml` is an Atom feed with one entry per confirmed change. Each entry is a sentence in Macedonian that can be posted as it is, for example „Банка А ја намали каматата на станбени кредити во денари од 4,10% на 3,90%“.
 
-The widget is one file without dependencies (2.5 kB gzipped):
+The widget is one file without dependencies (2.6 kB gzipped):
 
 ```html
 <script type="module" src="https://syreone.github.io/mk-finance-data/widget/mk-rates.js"></script>
