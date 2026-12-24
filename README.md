@@ -1,1 +1,235 @@
-# mk-finance-data — Macedonian loan, deposit and grant data as a free static JSON API
+# mk-finance-data
+
+Macedonian loan, deposit and leasing offers and central bank market rates, as a free static JSON API. Checked once a day, with a public history of every change.
+
+[Македонски](#на-македонски) · [Site and live tables](https://syreone.github.io/mk-finance-data/) · [OpenAPI](openapi.yaml)
+
+Banks in North Macedonia publish their terms on their own sites, each in its own way: a page, a PDF, a spreadsheet. НБРМ, the central bank, collects some of them in a comparison portal, which has no history and can lag behind the banks. This project reads the public sources, checks them against each other and publishes one format that a website, a spreadsheet or a script can use.
+
+Used by [vrska.mk](https://vrska.mk).
+
+## Endpoints
+
+Base address: `https://syreone.github.io/mk-finance-data`
+
+| File | Contents |
+| --- | --- |
+| `/v1/meta.json` | Last run, status of every source, counts, schema version |
+| `/v1/institutions.json` | 13 banks, 2 savings houses, 7 leasing companies, and how each is collected |
+| `/v1/loans.json` | All loan offers; also `/v1/loans/firm.json`, `consumer.json`, `housing.json` |
+| `/v1/deposits.json` | Deposit offers |
+| `/v1/leasing.json` | Leasing offers |
+| `/v1/loans-stale.json`, `deposits-stale.json`, `leasing-stale.json` | Offers nobody could confirm for 30 days |
+| `/v1/market/latest.json`, `history.json` | НБРМ average rates since January 2015 and the EUR/MKD middle rate |
+| `/v1/changes.json`, `/feed.xml` | Confirmed changes, newest first, as JSON and Atom |
+| `/v1/schema/*.json` | JSON Schema of every record type |
+
+```bash
+curl -s https://syreone.github.io/mk-finance-data/v1/loans/housing.json
+```
+
+The five lowest published housing loan rates:
+
+```bash
+curl -s https://syreone.github.io/mk-finance-data/v1/loans/housing.json \
+  | jq -r '.items | sort_by(.rate) | .[:5][] | "\(.rate)%  \(.institution_id)  \(.source_url)"'
+```
+
+The latest average rate on new housing loans in denars:
+
+```bash
+curl -s https://syreone.github.io/mk-finance-data/v1/market/latest.json \
+  | jq '.items[] | select(.id == "loans-households-housing-mkd") | .points[0]'
+```
+
+There is no key and no rate limit of our own. GitHub Pages sends `Access-Control-Allow-Origin: *`, so browser code on any site can fetch these files directly. Please cache: the data changes at most once a day.
+
+## Data model
+
+Every list is `{schema_version, license, attribution, count, items}`. One offer:
+
+```json
+{
+  "id": "prokredit-loan-housing-mkd-eur-combined-300m-secured-salary-a46cca",
+  "institution_id": "prokredit",
+  "kind": "loan",
+  "segment": "housing",
+  "product": "Станбен кредит",
+  "currency": "MKD_EUR",
+  "rate": 3.65,
+  "rate_qualifier": "exact",
+  "rate_type": "combined",
+  "fees": null,
+  "amount_max": 500000.0,
+  "amount_currency": "EUR",
+  "term_max_months": 300,
+  "salary_in_bank": true,
+  "conditions": "после 5та година 3,7 pp + 6m. EURIBOR, мин. 4,95%",
+  "apr_published": 3.88,
+  "source_url": "https://www.pcb.mk/stanben-kredit.nspx",
+  "checked_at": "2026-12-24T10:00:24+01:00",
+  "status": "published"
+}
+```
+
+- `currency`: `MKD`, `EUR`, or `MKD_EUR` for denars with a EUR clause.
+- `rate` is the yearly nominal rate in percent. `rate_qualifier` says how to read it: `exact`, `range` (up to `rate_max`) or `up_to` (the page only gives a ceiling).
+- `rate_type`: `fixed`, `variable`, or `combined` (fixed at first, then variable). For combined loans `rate` is the first period; `conditions` has the rest, in the institution's words.
+- `fees`: `null` means the source does not say, `[]` means it says there are none.
+- `apr_published` is the institution's own ЕКС/СВТ (annual percentage rate). `apr_estimate` is ours.
+- `status`: `published`, `manual` (entered by a person) or `stale`.
+
+The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/`](schema).
+
+## Sources
+
+| Source | What it gives | How |
+| --- | --- | --- |
+| [nbstat.nbrm.mk](https://nbstat.nbrm.mk) | 44 monthly series of average rates on new loans and deposits | PxWeb API, `/api/v1/mk/MS i KS/KS/…`, tables `2_PKSOdobreni…` and `5_PKSPrekunokni…` |
+| [nbrm.mk exchange rates](https://www.nbrm.mk/KLServiceNOV/) | EUR/MKD middle rate at each month's end | `GetExchangeRate?StartDate=…&EndDate=…&format=json` |
+| [sporedi.nbrm.mk](https://sporedi.nbrm.mk) | Household loans and deposits | The JSON behind the public page, `POST /to/api/public/loan` and `/deposit` |
+| Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
+| РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк | Firm loans | Their product pages |
+
+**A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml).
+
+Institutions come from the official registers: [banks](https://www.nbrm.mk/banki.nspx) and [savings houses](https://www.nbrm.mk/stedilnici.nspx) from НБРМ, leasing companies from the [Ministry of Finance](https://finance.gov.mk/mk-MK/oblasti/registri) ([register, 17 April 2026, PDF](https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf)).
+
+These are `manual`, which means that a person has to enter their offers in `data/manual/`:
+
+| Institution | Why |
+| --- | --- |
+| Универзална инвестициона банка, Штедилница ФУЛМ, Штедилница Можности | The legal notice on the site does not allow its data to be copied, and the portal alone is not enough |
+| АЛТА банка | The bank and the portal both show a deposit table from December 2025 |
+| Порше Лизинг, Евролиз Ауто, Шпаркасе Лизинг, Стопанска Лизинг, НЛБ Lease&Go | The site describes the leasing but shows no rate |
+| ОНЕ Лизинг | The site gives a monthly charge, but not what it is calculated on |
+| Мастер Лизинг | No website found |
+
+The client reads `robots.txt` first, asks for each page once per run with a pause between requests, and names itself `mk-finance-data (+https://github.com/syreone/mk-finance-data)`.
+
+## How an update works
+
+Every day at 05:00 UTC [`daily.yml`](.github/workflows/daily.yml) reads all sources.
+
+1. **Nothing changed:** the new dates and market series are committed to `main`.
+2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the job opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value.
+3. **A source fails:** its data stays as it was and an issue "Source failing: …" opens. It closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
+
+**Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
+
+**Validation.** Loan and leasing rates must be within 0–25%, deposit rates within 0–10% and fees within 0–5%, with plausible amounts and terms and an ЕКС that is not below the rate. Anything else is reported and not published.
+
+### If GitHub stops the schedule
+
+GitHub turns off scheduled workflows in public repositories after 60 days without activity. The daily commit prevents that. If it happens anyway: *Actions → Daily check → Enable workflow*, then *Run workflow*.
+
+## ЕКС estimate
+
+For loans and leasing with one fixed or variable rate and a known term, `apr_estimate` is the yearly cost including the fees we know of. We take the cash flows (the amount received after upfront fees, then equal monthly payments) and find the monthly rate `i` that makes them balance. The estimate is `(1 + i)^12 − 1`.
+
+Example: a loan of 10,000 for 60 months at 6% with a 1% approval fee.
+
+- monthly payment: `10,000 × 0.005 / (1 − 1.005^−60)` = 193.33
+- amount received: 10,000 − 100 = 9,900
+- monthly rate at which 60 payments of 193.33 are worth 9,900 today: 0.535%
+- ЕКС: `1.00535^12 − 1` ≈ **6.61%**
+
+It is always an estimate. It leaves out insurance, valuation and notary costs unless they are published as fees. The institution's own figure is the binding one.
+
+## Feed and widget
+
+`/feed.xml` is an Atom feed with one entry per confirmed change. Each entry is a sentence in Macedonian that can be posted as it is, for example „Банка А ја намали каматата на станбени кредити во денари од 4,10% на 3,90%“.
+
+The widget is one file without dependencies (2.5 kB gzipped):
+
+```html
+<script type="module" src="https://syreone.github.io/mk-finance-data/widget/mk-rates.js"></script>
+<mk-rates kind="loan" segment="housing" limit="5"></mk-rates>
+```
+
+For sites that do not allow scripts:
+
+```html
+<iframe src="https://syreone.github.io/mk-finance-data/widget/embed.html?kind=deposit&amp;segment=term&amp;currency=MKD&amp;limit=5"
+        title="Камати на депозити" width="100%" height="380" style="border:0" loading="lazy"></iframe>
+```
+
+| Attribute | Values |
+| --- | --- |
+| `kind` | `loan` (default), `deposit`, `leasing` |
+| `segment` | `firm`, `consumer`, `housing` · `term`, `savings`, `demand` · `vehicle`, `equipment`, `real_estate` |
+| `currency` | `MKD`, `EUR`, `MKD_EUR` |
+| `term` | months |
+| `limit` | number of rows, 5 by default |
+
+## Limitations
+
+- These are public, general terms. The rate a person or firm gets depends on their own case.
+- The API does not have every offer. If a bank shows a rate only as an image, on request or not at all, it is missing here.
+- The confirmation checks that a rate is on the bank's page, not that the page is up to date.
+- Firm loans are thin: most banks do not publish a rate for them.
+- No leasing company publishes a yearly rate, so `leasing.json` is empty for now.
+- Offers in currencies other than MKD and EUR are left out.
+
+**Disclaimer.** This is not financial advice. Check the terms with the institution before you decide. The project is not affiliated with НБРМ or with any institution listed here.
+
+## Development
+
+Python 3.12.
+
+```bash
+make install   # .venv and dependencies
+make test      # no network: every source has a recorded answer in tests/fixtures
+make lint
+make run       # read every source; changed offers wait for review in out/
+make serve     # the site at http://localhost:8000
+```
+
+| Command | What it does |
+| --- | --- |
+| `python -m mkfin fetch` | Read every source into `out/reading.json` |
+| `python -m mkfin validate` | Set aside what fails a check |
+| `python -m mkfin build` | Update dates in `data/` and write the API; `--accept-changes` also writes changed offers, `--data-only` only rebuilds |
+| `python -m mkfin report` | Print the run report |
+| `python -m mkfin run` | All of the above |
+
+### Adding an institution
+
+1. Add it to `data/institutions.yaml` with its name as in the register and the register's address.
+2. Read its `robots.txt` and terms. If automated reading is not allowed, or there is no rate to read, set `collection: manual` with a `manual_reason` and copy a file in `data/manual/`.
+3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page, a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
+4. Save a trimmed copy of the page in `tests/fixtures/` and test the values against it.
+
+## Design decisions
+
+- **Git as the database.** Files are sorted and pretty-printed, so `git log -p data/offers/nlb.json` is the history of a bank's terms. There is no server, no database and no secret to look after.
+- **Static files as the API.** Data that changes once a day does not need a running service. GitHub Pages gives HTTPS, CORS and a CDN for free.
+- **A pull request as the review.** Parsers break in ways that look like news. A changed value waits for a person; an unchanged one does not.
+- **Dates are the only automatic write.** The daily commit can say "still true", never "now different".
+- **Two sources beat one.** The central bank's portal is convenient and official, but not always current. We publish fewer offers so that the ones we publish are right.
+- **Fail loudly.** Each page has to contain the wording the parser expects. A redesigned page becomes an issue, not a wrong number.
+- **Ids come from the terms, not from the rate,** so an offer keeps its id when its rate moves. If only the wording changes, the old id is matched again.
+- **Known gaps stay visible.** `null` fees, `manual` institutions and stale files say what we do not know.
+- **Few dependencies.** `httpx`, `pydantic`, `selectolax`, `openpyxl` and `pyyaml`; `pdfplumber` only for Стопанска's rate list.
+
+## Licences
+
+Code: [MIT](LICENSE). Data: [CC BY 4.0](DATA_LICENSE.md). Credit: *mk-finance-data (https://github.com/syreone/mk-finance-data)*, together with НБРМ or the institution the figure comes from.
+
+Author: Luka Apostolov ([syreone](https://github.com/syreone)).
+
+---
+
+## На македонски
+
+mk-finance-data е слободен збир податоци за каматите во Македонија: кредити и депозити од банките, просечни пазарни стапки од НБРМ и курсот на еврото. Податоците се проверуваат секој ден и се објавуваат како JSON-датотеки што секој може да ги користи, без регистрација и без клуч.
+
+**Од каде се податоците.** Од јавните страници на банките, од споредбата на НБРМ (sporedi.nbrm.mk) и од статистиката на НБРМ (nbstat.nbrm.mk). Стапка од споредбата на НБРМ ја објавуваме само ако истата стапка стои и на страницата на банката. Секоја понуда има линк до изворот и датум на последна проверка.
+
+**Како се менуваат.** Кога некоја камата ќе се смени, промената прво ја прегледува човек, па потоа се објавува. Понуда што не е потврдена 30 дена излегува од главниот список.
+
+**Како да ги користите.** Адресите се во табелата [Endpoints](#endpoints). За вашата страница има готова табела што се вметнува со два реда код, во делот [Feed and widget](#feed-and-widget). Промените може да ги следите преку [feed.xml](https://syreone.github.io/mk-finance-data/feed.xml).
+
+**Важно.** Ова се јавни услови, а не лична понуда. Проценката на ЕКС е наша пресметка; важи износот што ќе ви го даде институцијата. Податоците не се финансиски совет, па проверете ги условите кај институцијата пред да одлучите.
+
+**Лиценца.** Податоците се под CC BY 4.0: користете ги слободно и наведете го изворот. Кодот е под MIT.
