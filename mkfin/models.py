@@ -162,15 +162,24 @@ class Change(Model):
     text_mk: str = Field(description="One-line Macedonian sentence, ready to post")
 
 
+RunsOn = Literal["github", "local"]
+
+
 class SourceStatus(Model):
     id: str
     name: str
     url: HttpUrl
+    runs_on: RunsOn = Field(
+        default="github",
+        description="github: read by the daily workflow; local: from the maintainer's computer",
+    )
     status: Literal["ok", "failing"]
     offers: int = 0
     rejected: int = 0
     skipped: int = Field(default=0, description="Rows outside the scope, such as USD deposits")
-    last_success: datetime | None = None
+    last_success: datetime | None = Field(
+        default=None, description="Last run that read this source without a problem"
+    )
     error: str | None = None
 
 

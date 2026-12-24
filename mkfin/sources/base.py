@@ -12,7 +12,7 @@ from typing import Protocol
 from selectolax.lexbor import LexborHTMLParser
 
 from mkfin.http import Fetcher, SourceError
-from mkfin.models import Offer
+from mkfin.models import Offer, RunsOn
 
 
 @dataclass
@@ -30,6 +30,7 @@ class OfferSource(Protocol):
     url: str
     institutions: tuple[str, ...]  # every institution this source answers for
     kinds: tuple[str, ...]
+    runs_on: RunsOn
 
     def collect(self, fetcher: Fetcher, now: datetime) -> SourceResult: ...
 

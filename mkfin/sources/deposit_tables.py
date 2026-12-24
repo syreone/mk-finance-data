@@ -39,6 +39,7 @@ class DepositTable:
     """
 
     kinds = ("deposit",)
+    runs_on = "github"
 
     def __init__(self, institution: str, bank: str, url: str, *, as_fraction: bool) -> None:
         self.id = f"{institution}-deposits"

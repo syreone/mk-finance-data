@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from itertools import chain
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -13,7 +16,7 @@ from mkfin import apr
 from mkfin.changes import Difference, compare, to_entries
 from mkfin.confirm import unconfirmed
 from mkfin.http import Fetcher, SourceError
-from mkfin.models import Change, MarketSeries, Offer, SourceStatus
+from mkfin.models import Change, MarketSeries, Offer, RunsOn, SourceStatus
 from mkfin.sources import nbrm_market
 from mkfin.sources.base import OfferSource
 from mkfin.sources.deposit_tables import deposit_tables
@@ -26,6 +29,8 @@ MARKET_NAMES = {
     "nbrm-interest-rates": ("НБРМ: каматни стапки", nbrm_market.NEW_BUSINESS),
     "nbrm-exchange-rate": ("НБРМ: среден курс на еврото", nbrm_market.RATES_SERVICE),
 }
+MARKET_RUNS_ON: RunsOn = "local"
+EVERYWHERE: frozenset[RunsOn] = frozenset({"github", "local"})
 
 
 class Rejection(BaseModel):
@@ -55,9 +60,24 @@ def offer_sources() -> list[OfferSource]:
     ]
 
 
+def runs_on() -> dict[str, RunsOn]:
+    """Source id -> where it is read."""
+    return dict.fromkeys(MARKET_NAMES, MARKET_RUNS_ON) | {s.id: s.runs_on for s in offer_sources()}
+
+
+def places(only: RunsOn | None = None, env: Mapping[str, str] = os.environ) -> frozenset[RunsOn]:
+    """Which sources this machine reads. НБРМ refuses GitHub's servers, so a workflow never asks."""
+    here = EVERYWHERE
+    if "true" in (env.get("CI"), env.get("GITHUB_ACTIONS")):
+        here = frozenset({"github"})
+    return here if only is None else here & {only}
+
+
 def _read_offers(source: OfferSource, fetcher: Fetcher, now: datetime, stored: Counter) -> Reading:
     reading = Reading(started_at=now)
-    status = SourceStatus(id=source.id, name=source.name, url=source.url, status="ok")
+    status = SourceStatus(
+        id=source.id, name=source.name, url=source.url, runs_on=source.runs_on, status="ok"
+    )
     try:
         result = source.collect(fetcher, now)
     except Exception as error:  # one broken source must never stop the others
@@ -99,7 +119,14 @@ def _read_market(fetcher: Fetcher, now: datetime, known: list[MarketSeries]) -> 
     }
     for source_id, job in jobs.items():
         name, url = MARKET_NAMES[source_id]
-        status = SourceStatus(id=source_id, name=name, url=url, status="ok", last_success=now)
+        status = SourceStatus(
+            id=source_id,
+            name=name,
+            url=url,
+            runs_on=MARKET_RUNS_ON,
+            status="ok",
+            last_success=now,
+        )
         try:
             reading.market += job()
         except Exception as error:
@@ -109,20 +136,32 @@ def _read_market(fetcher: Fetcher, now: datetime, known: list[MarketSeries]) -> 
     return reading
 
 
-def fetch(store: Store, now: datetime, snapshots: Path | None = None) -> Reading:
-    """Read every source. Different hosts run side by side, one request at a time per source."""
-    stored = Counter((o.source, o.institution_id) for o in store.offers())
-    sources = offer_sources()
+def fetch(
+    store: Store,
+    now: datetime,
+    snapshots: Path | None = None,
+    where: frozenset[RunsOn] = EVERYWHERE,
+) -> Reading:
+    """Read every source of ``where``.
 
-    def read(job: OfferSource | None) -> Reading:
-        with Fetcher(snapshots) as fetcher:
-            if job is None:
-                return _read_market(fetcher, now, store.market())
-            return _read_offers(job, fetcher, now, stored)
+    Bank sources run side by side. The НБРМ sources take turns and share one client, so that
+    no address, ``robots.txt`` included, is asked for twice.
+    """
+    stored = Counter((o.source, o.institution_id) for o in store.offers())
+    sources = [s for s in offer_sources() if s.runs_on in where]
+    groups = [[s] for s in sources if s.runs_on == "github"]
+    if "local" in where:
+        groups.insert(0, [s for s in sources if s.runs_on == "local"])
+
+    def read(group: list[OfferSource]) -> list[Reading]:
+        local = group[0].runs_on == "local"
+        with Fetcher(snapshots, once_a_day=local) as fetcher:
+            market = [_read_market(fetcher, now, store.market())] if local else []
+            return market + [_read_offers(s, fetcher, now, stored) for s in group]
 
     total = Reading(started_at=now)
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for part in pool.map(read, [None, *sources]):
+        for part in chain.from_iterable(pool.map(read, groups)):
             total.offers += part.offers
             total.rejected += part.rejected
             total.unreadable |= part.unreadable
@@ -185,11 +224,18 @@ def apply(store: Store, reading: Reading, *, accept_changes: bool) -> list[Chang
     if merged:
         store.save_market([merged[k] for k in sorted(merged)])
 
-    before = store.sources()
+    # Sources that this run did not read keep their last status.
+    before, known = store.sources(), runs_on()
+    read = {s.id for s in reading.sources}
+    kept = [
+        status.model_copy(update={"runs_on": known[status.id]})
+        for status in before.values()
+        if status.id in known and status.id not in read
+    ]
     for status in reading.sources:
         if status.last_success is None and status.id in before:
             status.last_success = before[status.id].last_success
-    store.save_sources(reading.sources)
+    store.save_sources([*reading.sources, *kept])
     return entries
 
 

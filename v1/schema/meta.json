@@ -19,6 +19,16 @@
           "title": "Url",
           "type": "string"
         },
+        "runs_on": {
+          "default": "github",
+          "description": "github: read by the daily workflow; local: from the maintainer's computer",
+          "enum": [
+            "github",
+            "local"
+          ],
+          "title": "Runs On",
+          "type": "string"
+        },
         "status": {
           "enum": [
             "ok",
@@ -54,6 +64,7 @@
             }
           ],
           "default": null,
+          "description": "Last run that read this source without a problem",
           "title": "Last Success"
         },
         "error": {

@@ -34,7 +34,10 @@ class Fetcher:
         backoff: float = 2.0,
         delay: float = 1.0,
         timeout: float = 20.0,
+        once_a_day: bool = False,
     ) -> None:
+        """``once_a_day``: ask for nothing that ``snapshot_dir``, the folder of the day, already
+        holds, and do not repeat a request that fails."""
         self._client = httpx.Client(
             headers={"User-Agent": USER_AGENT, "Accept-Language": "mk"},
             timeout=httpx.Timeout(timeout, connect=10.0),
@@ -43,7 +46,8 @@ class Fetcher:
             verify=ssl.create_default_context(),
         )
         self._snapshots = snapshot_dir
-        self._retries, self._backoff, self._delay = retries, backoff, delay
+        self._once_a_day = once_a_day
+        self._retries, self._backoff, self._delay = 1 if once_a_day else retries, backoff, delay
         self._memory: dict[str, bytes] = {}
         self._robots: dict[str, RobotFileParser] = {}
         self._last_request: dict[str, float] = {}
@@ -64,17 +68,22 @@ class Fetcher:
         key = f"{method} {url} {json.dumps(kwargs, sort_keys=True, default=str)}"
         if key in self._memory:
             return self._memory[key]
+        snapshot = None
+        if self._snapshots:
+            name = hashlib.sha256(key.encode()).hexdigest()[:16]
+            snapshot = self._snapshots / urlsplit(url).netloc / name
+            if self._once_a_day and snapshot.exists():
+                self._memory[key] = snapshot.read_bytes()
+                return self._memory[key]
         if not self._allowed(url):
             raise SourceError(f"robots.txt does not allow {url}")
         response = self._send(method, url, **kwargs)
         if response.status_code != 200:
             raise SourceError(f"HTTP {response.status_code} from {url}")
         self._memory[key] = response.content
-        if self._snapshots:
-            folder = self._snapshots / urlsplit(url).netloc
-            folder.mkdir(parents=True, exist_ok=True)
-            name = hashlib.sha256(key.encode()).hexdigest()[:16]
-            (folder / name).write_bytes(response.content)
+        if snapshot:
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            snapshot.write_bytes(response.content)
         return response.content
 
     def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:

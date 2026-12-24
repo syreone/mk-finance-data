@@ -107,13 +107,32 @@ These are `manual`, which means that a person has to enter their offers in `data
 
 The client reads `robots.txt` first, asks for each page once per run with a pause between requests, and names itself `mk-finance-data (+https://github.com/syreone/mk-finance-data)`.
 
+### Where each source is collected
+
+| Sources | Read from | When |
+| --- | --- | --- |
+| The banks' own pages and spreadsheets | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
+| НБРМ: nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
+
+НБРМ's servers answer requests from GitHub's servers with 401 or 403, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
+
+Anyone can read the НБРМ sources on their own computer:
+
+```bash
+make install
+.venv/bin/python -m mkfin run --only local
+```
+
+This updates the files in your copy and pushes nothing. НБРМ's answers are saved in `snapshots/`, and a second run on the same day uses them instead of asking again.
+
 ## How an update works
 
-Every day at 05:00 UTC [`daily.yml`](.github/workflows/daily.yml) reads all sources.
+The daily workflow and the local job take the same steps:
 
 1. **Nothing changed:** the new dates and market series are committed to `main`.
-2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the job opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value.
-3. **A source fails:** its data stays as it was and an issue "Source failing: …" opens. It closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
+2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value.
+   The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
+3. **A source fails:** its data stays as it was. For a bank page an issue "Source failing: …" opens; an НБРМ source is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
 
@@ -189,7 +208,7 @@ make serve     # the site at http://localhost:8000
 
 | Command | What it does |
 | --- | --- |
-| `python -m mkfin fetch` | Read every source into `out/reading.json` |
+| `python -m mkfin fetch` | Read every source into `out/reading.json`; `--only github` or `--only local` reads one group |
 | `python -m mkfin validate` | Set aside what fails a check |
 | `python -m mkfin build` | Update dates in `data/` and write the API; `--accept-changes` also writes changed offers, `--data-only` only rebuilds |
 | `python -m mkfin report` | Print the run report |

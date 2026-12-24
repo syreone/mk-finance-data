@@ -10,6 +10,7 @@ from pydantic import TypeAdapter
 
 from mkfin import cli, confirm, pipeline
 from mkfin.build import SCHEMAS, atom_feed, build, split_by_age
+from mkfin.github import plan_issues
 from mkfin.models import Change, Meta, Offer
 from mkfin.report import pull_request, run_report
 
@@ -22,9 +23,9 @@ def run(store, make_fetcher, monkeypatch):
     monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
     monkeypatch.setattr(confirm, "RATE_LISTS", {})
 
-    def once(now=NOW, handler=answer, accept=False):
-        monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher(handler))
-        reading = pipeline.validate(store, pipeline.fetch(store, now), now)
+    def once(now=NOW, handler=answer, accept=False, where=pipeline.EVERYWHERE):
+        monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher(handler))
+        reading = pipeline.validate(store, pipeline.fetch(store, now, where=where), now)
         diff = pipeline.difference(store, reading)
         entries = pipeline.apply(store, reading, accept_changes=accept)
         return reading, diff, entries
@@ -285,8 +286,10 @@ def test_feed(make_offer):
 def test_command_line(store, make_fetcher, monkeypatch, capsys):
     monkeypatch.setattr(pipeline.nbrm_market, "FIRST_MONTH", "2026-11")
     monkeypatch.setattr(confirm, "RATE_LISTS", {})
-    monkeypatch.setattr(pipeline, "Fetcher", lambda _: make_fetcher())
+    monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher())
     monkeypatch.setattr(cli, "_now", lambda: NOW)
+    for name in ("CI", "GITHUB_ACTIONS"):  # the tests themselves run in a workflow too
+        monkeypatch.delenv(name, raising=False)
     root = ["--root", str(store.root)]
     assert cli.main([*root, "validate"]) == 1
     assert "fetch" in capsys.readouterr().err
@@ -294,6 +297,120 @@ def test_command_line(store, make_fetcher, monkeypatch, capsys):
     assert "# Run report 2026-12-24" in capsys.readouterr().out
     assert not (store.out / "pull_request.md").exists()
     assert cli.main([*root, "build", "--data-only"]) == 0
+
+
+# --- where each source is read ---
+
+NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}
+
+
+def refuse_nbrm(request):
+    assert "nbrm.mk" not in request.url.host, f"НБРМ was asked: {request.url}"
+    return answer(request)
+
+
+def only_nbrm(request):
+    """НБРМ, and the bank pages that confirm the portal's rates."""
+    url = str(request.url)
+    assert "KreditiranjeKategorija" not in url and not url.endswith(".xlsx"), url
+    return answer(request)
+
+
+def test_every_nbrm_source_is_local():
+    assert {i for i, place in pipeline.runs_on().items() if place == "local"} == NBRM
+
+
+@pytest.mark.parametrize("name", ["CI", "GITHUB_ACTIONS"])
+def test_a_workflow_reads_only_the_banks(name):
+    assert pipeline.places(None, {name: "true"}) == {"github"}
+    assert pipeline.places("local", {name: "true"}) == set()
+    assert pipeline.places(None, {}) == {"github", "local"}
+    assert pipeline.places("local", {}) == {"local"}
+
+
+def test_a_workflow_leaves_nbrm_data_alone(store, run):
+    run(accept=True)
+    before, market = store.offers(), store.market()
+    reading, diff, _ = run(LATER, refuse_nbrm, where=frozenset({"github"}))
+    assert not NBRM & {s.id for s in reading.sources}
+    assert not diff.needs_review
+    portal = [o for o in before if o.source in NBRM]
+    assert portal and portal == [o for o in store.offers() if o.source in NBRM]
+    assert store.market() == market
+    for status in store.sources().values():
+        assert status.status == "ok"
+        assert status.last_success == (NOW if status.id in NBRM else LATER)
+
+
+def test_the_local_run_leaves_the_banks_alone(store, run):
+    run(accept=True)
+    reading, diff, _ = run(LATER, only_nbrm, where=frozenset({"local"}))
+    assert {s.id for s in reading.sources} == NBRM
+    assert {s.status for s in reading.sources} == {"ok"}
+    assert len(reading.market) == 45 and not diff.needs_review
+    for status in store.sources().values():
+        assert status.last_success == (LATER if status.id in NBRM else NOW)
+
+
+def test_the_local_run_asks_nbrm_once_for_each_address(run):
+    asked = []
+
+    def count(request):
+        if "nbrm.mk" in request.url.host:
+            asked.append((request.method, str(request.url), request.content))
+        return answer(request)
+
+    run(handler=count, where=frozenset({"local"}))
+    assert len(asked) > 5 and len(asked) == len(set(asked))
+
+
+def test_meta_shows_where_and_when(store, run):
+    run(accept=True)
+    run(LATER, refuse_nbrm, where=frozenset({"github"}))
+    build(store, LATER)
+    sources = json.loads((store.root / "v1/meta.json").read_text("utf-8"))["sources"]
+    shown = {s["id"]: (s["runs_on"], s["last_success"][:10]) for s in sources}
+    assert shown == {
+        i: ("local", "2026-12-24") if i in NBRM else ("github", "2026-12-25")
+        for i in pipeline.runs_on()
+    }
+
+
+def test_no_issue_for_a_source_that_was_not_read(store, run):
+    def down(request):
+        return httpx.Response(403) if "nbrm.mk" in request.url.host else answer(request)
+
+    run(accept=True)
+    run(LATER, down, where=frozenset({"local"}))  # failed on the maintainer's computer
+    run(LATER, refuse_nbrm, where=frozenset({"github"}))
+    failing = {s.id for s in store.sources().values() if s.status == "failing"}
+    assert failing == NBRM
+    assert plan_issues(store.sources().values(), {}) == []
+
+
+def test_the_command_line_in_a_workflow(store, make_fetcher, monkeypatch, capsys):
+    monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher(refuse_nbrm))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    root = ["--root", str(store.root)]
+    assert cli.main([*root, "fetch"]) == 0
+    assert "not read in this run: nbrm-exchange-rate" in capsys.readouterr().out
+    assert cli.main([*root, "fetch", "--only", "local"]) == 1
+    assert "not read in a workflow" in capsys.readouterr().err
+
+
+def test_accepted_changes_keep_the_published_time(store, run, monkeypatch):
+    run(accept=True)
+    build(store, NOW)
+    monkeypatch.setattr(cli, "_now", lambda: LATER)
+    root = ["--root", str(store.root)]
+
+    def generated():
+        return Meta.model_validate_json((store.root / "v1/meta.json").read_bytes()).generated_at
+
+    assert cli.main([*root, "build", "--accept-changes"]) == 0
+    assert generated() == NOW
+    assert cli.main([*root, "build"]) == 0
+    assert generated() == LATER
 
 
 # --- the data in this repository ---

@@ -54,7 +54,7 @@ def run_report(store: Store, reading: Reading, diff: Difference) -> str:
         f"- Offers read and valid: {len(reading.offers)}",
         f"- Confirmed without a change: {len(diff.confirmed)}",
         f"- Changed: {len(diff.changed)}, new: {len(diff.new)}, removed: {len(diff.removed)}",
-        f"- Kept as they were (source silent or value rejected): {len(diff.untouched)}",
+        f"- Kept as they were (source not read, or value rejected): {len(diff.untouched)}",
         f"- Market series: {len(reading.market)}",
         "",
         "## Sources",

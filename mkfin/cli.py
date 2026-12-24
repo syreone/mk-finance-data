@@ -11,6 +11,7 @@ from mkfin import pipeline, report
 from mkfin.build import build
 from mkfin.github import sync_issues
 from mkfin.http import SourceError
+from mkfin.models import Meta
 from mkfin.store import Store
 
 
@@ -20,10 +21,16 @@ def _now() -> datetime:
 
 def cmd_fetch(store: Store, args: argparse.Namespace) -> int:
     now = _now()
-    reading = pipeline.fetch(store, now, store.root / "snapshots" / f"{now:%Y-%m-%d}")
+    where = pipeline.places(args.only)
+    skipped = sorted(i for i, place in pipeline.runs_on().items() if place not in where)
+    if not where:
+        raise SourceError(f"these sources are not read in a workflow: {', '.join(skipped)}")
+    reading = pipeline.fetch(store, now, store.root / "snapshots" / f"{now:%Y-%m-%d}", where)
     pipeline.save_reading(store, reading)
     failing = [s for s in reading.sources if s.status == "failing"]
     print(f"{len(reading.offers)} offers and {len(reading.market)} market series read")
+    if skipped:
+        print(f"not read in this run: {', '.join(skipped)}")
     for status in failing:
         print(f"failing: {status.name}: {status.error}", file=sys.stderr)
     return 1 if len(failing) == len(reading.sources) else 0
@@ -53,7 +60,12 @@ def cmd_build(store: Store, args: argparse.Namespace) -> int:
         waiting = len(diff.changed) + len(diff.new) + len(diff.removed)
         if waiting and not args.accept_changes:
             print(f"{waiting} changes wait for review (use --accept-changes to include them)")
-    counts = build(store, _now())
+    now, published = _now(), store.root / "v1" / "meta.json"
+    if args.accept_changes and published.exists():
+        # Keep the published time. Otherwise the review pull request conflicts with main as soon
+        # as the other machine commits its own check.
+        now = Meta.model_validate_json(published.read_bytes()).generated_at
+    counts = build(store, now)
     print(", ".join(f"{name}: {number}" for name, number in counts.items()))
     return 0
 
@@ -95,6 +107,12 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, (_, text) in COMMANDS.items():
         command = commands.add_parser(name, help=text)
+        if name in ("fetch", "run"):
+            command.add_argument(
+                "--only",
+                choices=("github", "local"),
+                help="read only the bank pages (github) or only НБРМ (local)",
+            )
         if name in ("build", "run"):
             command.add_argument(
                 "--accept-changes",

@@ -165,6 +165,8 @@ def parse_deposit(row: dict[str, Any]) -> Offer | None:
 class PortalSource:
     """One of the portal's two lists."""
 
+    runs_on = "local"  # the portal refuses GitHub's servers
+
     def __init__(self, kind: str, *, exclude: tuple[str, ...] = ()) -> None:
         self.kinds = (kind,)
         self.id = f"nbrm-portal-{kind}s"

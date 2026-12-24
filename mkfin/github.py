@@ -22,9 +22,14 @@ class IssueAction:
 
 
 def plan_issues(statuses: Iterable[SourceStatus], open_issues: dict[str, int]) -> list[IssueAction]:
-    """One issue per failing source; closed again once the source answers."""
+    """One issue per failing source; closed again once the source answers.
+
+    Sources that the daily workflow does not read are not its business.
+    """
     actions = []
     for status in statuses:
+        if status.runs_on == "local":
+            continue
         title = PREFIX + status.name
         number = open_issues.get(title)
         if status.status == "failing":

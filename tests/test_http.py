@@ -59,3 +59,22 @@ def test_a_missing_page_is_not_retried(make_fetcher):
     with pytest.raises(SourceError, match="HTTP 404"):
         make_fetcher(gone).get("https://bank.mk/a")
     assert len(log) == 2
+
+
+def test_once_a_day_uses_the_saved_answer(make_fetcher, tmp_path):
+    log = []
+    page = site(httpx.Response(404), log)
+    for _ in range(2):
+        fetcher = make_fetcher(page, snapshot_dir=tmp_path, once_a_day=True)
+        assert fetcher.get("https://nbrm.mk/a") == b"page"
+    assert [path for path, _ in log] == ["/robots.txt", "/a"]
+    make_fetcher(page, snapshot_dir=tmp_path).get("https://nbrm.mk/a")
+    assert len(log) == 4
+
+
+def test_once_a_day_does_not_repeat_a_failed_request(make_fetcher, tmp_path):
+    log = []
+    down = site(httpx.Response(404), log, lambda n: httpx.Response(503))
+    with pytest.raises(SourceError, match="after 1 attempts"):
+        make_fetcher(down, snapshot_dir=tmp_path, once_a_day=True).get("https://nbrm.mk/a")
+    assert len(log) == 2

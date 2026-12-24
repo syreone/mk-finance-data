@@ -96,6 +96,7 @@ class FirmPages:
     """All firm-loan pages of one bank."""
 
     kinds = ("loan",)
+    runs_on = "github"
 
     def __init__(self, institution: str, name: str, pages: tuple[PageSpec, ...]) -> None:
         self.id = f"{institution}-firm-loans"
@@ -352,6 +353,7 @@ class DevelopmentBank:
     url = "https://www.mbdp.com.mk/mk/Products/KreditiranjeKategorija/1"
     institutions = ("rbsm",)
     kinds = ("loan",)
+    runs_on = "github"
 
     #: card title -> id slug
     CARDS = {  # noqa: RUF012
