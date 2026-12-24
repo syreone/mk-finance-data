@@ -1,0 +1,44 @@
+[project]
+name = "mkfin"
+version = "1.0.0"
+description = "Macedonian loan, deposit and grant data as a free static JSON API"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Luka Apostolov" }]
+dependencies = [
+    "httpx==0.29.0",
+    "openpyxl==3.1.5",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.5",
+    "selectolax==1.0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[project.scripts]
+mkfin = "mkfin.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mkfin*", "importers*"]
+
+[tool.setuptools.package-data]
+mkfin = ["templates/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"] # Cyrillic text is not a typo

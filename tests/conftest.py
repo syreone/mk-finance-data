@@ -1,0 +1,108 @@
+"""Shared helpers. No test touches the network: every request is answered from a fixture."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import unquote
+
+import httpx
+import pytest
+
+from mkfin.http import Fetcher
+from mkfin.models import Offer
+from mkfin.store import Store
+
+ROOT = Path(__file__).parent.parent
+FIXTURES = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
+
+#: part of the decoded URL -> fixture file
+PAGES = {
+    "api/public/loan": "portal_loan.json",
+    "api/public/deposit": "portal_deposit.json",
+    "Depoziti-NBRSM.xlsx": "komercijalna_deposits.xlsx",
+    "KreditiranjeKategorija/1": "rbsm.html",
+    "Овердрафт_-_револвинг": "ttk_overdraft.html",
+    "Краткорочен_кредит.aspx": "ttk_short_term.html",
+    "трајни_обртни_средства.aspx": "ttk_working_capital.html",
+    "Долгорочен_кредит_за_инвестиции_од": "ttk_investment_rbsm.html",
+    "енергетска_ефикасност": "ttk_energy_rbsm.html",
+    "линија_V_од_ЕИБ": "ttk_eib_5.html",
+    "линија_IV_од_ЕИБ": "ttk_eib_4.html",
+    "Посебен_кредитен_фонд": "ttk_special_fund.html",
+    "за_МСП_преку": "ttk_sme_rbsm.html",
+    "поддршка_на_извозот": "ttk_export_rbsm.html",
+    "овердрафт“": "ckb_overdraft.html",
+    "_обрт.aspx": "ckb_obrt.html",
+    "_раст.aspx": "ckb_rast.html",
+    "_микро.aspx": "ckb_mikro.html",
+    "_експорт.aspx": "ckb_eksport.html",
+    "mbank.mk/legal-entities": "m_banka.html",
+    "krediti-od-evropska-investiciona-banka": "stopanska_eib.html",
+    "efse-krediti": "halk_efse.html",
+    "GetExchangeRate": "nbrm_exchange_rate.json",
+}
+
+
+def answer(request: httpx.Request) -> httpx.Response:
+    url = unquote(str(request.url))
+    if url.endswith("/robots.txt"):
+        return httpx.Response(404)
+    if ".px" in url:
+        name = "nbrm_overnight" if "/5_" in url else "nbrm_new_business"
+        part = "meta" if request.method == "GET" else "data"
+        return httpx.Response(200, content=(FIXTURES / f"{name}_{part}.json").read_bytes())
+    for part, name in PAGES.items():
+        if part in url:
+            return httpx.Response(200, content=(FIXTURES / name).read_bytes())
+    raise AssertionError(f"unexpected request: {url}")
+
+
+@pytest.fixture
+def make_fetcher() -> Callable[..., Fetcher]:
+    def make(handler: Callable[[httpx.Request], httpx.Response] = answer, **options) -> Fetcher:
+        options = {"delay": 0, "backoff": 0} | options
+        return Fetcher(transport=httpx.MockTransport(handler), **options)
+
+    return make
+
+
+@pytest.fixture
+def store(tmp_path: Path) -> Store:
+    (tmp_path / "data").mkdir()
+    shutil.copy(ROOT / "data" / "institutions.yaml", tmp_path / "data")
+    return Store(tmp_path)
+
+
+@pytest.fixture
+def make_offer() -> Callable[..., Offer]:
+    def make(**values) -> Offer:
+        return Offer(
+            **{
+                "id": "nlb-loan-housing",
+                "institution_id": "nlb",
+                "kind": "loan",
+                "segment": "housing",
+                "product": "Станбен кредит",
+                "currency": "MKD",
+                "rate": 4.1,
+                "rate_type": "fixed",
+                "amount_max": 6_000_000,
+                "amount_currency": "MKD",
+                "term_max_months": 240,
+                "source": "nbrm-portal-loans",
+                "source_url": "https://www.nlb.mk/",
+                "checked_at": NOW,
+            }
+            | values
+        )
+
+    return make
+
+
+def fixture_json(name: str):
+    return json.loads((FIXTURES / name).read_text("utf-8"))
