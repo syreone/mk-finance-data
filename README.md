@@ -111,7 +111,7 @@ The client reads `robots.txt` first, asks for each page once per run with a paus
 
 Every day at 05:00 UTC [`daily.yml`](.github/workflows/daily.yml) reads all sources.
 
-1. **Nothing changed:** the new dates and market series are committed to `main`.
+1. **Nothing changed:** the new dates and market series are committed to `main`, once the tests and security checks pass on that commit.
 2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the job opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value.
 3. **A source fails:** its data stays as it was and an issue "Source failing: …" opens. It closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
 

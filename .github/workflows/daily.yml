@@ -20,6 +20,7 @@ jobs:
       contents: write # commit the check to main, push the review branch
       pull-requests: write # open or update "Changes YYYY-MM-DD"
       issues: write # open or close "Source failing: …"
+      actions: write # start the required checks on its own commits
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
