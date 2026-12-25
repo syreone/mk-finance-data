@@ -29,7 +29,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/vibe-on-fleksi-depozit-za-mladi",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -62,7 +62,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/vibe-on-fleksi-depozit-za-mladi",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -95,7 +95,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/fleksi-depozit",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -128,7 +128,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/vibe-on-fleksi-depozit-za-mladi",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -161,7 +161,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/fleksi-depozit",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -194,7 +194,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/shtedenje-i-investiranje/shtedenje/vibe-on-fleksi-depozit-za-mladi",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -232,7 +232,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/krediti/s-plus-potroshuvachki-kredit-so-zivotno-osiguruvanje/s-plus-potroshuvachki-kredit",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -265,7 +265,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-loans",
     "source_url": "https://www.sparkasse.mk/mk/private-clients/krediti/stanbeni-krediti/stanben-kredit",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   }
 ]

@@ -29,7 +29,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.pcb.mk/aplikacija-za-otvoranje-orocen-depozit.nspx",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -62,7 +62,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.pcb.mk/aplikacija-za-otvoranje-orocen-depozit.nspx",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -95,7 +95,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.pcb.mk/aplikacija-za-otvoranje-orocen-depozit.nspx",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -133,7 +133,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -171,7 +171,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/avtomobilski-kredit.nspx",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -209,7 +209,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/stanben-kredit.nspx",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   }
 ]

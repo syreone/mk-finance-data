@@ -29,7 +29,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjeJunior",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -62,7 +62,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjeJunior",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -95,7 +95,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjeJunior",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -128,7 +128,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjeJunior",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -161,7 +161,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -194,7 +194,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -227,7 +227,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -260,7 +260,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -293,7 +293,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -326,7 +326,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -359,7 +359,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -392,7 +392,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -425,7 +425,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -458,7 +458,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-deposits",
     "source_url": "https://www.srb.mk/StedenjePremiumPlus",
-    "checked_at": "2026-12-24T10:00:25+01:00",
+    "checked_at": "2026-12-25T10:04:04+01:00",
     "status": "published"
   },
   {
@@ -496,7 +496,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_EasyPotKred",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -534,7 +534,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -572,7 +572,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_EasyPotKred",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -610,7 +610,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -643,7 +643,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_PotKredEnergEfiks",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -676,7 +676,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_PotKredEnergEfiks",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -714,7 +714,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_HipPotKred",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -747,7 +747,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiStanben",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   },
   {
@@ -780,7 +780,7 @@
     "apr_estimate": null,
     "source": "nbrm-portal-loans",
     "source_url": "https://www.srb.mk/KreditiStanben",
-    "checked_at": "2026-12-24T10:00:24+01:00",
+    "checked_at": "2026-12-25T10:04:03+01:00",
     "status": "published"
   }
 ]
