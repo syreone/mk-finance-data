@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-25T12:02:24Z",
+  "generated_at": "2026-12-26T07:05:10Z",
   "sources": [
     {
       "id": "ckb-firm-loans",
@@ -71,7 +71,7 @@
       "offers": 0,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-25T11:07:37Z",
+      "last_success": "2026-12-26T07:04:07Z",
       "error": null
     },
     {
@@ -83,7 +83,7 @@
       "offers": 0,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2026-12-25T11:07:37Z",
+      "last_success": "2026-12-26T07:04:07Z",
       "error": null
     },
     {
@@ -95,7 +95,7 @@
       "offers": 261,
       "rejected": 141,
       "skipped": 17,
-      "last_success": "2026-12-25T11:07:37Z",
+      "last_success": "2026-12-26T07:04:07Z",
       "error": null
     },
     {
@@ -107,7 +107,7 @@
       "offers": 164,
       "rejected": 99,
       "skipped": 1,
-      "last_success": "2026-12-25T11:07:37Z",
+      "last_success": "2026-12-26T07:04:07Z",
       "error": null
     },
     {
