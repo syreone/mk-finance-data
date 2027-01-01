@@ -1043,7 +1043,7 @@
     "rate_later_status": null,
     "fees": null,
     "amount_min": null,
-    "amount_max": 1500000.0,
+    "amount_max": 2000000.0,
     "amount_currency": "MKD",
     "term_min_months": null,
     "term_max_months": 120,

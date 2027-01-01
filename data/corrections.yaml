@@ -6,7 +6,8 @@
 #   offer   the offer's id
 #   when    what the source reports. The row is used only while all of it is still true
 #   set     the values that are published instead. An id names the currency, so a row that
-#           corrects the currency gives the id that the offer should have too
+#           corrects the currency gives the id that the offer should have too. A new term keeps
+#           the id, so that it stays the same loan and a day without proof does not remove it
 #   reason  where the right value stands, and the day it was checked
 #
 # Every run applies this list to what it has read, before comparing it with the published data
@@ -26,3 +27,57 @@
     currency: EUR
     amount_currency: EUR
   reason: "https://www.halkbank.mk/moj-depozit.nspx says at least 3.000 МКД or 50 ЕУР, and for 36 months 3,80% in МКД and 3,00% in ЕУР (2026-12-24)"
+
+- offer: stopanska-loan-general-mkd-eur-combined-240m-secured-salary-06be34
+  when: {term_max_months: 240}
+  set: {term_max_months: 180}
+  reason: "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/potroshuvacki-obezbeden-kredit/ says up to 15 years (2027-01-01)"
+
+- offer: stopanska-loan-purpose-mkd-eur-combined-240m-secured-salary-3f51b8
+  when: {term_max_months: 240}
+  set: {term_max_months: 180}
+  reason: "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/obezbeden-potroshuvacki-kredit-za-klienti-so-stanben-kredit-vo-sb/ says up to 15 years (2027-01-01)"
+
+- offer: stopanska-loan-purpose-mkd-eur-combined-240m-secured-salary-3fc874
+  when: {term_max_months: 240}
+  set: {term_max_months: 180}
+  reason: "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/obezbeden-potroshuvacki-kredit-za-klienti-so-stanben-kredit-vo-sb/ says up to 15 years (2027-01-01)"
+
+- offer: halk-loan-general-mkd-combined-240m-secured-salary-6dce0e
+  when: {rate: 5.0, rate_max: null, term_max_months: 240}
+  set: {rate_max: 5.4, rate_qualifier: "range", term_max_months: 180}
+  reason: "https://halkbank.mk/mk-MK/krediti/hipotekarni-krediti/hipotekaren-kredit-so-zivotno-osiguruvanje says up to 180 months, and 5% to 5.4% for the first 5 years (2027-01-01)"
+
+- offer: halk-loan-general-mkd-combined-240m-secured-salary-e44ca3
+  when: {rate: 5.2, rate_max: null, term_max_months: 240}
+  set: {rate_max: 5.6, rate_qualifier: "range", term_max_months: 180}
+  reason: "https://halkbank.mk/mk-MK/krediti/hipotekarni-krediti/hipotekaren-kredit-so-polisa-nezgoda says up to 180 months, and 5.2% to 5.6% for the first 5 years (2027-01-01)"
+
+- offer: halk-loan-pensioners-mkd-fixed-120m-unsecured-salary-bebb9f
+  when: {amount_max: 600000}
+  set: {amount_max: 750000}
+  reason: "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/za-penzioneri says up to 750.000 МКД (2027-01-01)"
+
+- offer: nlb-loan-purpose-mkd-fixed-120m-unsecured-salary-e151b2
+  when: {amount_max: 1500000}
+  set: {amount_max: 2000000}
+  reason: "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zeleni-potrosuvacki-kredit says up to 2.000.000 МКД (2027-01-01)"
+
+- offer: prokredit-loan-general-mkd-fixed-95m-unsecured-salary-f3e974
+  when: {amount_max: 1500000}
+  set: {amount_max: 3000000}
+  reason: "https://www.pcb.mk/potroshuvacki-kredit.nspx says up to 3.000.000 ден. (2027-01-01)"
+
+- offer: sparkasse-loan-general-mkd-fixed-95m-unsecured-salary-e6bd63
+  when:
+    conditions: "До 600 000 МКД - без жиранти, со административна забрана од платата на корисникот на кредитот. Над 600 000 МКД - солемнизација на Договорот за кредит на Нотар и административна забрана од платата на корисникот на кредит/жирант. Дополнително задолжително обезбедување независно од износот од кредитот е полиса за животно/неживотно осигурување од ВИНЕР ЛАЈФ АД Скопје или Македонија Осигурување Виена Иншуренс Груп АД Скопје Кредитно неживотно осигурување со еднократна премија е наменето за вработени во компании од приватен сектор за износи на кредит до 600.000 МКД. Кредитно животно осигурување со еднократна премија за износи на кредит до 600.000 МКД е наменето за вработени во ЈП и Буџетски корисници. За износи над 600.000 МКД, премијата за кредитно животно осигурување е месечна и се пресметува за цело времетраење на кредитот и е наменета за вработени во ЈП, Буџетски корисници и компании од приватен сектор. *Административен трошок 2500 МКД; Трошок за апликација 700 МКД; Tрошок за проверка во Македонското кредитно биро во висина од 450 МКД"
+  set:
+    conditions: "Според страницата на банката, стапката е „почнувајќи од 5,1%“. До 600 000 МКД - без жиранти, со административна забрана од платата на корисникот на кредитот. Над 600 000 МКД - солемнизација на Договорот за кредит на Нотар и административна забрана од платата на корисникот на кредит/жирант. Дополнително задолжително обезбедување независно од износот од кредитот е полиса за животно/неживотно осигурување од ВИНЕР ЛАЈФ АД Скопје или Македонија Осигурување Виена Иншуренс Груп АД Скопје Кредитно неживотно осигурување со еднократна премија е наменето за вработени во компании од приватен сектор за износи на кредит до 600.000 МКД. Кредитно животно осигурување со еднократна премија за износи на кредит до 600.000 МКД е наменето за вработени во ЈП и Буџетски корисници. За износи над 600.000 МКД, премијата за кредитно животно осигурување е месечна и се пресметува за цело времетраење на кредитот и е наменета за вработени во ЈП, Буџетски корисници и компании од приватен сектор. *Административен трошок 2500 МКД; Трошок за апликација 700 МКД; Tрошок за проверка во Македонското кредитно биро во висина од 450 МКД"
+  reason: "https://www.sparkasse.mk/mk/private-clients/krediti/s-plus-potroshuvachki-kredit-so-zivotno-osiguruvanje/s-plus-potroshuvachki-kredit says „почнувајќи од 5,1%“ (2027-01-01)"
+
+- offer: sparkasse-loan-housing-mkd-eur-combined-360m-secured-salary-2e4db2
+  when:
+    conditions: "Сопствено учество почнувајќи од 15%, Хипотека на стан/куќа, Винкулирана полиса за осигурување на имотот во корист на Банката Трошок за апликација 900 МКД; Административен трошок 4000 МКД, трошок за проверка во Македонското кредитно биро во висина од 450 МКД. Референтната каматна стапка за станбени кредити е 6М ЕУРИБОР. Можност за вклучување на полиса за животно осигурување: Осигурителното покритие покрива: Загуба на живот на осигуреникот како резултат на болест која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Загуба на живот на осигуреникот како резултат на несреќен случај која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица на несреќен случај Целосно покритие ги покрива следните ризици: Загуба на живот на осигуреникот како резултат на несреќен случај кој настанал за време на индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица од несреќен случај Делумно покритие ги покрива следните ризици: Загуба на живот како резултат на несреќен случај – осигурен износ: недоспеана главница на кредит Загуба на живот како резултат на болест ( 15% од преостанатото т.е. недоспеан износ од главницата на кредитот на денот на настанатиот случај)"
+  set:
+    conditions: "Според страницата на банката, стапката е „почнувајќи од 3,40%“. Сопствено учество почнувајќи од 15%, Хипотека на стан/куќа, Винкулирана полиса за осигурување на имотот во корист на Банката Трошок за апликација 900 МКД; Административен трошок 4000 МКД, трошок за проверка во Македонското кредитно биро во висина од 450 МКД. Референтната каматна стапка за станбени кредити е 6М ЕУРИБОР. Можност за вклучување на полиса за животно осигурување: Осигурителното покритие покрива: Загуба на живот на осигуреникот како резултат на болест која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Загуба на живот на осигуреникот како резултат на несреќен случај која настанала во индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица на несреќен случај Целосно покритие ги покрива следните ризици: Загуба на живот на осигуреникот како резултат на несреќен случај кој настанал за време на индивидуалното времетраење на осигурителното покритие на осигуреникот Траен инвалидитет над 50% на осигуреникот како последица на несреќен случај и работна неспособност како последица од несреќен случај Делумно покритие ги покрива следните ризици: Загуба на живот како резултат на несреќен случај – осигурен износ: недоспеана главница на кредит Загуба на живот како резултат на болест ( 15% од преостанатото т.е. недоспеан износ од главницата на кредитот на денот на настанатиот случај)"
+  reason: "https://www.sparkasse.mk/mk/private-clients/krediti/stanbeni-krediti/stanben-kredit says „почнувајќи од 3,40%“ (2027-01-01)"

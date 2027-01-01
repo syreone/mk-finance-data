@@ -200,18 +200,26 @@ def test_a_known_portal_error_stays_corrected(store, run):
 
     reading, diff, _ = run(LATER)  # the next day the portal repeats its error
     assert not diff.needs_review and amount() == (32000, "EUR")
-    assert list(reading.corrected) == [M_BANKA_LOAN]
+    assert M_BANKA_LOAN in reading.corrected
     text = run_report(store, reading, diff)
     assert "amount_currency MKD → EUR: https://mbank.mk/loans" in text
     # "publish" in scripts/local-nbrm.sh can validate one reading more than once
     assert pipeline.validate(store, reading, LATER).corrected == reading.corrected
 
     reading, diff, _ = run(LATER, portal_says(currencyDescription="ЕУР"))  # the portal is fixed
-    assert not diff.needs_review and not reading.corrected
+    assert not diff.needs_review and M_BANKA_LOAN not in reading.corrected
 
     reading, diff, _ = run(LATER, portal_says(maxAmount=35000.0))  # another value: ask a person
     assert [new.id for _, new in diff.changed] == [M_BANKA_LOAN]
-    assert not reading.corrected and amount() == (32000, "EUR")
+    assert M_BANKA_LOAN not in reading.corrected and amount() == (32000, "EUR")
+
+
+def test_a_corrected_term_keeps_the_id(store):
+    """A new id would remove the loan on the first day that its page cannot be read."""
+    shutil.copy(ROOT / "data" / "corrections.yaml", store.data)
+    for known in store.corrections().values():
+        if "term_max_months" in known.set:
+            assert "id" not in known.set, known.offer
 
 
 HALK_DEPOSIT = "halk-deposit-term-{}-fixed-36m-from-50-139792"
