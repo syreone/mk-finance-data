@@ -2234,21 +2234,21 @@
     "fees": [
       {
         "name": "Надомест за обработка",
-        "percent": 0.5,
+        "percent": 0.3,
         "fixed": null,
         "fixed_currency": null,
         "period": "one_off",
-        "up_to": true
+        "up_to": false
       }
     ],
     "amount_min": null,
     "amount_max": 300000.0,
     "amount_currency": "EUR",
     "term_min_months": null,
-    "term_max_months": null,
+    "term_max_months": 12,
     "secured": null,
     "salary_in_bank": null,
-    "conditions": "За краткорочни кредити; отплата најдоцна до 30.11.2028; надомест 0,30% за рок до 12 месеци. Долгорочни кредити: 3-месечен ЕУРИБОР + 2,5 п.п., најмалку 4,75%",
+    "conditions": "За рок до 12 месеци; отплата најдоцна до 30.11.2028. Подолги кредити: 3-месечен ЕУРИБОР + 2,5 п.п., најмалку 4,75%, со надомест 0,50%",
     "purposes": [
       "investment",
       "working_capital"
@@ -2256,10 +2256,15 @@
     "purpose_text": "Основни и обртни средства",
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.44,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 12
+    },
     "source": "halk-firm-loans",
     "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/kfw",
-    "checked_at": "2027-01-01T22:06:01Z",
+    "checked_at": "2027-01-01T22:13:14Z",
     "status": "published"
   },
   {

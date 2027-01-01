@@ -218,8 +218,8 @@ def test_every_firm_offer_is_plausible(firm_offers):
         ("halk-loan-firm-digital-working-capital-rbsm", 2.9, None, "up_to", 60, 100_000),
         ("halk-loan-firm-eib-5", 3.2, None, "up_to", 36, 666_700),
         ("halk-loan-firm-afd-green", 3.5, None, "exact", 180, 1_500_000),
-        ("halk-loan-firm-kfw-short-term", 4.75, None, "exact", None, 300_000),
-        ("stopanska-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", None, 6_000_000),
+        ("halk-loan-firm-kfw-short-term", 4.75, None, "exact", 12, 300_000),
+        ("stopanska-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", 144, 6_000_000),
         ("stopanska-loan-firm-eib-7-working-capital", 3.5, None, "up_to", 36, None),
         ("ckb-loan-firm-farm-working-capital", 6.0, 8.0, "range", 36, 20_000),
         ("ckb-loan-firm-farm-investment", 6.0, 8.0, "range", 48, 20_000),
@@ -248,7 +248,7 @@ def test_every_firm_offer_is_plausible(firm_offers):
         ("prokredit-loan-firm-credit-line", 4.5, 11.0, "range", 12, None),
         ("prokredit-loan-firm-eib-7", 3.5, None, "up_to", 144, 3_500_000),
         ("prokredit-loan-firm-eib-7-working-capital", 3.5, None, "up_to", 36, 666_700),
-        ("prokredit-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", None, 6_000_000),
+        ("prokredit-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", 144, 6_000_000),
         ("prokredit-loan-firm-sme-rbsm", 6.5, None, "up_to", 132, 500_000),
         ("alta-loan-firm-promo-short-term", 4.0, None, "exact", 12, None),
         ("alta-loan-firm-promo-working-capital-3y", 4.3, None, "exact", 36, None),
@@ -282,7 +282,7 @@ def test_fees_unknown_none_and_some(firm_offers):
     [
         ("halk-loan-firm-efse-farm", [(1.5, "one_off", True)]),
         ("halk-loan-firm-digital-energy-rbsm", [(1.0, "one_off", False)]),
-        ("halk-loan-firm-kfw-short-term", [(0.5, "one_off", True)]),
+        ("halk-loan-firm-kfw-short-term", [(0.3, "one_off", False)]),
         ("komercijalna-loan-firm-eib-7", [(0.5, "one_off", False), (0.2, "yearly", False)]),
         (
             "komercijalna-loan-firm-eib-7-working-capital",
@@ -315,6 +315,16 @@ def test_the_efse_loans_are_split_at_36_months(firm_offers):
         assert (long.term_min_months, long.term_max_months) == (37, 60)
         assert short.rate_type == long.rate_type == "variable"
         assert "ЕУРИБОР + 2,60" in short.conditions and "ЕУРИБОР + 2,70" in long.conditions
+
+
+def test_mid_cap_loans_have_the_investment_term(firm_offers):
+    for bank, shortest, working_capital in (
+        ("prokredit", 24, "обртни средства е 2–3 години"),
+        ("stopanska", 48, "трајни обртни средства е до 36 месеци"),
+    ):
+        offer = firm_offers[f"{bank}-loan-firm-eib-7-mid-cap"]
+        assert (offer.term_min_months, offer.term_max_months) == (shortest, 144)
+        assert working_capital in offer.conditions
 
 
 def test_the_price_list_rates_are_fixed_for_three_years(firm_offers):
@@ -503,12 +513,12 @@ PURPOSES |= {
     "prokredit-loan-firm-business-small": INVESTMENT,
     "prokredit-loan-firm-credit-line": None,
     "prokredit-loan-firm-eib-7": INVESTMENT,
-    "prokredit-loan-firm-eib-7-mid-cap": None,
+    "prokredit-loan-firm-eib-7-mid-cap": INVESTMENT,
     "prokredit-loan-firm-eib-7-working-capital": WORKING_CAPITAL,
     "prokredit-loan-firm-overdraft": None,
     "prokredit-loan-firm-sme-rbsm": INVESTMENT,
     "prokredit-loan-firm-startup": None,
-    "stopanska-loan-firm-eib-7-mid-cap": None,
+    "stopanska-loan-firm-eib-7-mid-cap": INVESTMENT,
     "stopanska-loan-firm-eib-7-working-capital": WORKING_CAPITAL,
     "ttk-loan-firm-farm-primary-rbsm": INVESTMENT,
     "ttk-loan-firm-farm-primary-working-capital-rbsm": WORKING_CAPITAL,
@@ -525,6 +535,7 @@ HEADINGS = {
     "prokredit-loan-firm-business",
     "prokredit-loan-firm-business-small",
     "prokredit-loan-firm-eib-7",
+    "prokredit-loan-firm-eib-7-mid-cap",
     "prokredit-loan-firm-eib-7-working-capital",
     "stopanska-loan-firm-eib-7-working-capital",
     "ttk-loan-firm-super-biznis-short-term",

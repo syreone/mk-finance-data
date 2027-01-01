@@ -692,22 +692,25 @@ STOPANSKA_PAGES = (
             INVESTMENT, r"(за МСП за инвестициони кредити)"
         ),
     ),
-    PageSpec(  # no purpose and no term: the page gives them by purpose, and this line names none
+    PageSpec(  # an investment loan: working capital has a limit of its own, for firms of any size
         "eib-7-mid-cap",
         "Кредит за средно капитализирани претпријатија од ЕИБ 7",
         STOPANSKA_EIB,
         rate=rf"Каматна стапка: До {PCT} фиксна",
         up_to=True,
         currency="MKD_EUR",
+        term=r"Од (\d+) – (\d+) години со вклучен грејс до 24 месеци за инвестициониот кредит",
+        term_unit=12,
         amount_min=rf"{NUM} ЕУР – [\d.]+ ЕУР, за средно-капитализирани претпријатија",
         amount_max=rf"ЕУР – {NUM} ЕУР, за средно-капитализирани претпријатија",
-        conditions="За претпријатија со 250 до 3.000 вработени; рок 4–12 години за инвестиции и до "
-        "36 месеци за трајни обртни средства",
+        conditions="За претпријатија со 250 до 3.000 вработени; грејс-период до 24 месеци. Рокот "
+        "за трајни обртни средства е до 36 месеци",
         facts=(
             r"најмалку 250, но не повеќе од 3\.000 вработени",
-            r"Од 4 – 12 години со вклучен грејс до 24 месеци за инвестициониот кредит",
+            r"ЕУР, за трајни обртни средства",
             r"До 36 месеци, со вклучен грејс до 6 месеци за финансирање на трајни обртни средства",
         ),
+        purpose=Purpose(INVESTMENT, r"Намена (Инвестиционен кредит), кредити за трајни обртни"),
     ),
     PageSpec(  # no highest amount: the page has "666.7000 ЕУР"
         "eib-7-working-capital",
@@ -890,21 +893,20 @@ HALK_PAGES = (
         facts=(r"грејс период до 3 години, но не покасно од 30\.11\.2038",),
         purpose=Purpose(INVESTMENT, r"За ,,(Зелени инвестиции)”"),
     ),
-    PageSpec(  # the longer loans have only a formula; the page does not say what "short-term" is
+    PageSpec(  # "short-term" is up to 12 months, as in the page's fees; longer ones have a formula
         "kfw-short-term",
         "Краткорочен кредит за микро, мали и средни претпријатија (KFW) преку РБСМ",
         HALK_RBSM + "kfw",
         rate=rf"за краткорочни кредити - {PCT} фиксна годишно",
         currency="EUR",
+        term=r"% за кредити до (\d+) месеци рок на отплата",
         amount_max=rf"Износ на кредитот: до {NUM} ЕУР",
-        fees=(
-            FeeSpec("Надомест за обработка", rf"{PCT} за кредити над 12 месеци рок", up_to=True),
-        ),
-        conditions="За краткорочни кредити; отплата најдоцна до 30.11.2028; надомест 0,30% за рок "
-        "до 12 месеци. Долгорочни кредити: 3-месечен ЕУРИБОР + 2,5 п.п., најмалку 4,75%",
+        fees=(FeeSpec("Надомест за обработка", rf"{PCT} за кредити до 12 месеци рок"),),
+        conditions="За рок до 12 месеци; отплата најдоцна до 30.11.2028. Подолги кредити: "
+        "3-месечен ЕУРИБОР + 2,5 п.п., најмалку 4,75%, со надомест 0,50%",
         facts=(
             r"Рок на отплата: до 30\.11\.2028",
-            r"0[.,]30% за кредити до 12 месеци",
+            r"0[.,]50% за кредити над 12 месеци",
             r"за долгорочни кредити - 2,5 п\.п \+ 3м ЕУРИБОР годишно, но не пониско од 4,75%",
         ),
         purpose=Purpose(BOTH, r"Намена: (Основни и обртни средства)"),
@@ -1230,17 +1232,19 @@ PROKREDIT_PAGES = (
         purpose=Purpose(WORKING_CAPITAL, r"2\. ТОС-(обртни средства)"),
         **PCB_EIB,
     ),
-    PageSpec(  # no purpose and no term: the page gives them by purpose, and this line names none
+    PageSpec(  # an investment loan: working capital has a limit of its own, for firms of any size
         "eib-7-mid-cap",
         "Кредит за средно капитализирани претпријатија од ЕИБ 7 преку РБСМ",
+        term=r"Рок на отплата 1\. Инвестициски кредит: (\d+) -(\d+) години",
         amount_min=rf"3\. MID-CAP проекти[^:]*: - {NUM}-",
         amount_max=rf"3\. MID-CAP проекти[^:]*: - [\d.]+-{NUM} ЕУР",
-        conditions="Само за средно капитализирани (mid-cap) претпријатија; рок 2–12 години за "
-        "инвестиции и 2–3 години за обртни средства; " + TYPE_UNSTATED,
+        conditions="Само за средно капитализирани (mid-cap) претпријатија; грејс-период до "
+        "1 година. Рокот за обртни средства е 2–3 години; " + TYPE_UNSTATED,
         facts=(
-            r"Рок на отплата 1\. Инвестициски кредит: 2 -12 години "
             r"2\. ТОС-обртни средства: 2 -3 години",
+            r"Грејс период 1\. Инвестициски кредит: до 1 година",
         ),
+        purpose=Purpose(INVESTMENT, r"Рок на отплата 1\. (Инвестициски кредит): "),
         **PCB_EIB,
     ),
     PageSpec(
