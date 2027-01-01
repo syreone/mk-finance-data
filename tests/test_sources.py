@@ -1,12 +1,15 @@
 """Each source against a recorded copy of what it really returned."""
 
 import re
+from collections import Counter
 from datetime import date
+from urllib.parse import unquote
 
 import httpx
 import pytest
 from conftest import FIXTURES, NOW, answer, fixture_json
 
+from mkfin.apr import checked
 from mkfin.http import SourceError
 from mkfin.models import MarketPoint
 from mkfin.sources import nbrm_market
@@ -14,12 +17,12 @@ from mkfin.sources.base import fingerprint, parse_amount, parse_percent, with_un
 from mkfin.sources.deposit_tables import deposit_tables
 from mkfin.sources.firm_pages import (
     BOTH,
-    CKB_PAGES,
     INVESTMENT,
-    TTK_PAGES,
     WORKING_CAPITAL,
     DevelopmentBank,
+    FirmPages,
     firm_sources,
+    read_page,
 )
 from mkfin.sources.nbrm_portal import INSTITUTIONS, PortalSource
 from mkfin.validate import problems
@@ -165,8 +168,24 @@ def test_not_a_spreadsheet(make_fetcher):
 # --- firm pages ---
 
 
+def page_sources() -> list[FirmPages]:
+    return [s for s in firm_sources() if isinstance(s, FirmPages)]
+
+
 def test_every_firm_offer_is_plausible(firm_offers):
-    assert len(firm_offers) == 7 + len(TTK_PAGES) + len(CKB_PAGES) + 5
+    banks = Counter(o.institution_id for o in firm_offers.values())
+    assert banks == {
+        "alta": 4,
+        "ckb": 7,
+        "halk": 10,
+        "komercijalna": 6,
+        "m-banka": 3,
+        "nlb": 5,
+        "prokredit": 9,
+        "rbsm": 7,
+        "stopanska": 3,
+        "ttk": 19,
+    }
     for offer in firm_offers.values():
         assert problems(offer, NOW) == []
 
@@ -184,13 +203,57 @@ def test_every_firm_offer_is_plausible(firm_offers):
         ("ttk-loan-firm-eib-5", 3.2, None, "up_to", 144, 3_500_000),
         ("ttk-loan-firm-special-fund-rbsm", 5.0, None, "exact", 120, 300_000),
         ("ttk-loan-firm-special-fund-working-capital-rbsm", 5.0, None, "exact", 36, 300_000),
-        ("ckb-loan-firm-obrt", 4.2, 6.0, "range", 60, None),
+        ("ckb-loan-firm-obrt", 4.2, 6.0, "range", 60, 600_000),
         ("ckb-loan-firm-rast", 4.0, 7.0, "range", None, 1_000_000),
         ("m-banka-loan-firm-green-transition", 1.95, None, "exact", 120, None),
         ("m-banka-loan-firm-business-support", 1.95, None, "exact", None, 200_000),
         ("m-banka-loan-firm-investment", 1.95, None, "exact", 144, None),
         ("stopanska-loan-firm-eib-7", 3.5, None, "up_to", 144, 3_500_000),
-        ("halk-loan-firm-efse", 4.75, None, "exact", 60, 250_000),
+        ("halk-loan-firm-efse", 4.75, None, "exact", 36, 250_000),
+        ("halk-loan-firm-efse-over-36m", 4.85, None, "exact", 60, 250_000),
+        ("halk-loan-firm-efse-farm", 4.75, None, "exact", 36, 250_000),
+        ("halk-loan-firm-efse-farm-over-36m", 4.85, None, "exact", 60, 250_000),
+        ("halk-loan-firm-energy-rbsm", 1.6, None, "up_to", 144, None),
+        ("halk-loan-firm-digital-energy-rbsm", 2.9, None, "up_to", 96, 300_000),
+        ("halk-loan-firm-digital-working-capital-rbsm", 2.9, None, "up_to", 60, 100_000),
+        ("halk-loan-firm-eib-5", 3.2, None, "up_to", 36, 666_700),
+        ("halk-loan-firm-afd-green", 3.5, None, "exact", 180, 1_500_000),
+        ("halk-loan-firm-kfw-short-term", 4.75, None, "exact", None, 300_000),
+        ("stopanska-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", None, 6_000_000),
+        ("stopanska-loan-firm-eib-7-working-capital", 3.5, None, "up_to", 36, None),
+        ("ckb-loan-firm-farm-working-capital", 6.0, 8.0, "range", 36, 20_000),
+        ("ckb-loan-firm-farm-investment", 6.0, 8.0, "range", 48, 20_000),
+        ("ttk-loan-firm-working-capital-sme-rbsm", 6.5, None, "up_to", 36, 300_000),
+        ("ttk-loan-firm-super-biznis-short-term", 3.75, None, "exact", 12, None),
+        ("ttk-loan-firm-super-biznis-working-capital", 3.75, None, "exact", 36, None),
+        ("ttk-loan-firm-farm-primary-rbsm", 4.0, None, "exact", 84, 100_000),
+        ("ttk-loan-firm-farm-primary-working-capital-rbsm", 4.0, None, "exact", 36, 100_000),
+        ("ttk-loan-firm-farm-processing-rbsm", 4.0, None, "exact", 84, 200_000),
+        ("ttk-loan-firm-farm-processing-working-capital-rbsm", 4.0, None, "exact", 36, 200_000),
+        ("komercijalna-loan-firm-eib-7", 3.5, None, "exact", 144, 3_500_000),
+        ("komercijalna-loan-firm-eib-7-working-capital", 3.5, None, "exact", 36, 666_700),
+        ("komercijalna-loan-firm-eib-7-mid-cap", 3.5, None, "exact", 144, 6_000_000),
+        ("komercijalna-loan-firm-sme-rbsm", 6.5, None, "exact", 132, 500_000),
+        ("komercijalna-loan-firm-export-rbsm", 6.5, None, "exact", 24, 2_000_000),
+        ("komercijalna-loan-firm-working-capital-rbsm", 6.0, None, "exact", 36, 300_000),
+        ("nlb-loan-firm-eib-investment", 3.5, None, "exact", 144, 3_500_000),
+        ("nlb-loan-firm-eib-investment-mid-cap", 3.5, None, "exact", 144, 6_000_000),
+        ("nlb-loan-firm-eib-working-capital", 3.5, None, "exact", 36, 667_000),
+        ("nlb-loan-firm-farm-primary", 4.0, None, "exact", 84, 100_000),
+        ("nlb-loan-firm-farm-processing", 5.0, None, "exact", 84, 100_000),
+        ("prokredit-loan-firm-business", 4.5, 9.5, "range", 180, None),
+        ("prokredit-loan-firm-business-small", 10.0, None, "exact", 180, 50_000),
+        ("prokredit-loan-firm-startup", 10.0, None, "exact", 180, 50_000),
+        ("prokredit-loan-firm-overdraft", 7.2, 11.0, "range", 12, None),
+        ("prokredit-loan-firm-credit-line", 4.5, 11.0, "range", 12, None),
+        ("prokredit-loan-firm-eib-7", 3.5, None, "up_to", 144, 3_500_000),
+        ("prokredit-loan-firm-eib-7-working-capital", 3.5, None, "up_to", 36, 666_700),
+        ("prokredit-loan-firm-eib-7-mid-cap", 3.5, None, "up_to", None, 6_000_000),
+        ("prokredit-loan-firm-sme-rbsm", 6.5, None, "up_to", 132, 500_000),
+        ("alta-loan-firm-promo-short-term", 4.0, None, "exact", 12, None),
+        ("alta-loan-firm-promo-working-capital-3y", 4.3, None, "exact", 36, None),
+        ("alta-loan-firm-promo-working-capital-5y", 4.5, None, "exact", 60, None),
+        ("alta-loan-firm-working-capital-sme-rbsm", 6.5, None, "exact", 36, 300_000),
     ],
 )
 def test_firm_page_values(firm_offers, offer_id, rate, rate_max, qualifier, term, amount):
@@ -212,6 +275,166 @@ def test_fees_unknown_none_and_some(firm_offers):
         assert firm_offers[f"m-banka-loan-firm-{name}"].fees == []
     (fee,) = firm_offers["halk-loan-firm-efse"].fees
     assert (fee.percent, fee.period, fee.up_to) == (1.5, "one_off", True)
+
+
+@pytest.mark.parametrize(
+    ("offer_id", "fees"),
+    [
+        ("halk-loan-firm-efse-farm", [(1.5, "one_off", True)]),
+        ("halk-loan-firm-digital-energy-rbsm", [(1.0, "one_off", False)]),
+        ("halk-loan-firm-kfw-short-term", [(0.5, "one_off", True)]),
+        ("komercijalna-loan-firm-eib-7", [(0.5, "one_off", False), (0.2, "yearly", False)]),
+        (
+            "komercijalna-loan-firm-eib-7-working-capital",
+            [(0.3, "one_off", False), (0.15, "yearly", False)],
+        ),
+        ("komercijalna-loan-firm-sme-rbsm", [(1.0, "one_off", False)]),
+        ("prokredit-loan-firm-credit-line", [(2.0, "one_off", False)]),
+        (
+            "ttk-loan-firm-super-biznis-short-term",
+            [(2.0, "one_off", True), (0.35, "yearly", False)],
+        ),
+        (
+            "ttk-loan-firm-super-biznis-working-capital",
+            [(2.5, "one_off", True), (0.35, "yearly", False)],
+        ),
+        ("alta-loan-firm-promo-short-term", [(0.25, "one_off", False)]),
+        ("alta-loan-firm-promo-working-capital-3y", [(0.5, "one_off", False)]),
+        ("alta-loan-firm-promo-working-capital-5y", [(0.75, "one_off", False)]),
+    ],
+)
+def test_fees_of_firm_loans(firm_offers, offer_id, fees):
+    assert [(f.percent, f.period, f.up_to) for f in firm_offers[offer_id].fees] == fees
+
+
+def test_the_efse_loans_are_split_at_36_months(firm_offers):
+    for name in ("efse", "efse-farm"):
+        short = firm_offers[f"halk-loan-firm-{name}"]
+        long = firm_offers[f"halk-loan-firm-{name}-over-36m"]
+        assert (short.term_min_months, short.term_max_months) == (None, 36)
+        assert (long.term_min_months, long.term_max_months) == (37, 60)
+        assert short.rate_type == long.rate_type == "variable"
+        assert "ЕУРИБОР + 2,60" in short.conditions and "ЕУРИБОР + 2,70" in long.conditions
+
+
+def test_the_price_list_rates_are_fixed_for_three_years(firm_offers):
+    for name in ("business", "business-small", "startup"):
+        offer = checked(firm_offers[f"prokredit-loan-firm-{name}"])
+        assert (offer.rate_type, offer.rate_fixed_months) == ("combined", 36)
+        # The later rate follows an index, so there is no number for it and no ЕКС.
+        assert (offer.rate_later, offer.rate_later_status) == (None, "not_parsed")
+        assert offer.apr_estimate is None
+
+
+@pytest.mark.parametrize(
+    ("offer_id", "limit"),
+    [
+        ("ttk-loan-firm-super-biznis-short-term", "Само за фирми со платен промет над 150.000.000"),
+        ("ttk-loan-firm-super-biznis-working-capital", "актива над 500.000.000"),
+        ("ttk-loan-firm-super-biznis-working-capital", "стапката расте за 2 п.п."),
+        ("halk-loan-firm-afd-green", "најдоцна до 30.11.2038"),
+        ("halk-loan-firm-kfw-short-term", "најдоцна до 30.11.2028"),
+        ("komercijalna-loan-firm-export-rbsm", "За извоз"),
+        ("nlb-loan-firm-farm-primary", "примарно земјоделско производство"),
+        ("prokredit-loan-firm-startup", "Само за стартапи"),
+        ("prokredit-loan-firm-business-small", "обрт до 10.000.000"),
+        ("alta-loan-firm-promo-short-term", "Промотивна понуда, без објавен краен датум"),
+        ("ckb-loan-firm-obrt", "400.000 до 36, 300.000 до 24 и 200.000 до 12 месеци"),
+    ],
+)
+def test_who_and_until_when(firm_offers, offer_id, limit):
+    assert limit in firm_offers[offer_id].conditions
+
+
+def test_a_page_that_gives_no_rate_type_says_so(firm_offers):
+    unstated = {
+        i for i, o in firm_offers.items() if "не кажува дали стапката" in (o.conditions or "")
+    }
+    assert {i.split("-loan-")[0] for i in unstated} == {"halk", "komercijalna", "prokredit"}
+    assert len(unstated) == 1 + 6 + 4
+
+
+def test_conditions_do_not_outlive_their_page(make_fetcher):
+    """A new last date, formula or limit must not stay hidden behind the old sentence."""
+    fetcher = make_fetcher()
+    edits = {
+        "afd-green": ("30.11.2038", "30.11.2030"),
+        "kfw-short-term": ("2,5 п.п", "2,9 п.п"),
+        "super-biznis-short-term": ("над 150.000.000", "над 300.000.000"),
+        "obrt": ("400 000", "350 000"),
+        "export-rbsm": ("ЕУРИБОР + 3,75%", "ЕУРИБОР + 4,25%"),
+    }
+    seen = set()
+    for source in page_sources():
+        for spec in source.pages:
+            if spec.slug in edits and spec.facts:
+                text = spec.read(fetcher, spec.url)
+                old, new = edits[spec.slug]
+                assert old in text
+                with pytest.raises(SourceError, match="condition"):
+                    read_page(spec, text.replace(old, new), "halk", source.id, NOW)
+                seen.add(spec.slug)
+    assert seen == set(edits)
+
+
+def test_ttk_is_read_from_north_macedonia_only():
+    assert {s.id for s in firm_sources() if s.runs_on == "local"} == {"ttk-firm-loans"}
+
+
+# --- a price list as a PDF ---
+
+PRICE_LISTS = "https://www.pcb.mk/tarifi.nspx"
+
+
+def with_price_lists(edit):
+    """The recorded pages, with an edited page of price lists."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        response = answer(request)
+        if str(request.url) == PRICE_LISTS:
+            return httpx.Response(200, text=edit(response.text))
+        return response
+
+    return handler
+
+
+def test_the_newest_price_list_is_read(make_fetcher):
+    page = (FIXTURES / "prokredit_price_lists.html").read_text("utf-8")
+    assert page.index("01.01.2026") < page.index("важност од 15.09.2026")  # older ones stay online
+    asked = []
+
+    def spy(request: httpx.Request) -> httpx.Response:
+        asked.append(str(request.url))
+        return answer(request)
+
+    PROKREDIT = next(s for s in firm_sources() if s.id == "prokredit-firm-loans")
+    PROKREDIT.collect(make_fetcher(spy), NOW)
+    assert [unquote(u).rsplit("/", 1)[1] for u in asked if u.endswith(".pdf")] == [
+        "ТАРИФНИК ПРАВНИ ЛИЦА 15.09.2026K.pdf"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        # A link that names another day than the file it opens.
+        (lambda page: page.replace("од 15.09.2026 (", "од 20.09.2026 ("), "does not say"),
+        (lambda page: page.replace("важност од", "датум"), "no price list in force"),
+    ],
+)
+def test_a_price_list_that_cannot_be_trusted(make_fetcher, edit, message):
+    source = next(s for s in firm_sources() if s.id == "prokredit-firm-loans")
+    with pytest.raises(SourceError, match=message):
+        source.collect(make_fetcher(with_price_lists(edit)), NOW)
+
+
+def test_a_price_list_for_later_waits_for_its_day(make_fetcher):
+    def announce(page):
+        return page.replace("<ul>", '<ul><li><a href="content/new.pdf">Тарифа за правни лица со '
+                            'важност од 01.01.2999 (Преземи PDF)<\\/a><\\/li>', 1)  # fmt: skip
+
+    source = next(s for s in firm_sources() if s.id == "prokredit-firm-loans")
+    assert len(source.collect(make_fetcher(with_price_lists(announce)), NOW).offers) == 9
 
 
 # --- what a firm loan is for ---
@@ -246,6 +469,66 @@ PURPOSES = {
     "ttk-loan-firm-special-fund-rbsm": INVESTMENT,
     "ttk-loan-firm-special-fund-working-capital-rbsm": WORKING_CAPITAL,
     "ttk-loan-firm-working-capital-mkd": WORKING_CAPITAL,
+}
+
+
+PURPOSES |= {
+    "alta-loan-firm-promo-short-term": WORKING_CAPITAL,
+    "alta-loan-firm-promo-working-capital-3y": WORKING_CAPITAL,
+    "alta-loan-firm-promo-working-capital-5y": WORKING_CAPITAL,
+    "alta-loan-firm-working-capital-sme-rbsm": WORKING_CAPITAL,
+    "ckb-loan-firm-farm-investment": INVESTMENT,
+    "ckb-loan-firm-farm-working-capital": WORKING_CAPITAL,
+    "halk-loan-firm-afd-green": INVESTMENT,
+    "halk-loan-firm-digital-energy-rbsm": INVESTMENT,
+    "halk-loan-firm-digital-working-capital-rbsm": WORKING_CAPITAL,
+    "halk-loan-firm-efse-farm": BOTH,
+    "halk-loan-firm-efse-farm-over-36m": BOTH,
+    "halk-loan-firm-efse-over-36m": BOTH,
+    "halk-loan-firm-eib-5": WORKING_CAPITAL,
+    "halk-loan-firm-energy-rbsm": INVESTMENT,
+    "halk-loan-firm-kfw-short-term": BOTH,
+    "komercijalna-loan-firm-eib-7": INVESTMENT,
+    "komercijalna-loan-firm-eib-7-mid-cap": None,
+    "komercijalna-loan-firm-eib-7-working-capital": WORKING_CAPITAL,
+    "komercijalna-loan-firm-export-rbsm": WORKING_CAPITAL,
+    "komercijalna-loan-firm-sme-rbsm": INVESTMENT,
+    "komercijalna-loan-firm-working-capital-rbsm": WORKING_CAPITAL,
+    "nlb-loan-firm-eib-investment": INVESTMENT,
+    "nlb-loan-firm-eib-investment-mid-cap": INVESTMENT,
+    "nlb-loan-firm-eib-working-capital": WORKING_CAPITAL,
+    "nlb-loan-firm-farm-primary": BOTH,
+    "nlb-loan-firm-farm-processing": BOTH,
+    "prokredit-loan-firm-business": INVESTMENT,
+    "prokredit-loan-firm-business-small": INVESTMENT,
+    "prokredit-loan-firm-credit-line": None,
+    "prokredit-loan-firm-eib-7": INVESTMENT,
+    "prokredit-loan-firm-eib-7-mid-cap": None,
+    "prokredit-loan-firm-eib-7-working-capital": WORKING_CAPITAL,
+    "prokredit-loan-firm-overdraft": None,
+    "prokredit-loan-firm-sme-rbsm": INVESTMENT,
+    "prokredit-loan-firm-startup": None,
+    "stopanska-loan-firm-eib-7-mid-cap": None,
+    "stopanska-loan-firm-eib-7-working-capital": WORKING_CAPITAL,
+    "ttk-loan-firm-farm-primary-rbsm": INVESTMENT,
+    "ttk-loan-firm-farm-primary-working-capital-rbsm": WORKING_CAPITAL,
+    "ttk-loan-firm-farm-processing-rbsm": INVESTMENT,
+    "ttk-loan-firm-farm-processing-working-capital-rbsm": WORKING_CAPITAL,
+    "ttk-loan-firm-super-biznis-short-term": WORKING_CAPITAL,
+    "ttk-loan-firm-super-biznis-working-capital": WORKING_CAPITAL,
+    "ttk-loan-firm-working-capital-sme-rbsm": WORKING_CAPITAL,
+}
+#: Loans whose purpose is the heading above their rate or term.
+HEADINGS = {
+    "ckb-loan-firm-farm-investment",
+    "ckb-loan-firm-farm-working-capital",
+    "prokredit-loan-firm-business",
+    "prokredit-loan-firm-business-small",
+    "prokredit-loan-firm-eib-7",
+    "prokredit-loan-firm-eib-7-working-capital",
+    "stopanska-loan-firm-eib-7-working-capital",
+    "ttk-loan-firm-super-biznis-short-term",
+    "ttk-loan-firm-super-biznis-working-capital",
 }
 
 
@@ -299,18 +582,20 @@ def test_menus_and_slogans_are_not_a_purpose(firm_offers):
 
 
 def test_a_purpose_is_not_kept_without_its_phrase(make_fetcher, firm_offers):
-    phrases = sorted({o.purpose_text for o in firm_offers.values() if o.purpose_text}, key=len)
-
-    def without(request: httpx.Request) -> httpx.Response:
-        text = answer(request).text
-        for phrase in reversed(phrases):
-            text = text.replace(phrase, "…")
-        return httpx.Response(200, text=text)
-
-    fetcher = make_fetcher(without)
-    for source in firm_sources():  # and no source fails: every rate is still read
-        for offer in source.collect(fetcher, NOW).offers:
-            assert (offer.purposes, offer.purpose_text) == (None, None), offer.id
+    fetcher, lost = make_fetcher(), set()
+    for source in page_sources():
+        for spec in source.pages:
+            offer = firm_offers[f"{source.institutions[0]}-loan-firm-{spec.slug}"]
+            if not offer.purposes:
+                continue
+            text = spec.read(fetcher, spec.url).replace(offer.purpose_text, "…")
+            try:
+                found = read_page(spec, text, source.institutions[0], source.id, NOW)
+            except SourceError:
+                lost.add(offer.id)
+            else:
+                assert (found.purposes, found.purpose_text) == (None, None), offer.id
+    assert lost == HEADINGS
 
 
 def test_a_reworded_page_fails_loudly(make_fetcher):
