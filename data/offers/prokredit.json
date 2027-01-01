@@ -133,7 +133,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
-    "checked_at": "2026-12-31T10:00:25+01:00",
+    "checked_at": "2027-01-01T10:01:01+01:00",
     "status": "published"
   },
   {
@@ -171,7 +171,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/avtomobilski-kredit.nspx",
-    "checked_at": "2026-12-31T10:00:25+01:00",
+    "checked_at": "2027-01-01T10:01:01+01:00",
     "status": "published"
   },
   {
@@ -209,7 +209,7 @@
     },
     "source": "nbrm-portal-loans",
     "source_url": "https://www.pcb.mk/stanben-kredit.nspx",
-    "checked_at": "2026-12-31T10:00:25+01:00",
+    "checked_at": "2027-01-01T10:01:01+01:00",
     "status": "published"
   }
 ]
