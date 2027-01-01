@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2027-01-01T22:25:11Z",
+  "generated_at": "2027-01-01T22:27:39Z",
   "sources": [
     {
       "id": "alta-firm-loans",
@@ -11,7 +11,7 @@
       "offers": 4,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T22:06:01Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -20,10 +20,10 @@
       "url": "https://www.ccbank.mk/%D0%B1%D0%B8%D0%B7%D0%BD%D0%B8%D1%81_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%E2%80%9E%D0%B4%D0%BE%D0%B2%D0%B5%D1%80%D0%B1%D0%B0_-%D0%BE%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82%E2%80%9C.aspx",
       "runs_on": "github",
       "status": "ok",
-      "offers": 5,
+      "offers": 7,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -35,19 +35,19 @@
       "offers": 57,
       "rejected": 0,
       "skipped": 9,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
       "id": "halk-firm-loans",
       "name": "Халкбанк: кредити за фирми",
-      "url": "https://www.halkbank.mk/mk-MK/finansiranje-krupni/kreditni-linii/efse-kreditna-linija/efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
+      "url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/efse-kreditna-linija/efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
       "runs_on": "github",
       "status": "ok",
-      "offers": 1,
+      "offers": 10,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -59,7 +59,7 @@
       "offers": 176,
       "rejected": 0,
       "skipped": 48,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -71,7 +71,7 @@
       "offers": 6,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T22:06:01Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -83,7 +83,7 @@
       "offers": 3,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -143,7 +143,7 @@
       "offers": 5,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T22:06:01Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -155,7 +155,7 @@
       "offers": 9,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T22:06:01Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -167,7 +167,7 @@
       "offers": 7,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
@@ -176,17 +176,17 @@
       "url": "https://www.stb.com.mk/pravni-lica/kreditni-proizvodi/krediti-od-evropska-investiciona-banka/",
       "runs_on": "github",
       "status": "ok",
-      "offers": 1,
+      "offers": 3,
       "rejected": 0,
       "skipped": 0,
-      "last_success": "2027-01-01T13:29:55Z",
+      "last_success": "2027-01-01T22:27:09Z",
       "error": null
     },
     {
       "id": "ttk-firm-loans",
       "name": "ТТК банка: кредити за фирми",
       "url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9E%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82_-_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D0%B2%D0%B8%D0%BD%D0%B3_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B2%D0%BE_%D0%B4%D0%B5%D0%BD%D0%B0%D1%80%D0%B8.aspx",
-      "runs_on": "github",
+      "runs_on": "local",
       "status": "failing",
       "offers": 0,
       "rejected": 0,
