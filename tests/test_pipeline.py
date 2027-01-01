@@ -238,7 +238,7 @@ def test_a_known_spreadsheet_error_stays_corrected(store, run):
         def handler(request):
             if request.url.path.endswith("Halk_Depozitni_Proizvodi.xlsx"):
                 return httpx.Response(200, content=content.getvalue())
-            return refuse_nbrm(request)
+            return refuse_local(request)
 
         return handler
 
@@ -515,22 +515,25 @@ def test_a_lost_purpose_phrase_goes_to_the_review_request(store, make_fetcher, m
 # --- where each source is read ---
 
 NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}
+LOCAL = NBRM | {"ttk-firm-loans"}
 
 
-def refuse_nbrm(request):
-    assert "nbrm.mk" not in request.url.host, f"НБРМ was asked: {request.url}"
+def refuse_local(request):
+    """Neither НБРМ nor ТТК answers GitHub's servers."""
+    host = request.url.host
+    assert "nbrm.mk" not in host and "ttk.com.mk" not in host, f"asked: {request.url}"
     return answer(request)
 
 
-def only_nbrm(request):
-    """НБРМ, and the bank pages that confirm the portal's rates."""
+def only_local(request):
+    """The local sources, and the bank pages that confirm the portal's rates."""
     url = str(request.url)
     assert "KreditiranjeKategorija" not in url and not url.endswith(".xlsx"), url
     return answer(request)
 
 
-def test_every_nbrm_source_is_local():
-    assert {i for i, place in pipeline.runs_on().items() if place == "local"} == NBRM
+def test_what_is_read_locally():
+    assert {i for i, place in pipeline.runs_on().items() if place == "local"} == LOCAL
 
 
 @pytest.mark.parametrize("name", ["CI", "GITHUB_ACTIONS"])
@@ -541,28 +544,33 @@ def test_a_workflow_reads_only_the_banks(name):
     assert pipeline.places("local", {}) == {"local"}
 
 
-def test_a_workflow_leaves_nbrm_data_alone(store, run):
+def test_a_workflow_leaves_local_data_alone(store, run):
     run(accept=True)
     before, market = store.offers(), store.market()
-    reading, diff, _ = run(LATER, refuse_nbrm, where=frozenset({"github"}))
-    assert not NBRM & {s.id for s in reading.sources}
+    reading, diff, _ = run(LATER, refuse_local, where=frozenset({"github"}))
+    assert not LOCAL & {s.id for s in reading.sources}
     assert not diff.needs_review
-    portal = [o for o in before if o.source in NBRM]
-    assert portal and portal == [o for o in store.offers() if o.source in NBRM]
+    kept = [o for o in before if o.source in LOCAL]
+    assert {o.source for o in kept} == {
+        "nbrm-portal-deposits",
+        "nbrm-portal-loans",
+        "ttk-firm-loans",
+    }
+    assert kept == [o for o in store.offers() if o.source in LOCAL]
     assert store.market() == market
     for status in store.sources().values():
         assert status.status == "ok"
-        assert status.last_success == (NOW if status.id in NBRM else LATER)
+        assert status.last_success == (NOW if status.id in LOCAL else LATER)
 
 
-def test_the_local_run_leaves_the_banks_alone(store, run):
+def test_the_local_run_leaves_the_other_banks_alone(store, run):
     run(accept=True)
-    reading, diff, _ = run(LATER, only_nbrm, where=frozenset({"local"}))
-    assert {s.id for s in reading.sources} == NBRM
+    reading, diff, _ = run(LATER, only_local, where=frozenset({"local"}))
+    assert {s.id for s in reading.sources} == LOCAL
     assert {s.status for s in reading.sources} == {"ok"}
     assert len(reading.market) == 45 and not diff.needs_review
     for status in store.sources().values():
-        assert status.last_success == (LATER if status.id in NBRM else NOW)
+        assert status.last_success == (LATER if status.id in LOCAL else NOW)
 
 
 def test_the_local_run_asks_nbrm_once_for_each_address(run):
@@ -579,30 +587,31 @@ def test_the_local_run_asks_nbrm_once_for_each_address(run):
 
 def test_meta_shows_where_and_when(store, run):
     run(accept=True)
-    run(LATER, refuse_nbrm, where=frozenset({"github"}))
+    run(LATER, refuse_local, where=frozenset({"github"}))
     build(store, LATER)
     sources = json.loads((store.root / "v1/meta.json").read_text("utf-8"))["sources"]
     shown = {s["id"]: (s["runs_on"], s["last_success"][:10]) for s in sources}
     assert shown == {
-        i: ("local", "2026-12-24") if i in NBRM else ("github", "2026-12-25")
+        i: ("local", "2026-12-24") if i in LOCAL else ("github", "2026-12-25")
         for i in pipeline.runs_on()
     }
 
 
 def test_no_issue_for_a_source_that_was_not_read(store, run):
     def down(request):
-        return httpx.Response(403) if "nbrm.mk" in request.url.host else answer(request)
+        refused = "nbrm.mk" in request.url.host or "ttk.com.mk" in request.url.host
+        return httpx.Response(403) if refused else answer(request)
 
     run(accept=True)
     run(LATER, down, where=frozenset({"local"}))  # failed on the maintainer's computer
-    run(LATER, refuse_nbrm, where=frozenset({"github"}))
+    run(LATER, refuse_local, where=frozenset({"github"}))
     failing = {s.id for s in store.sources().values() if s.status == "failing"}
-    assert failing == NBRM
+    assert failing == LOCAL
     assert plan_issues(store.sources().values(), {}) == []
 
 
 def test_the_command_line_in_a_workflow(store, make_fetcher, monkeypatch, capsys):
-    monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher(refuse_nbrm))
+    monkeypatch.setattr(pipeline, "Fetcher", lambda *_, **__: make_fetcher(refuse_local))
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     root = ["--root", str(store.root)]
     assert cli.main([*root, "fetch"]) == 0

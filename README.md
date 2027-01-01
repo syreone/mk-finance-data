@@ -98,18 +98,20 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | [nbrm.mk exchange rates](https://www.nbrm.mk/KLServiceNOV/) | EUR/MKD middle rate at each month's end | `GetExchangeRate?StartDate=…&EndDate=…&format=json` |
 | [sporedi.nbrm.mk](https://sporedi.nbrm.mk) | Household loans and deposits | The JSON behind the public page, `POST /to/api/public/loan` and `/deposit` |
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
-| РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк | Firm loans | Their product pages |
+| РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк, Комерцијална, НЛБ, АЛТА | Firm loans | Their product pages |
+| ПроКредит | Firm loans | The price list for legal entities that is in force (PDF), and the product pages of its credit lines |
 
 **A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal or a bank's spreadsheet is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
 
 Institutions come from the official registers: [banks](https://www.nbrm.mk/banki.nspx) and [savings houses](https://www.nbrm.mk/stedilnici.nspx) from НБРМ, leasing companies from the [Ministry of Finance](https://finance.gov.mk/mk-MK/oblasti/registri) ([register, 17 April 2026, PDF](https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf)).
+
+АЛТА банка has no household offers here: the bank and the portal both show a deposit table from December 2025.
 
 These are `manual`, which means that a person has to enter their offers in `data/manual/`:
 
 | Institution | Why |
 | --- | --- |
 | Универзална инвестициона банка, Штедилница ФУЛМ, Штедилница Можности | The legal notice on the site does not allow its data to be copied, and the portal alone is not enough |
-| АЛТА банка | The bank and the portal both show a deposit table from December 2025 |
 | Порше Лизинг, Евролиз Ауто, Шпаркасе Лизинг, Стопанска Лизинг, НЛБ Lease&Go | The site describes the leasing but shows no rate |
 | ОНЕ Лизинг | The site gives a monthly charge, but not what it is calculated on |
 | Мастер Лизинг | No website found |
@@ -120,19 +122,19 @@ The client reads `robots.txt` first, asks for each page once per run with a paus
 
 | Sources | Read from | When |
 | --- | --- | --- |
-| The banks' own pages and spreadsheets | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
-| НБРМ: nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
+| The banks' own pages and spreadsheets, except ТТК | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
+| НБРМ (nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk) and the firm loans of ТТК банка | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
 
-НБРМ's servers answer requests from GitHub's servers with 401 or 403, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
+НБРМ's servers answer requests from GitHub's servers with 401 or 403, and ТТК's do not answer them reliably, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
 
-Anyone can read the НБРМ sources on their own computer:
+Anyone can read these sources on their own computer:
 
 ```bash
 make install
 .venv/bin/python -m mkfin run --only local
 ```
 
-This updates the files in your copy and pushes nothing. НБРМ's answers are saved in `snapshots/`, and a second run on the same day uses them instead of asking again. Snapshots older than 14 days are deleted.
+This updates the files in your copy and pushes nothing. The answers are saved in `snapshots/`, and a second run on the same day uses them instead of asking again. Snapshots older than 14 days are deleted.
 
 ## How an update works
 
@@ -142,7 +144,7 @@ The daily workflow and the local job take the same steps:
 2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it.
    The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
    If the phrase that proves a loan's purpose is gone from the bank's page, the request names the lost phrase. Merging it publishes the loan without a purpose; if the bank only changed the wording, the phrase in `firm_pages.py` is updated instead.
-3. **A source fails:** its data stays as it was. For a bank page an issue "Source failing: …" opens; an НБРМ source is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
+3. **A source fails:** its data stays as it was. For a source read on GitHub an issue "Source failing: …" opens; a local one is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
 
@@ -202,7 +204,9 @@ The widget shows one offer per institution. Loans are ranked by `apr_published`,
 - These are public, general terms. The rate a person or firm gets depends on their own case.
 - The API does not have every offer. If a bank shows a rate only as an image, on request or not at all, it is missing here.
 - The confirmation checks that a rate is on the bank's page, not that the page is up to date.
-- Firm loans are thin: most banks do not publish a rate for them.
+- A loan priced only by a formula, such as "6M EURIBOR + 2.9%", or only "from" a rate, is not published: there is no number that stays true. If a page gives both a rate and a formula, we publish the rate and keep the formula in `conditions`.
+- Silence on a firm page is not an answer. A fee that the page does not mention is `null`, not free. If the page does not say whether the rate is fixed, `rate_type` is `fixed` and `conditions` says that the page is silent. If it names no currency for the loan, `currency` is that of its limits.
+- Credit lines of РБСМ and ЕИБ can run out before a bank takes down its page. Ask the bank if there is money left.
 - No leasing company publishes a yearly rate, so `leasing.json` is empty for now.
 - Offers in currencies other than MKD and EUR are left out.
 
@@ -232,7 +236,7 @@ make serve     # the site at http://localhost:8000
 
 1. Add it to `data/institutions.yaml` with its name as in the register and the register's address.
 2. Read its `robots.txt` and terms. If automated reading is not allowed, or there is no rate to read, set `collection: manual` with a `manual_reason` and copy a file in `data/manual/`.
-3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
+3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for, and `facts` for what you repeat in `conditions`), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
 4. Save a trimmed copy of the page in `tests/fixtures/` and test the values against it.
 
 ## Design decisions

@@ -9,21 +9,17 @@ published one keeps its last date until it goes stale.
 
 from __future__ import annotations
 
-import io
 import re
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
-from urllib.parse import urldefrag, urljoin, urlsplit
-
-import pdfplumber
-from pdfplumber.utils.exceptions import PdfminerException
-from selectolax.lexbor import LexborHTMLParser
+from urllib.parse import urldefrag, urlsplit
 
 from mkfin.http import Fetcher, SourceError
 from mkfin.models import Offer
-from mkfin.sources.base import collapse, html_text, parse_percent
+from mkfin.sources.base import parse_percent
 from mkfin.sources.nbrm_portal import SITE
+from mkfin.sources.pages import page_text, rate_list_text
 
 TERMS = "the institution's terms do not allow an automated comparison with its site"
 #: Institutions that only a person can compare, and why.
@@ -40,32 +36,6 @@ RATE_LISTS = {
         "Листа на каматни стапки",
     ),
 }
-
-
-def page_text(content: bytes) -> str:
-    """Page text, including the HTML that some sites ship inside a script as an escaped string."""
-    parts = [html_text(content)]
-    source = content.decode("utf-8", errors="replace")
-    for script in LexborHTMLParser(source).css("script"):
-        code = script.text()
-        if "<\\/" in code:
-            markup = code.replace("\\/", "/").replace("\\n", " ").replace("\\t", " ")
-            parts.append(html_text(f"<body>{markup}</body>".encode()))
-    return " ".join(parts)
-
-
-def rate_list_text(page: str, label: str, fetcher: Fetcher) -> str:
-    """Text of the PDF that ``page`` links to under ``label`` (its address changes monthly)."""
-    tree = LexborHTMLParser(fetcher.get(page).decode("utf-8", errors="replace"))
-    link = next((a for a in tree.css("a[href]") if collapse(a.text()) == label), None)
-    if link is None:
-        raise SourceError(f"no link „{label}“ on {page}")
-    pdf = fetcher.get(urljoin(page, link.attributes["href"]))
-    try:
-        with pdfplumber.open(io.BytesIO(pdf)) as document:
-            return collapse(" ".join(p.extract_text() for p in document.pages))
-    except (PdfminerException, ValueError) as error:
-        raise SourceError(f"the rate list cannot be read: {error}") from error
 
 
 def shows_rate(text: str, rate: float) -> bool:

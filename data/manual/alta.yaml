@@ -1,5 +1,6 @@
 # АЛТА банка АД Битола
-# Why this is filled in by hand: the bank's site and НБРМ's portal only have a deposit table from December 2025.
+# Firm loans are read from the bank's pages: do not repeat them here. Everything else is filled in by
+# hand, because the bank's site and НБРМ's portal only have a deposit table from December 2025.
 #
 # To publish an offer, copy the example below under "offers:", fill it in from a public page of
 # the institution and set checked_at to the day you checked it. It goes stale 30 days later.

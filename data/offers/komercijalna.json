@@ -5808,6 +5808,322 @@
     "status": "published"
   },
   {
+    "id": "komercijalna-loan-firm-eib-7-working-capital",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за трајни обртни средства за МСП и зелена транзиција од ЕИБ VII",
+    "currency": "EUR",
+    "rate": 3.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 0.3,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      },
+      {
+        "name": "Годишна провизија",
+        "percent": 0.15,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "yearly",
+        "up_to": false
+      }
+    ],
+    "amount_min": null,
+    "amount_max": 666700.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За претпријатија со најмногу 250 вработени; грејс-период до 6 месеци; страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Финансирање на обртни средства за потребите на бизнис активностите",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.86,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/eib-vii-msp-kapitalizirani-pretprijatija-i-zelena-tranzicija.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "komercijalna-loan-firm-eib-7",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Инвестициски кредит за МСП и зелена транзиција од ЕИБ VII",
+    "currency": "EUR",
+    "rate": 3.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 0.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      },
+      {
+        "name": "Годишна провизија",
+        "percent": 0.2,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "yearly",
+        "up_to": false
+      }
+    ],
+    "amount_min": null,
+    "amount_max": 3500000.0,
+    "amount_currency": "EUR",
+    "term_min_months": 48,
+    "term_max_months": 144,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За претпријатија со најмногу 250 вработени; грејс-период до 2 години; страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "Инвестиции во материјални средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.84,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 144
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/eib-vii-msp-kapitalizirani-pretprijatija-i-zelena-tranzicija.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "komercijalna-loan-firm-eib-7-mid-cap",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за средно капитализирани претпријатија од ЕИБ VII",
+    "currency": "EUR",
+    "rate": 3.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 0.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      },
+      {
+        "name": "Годишна провизија",
+        "percent": 0.2,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "yearly",
+        "up_to": false
+      }
+    ],
+    "amount_min": 40000.0,
+    "amount_max": 6000000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 144,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За проекти на претпријатија со 250 до 3.000 вработени; грејс-период до 24 месеци; страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": null,
+    "purpose_text": null,
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.84,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 144
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/eib-vii-msp-kapitalizirani-pretprijatija-i-zelena-tranzicija.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "komercijalna-loan-firm-export-rbsm",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за поддршка на извозот преку РБСМ",
+    "currency": "MKD_EUR",
+    "rate": 6.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 15000.0,
+    "amount_max": 2000000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 24,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За извоз; минимум 15% сопствено учество; грејс-период до 6 месеци. Во евра: 3-месечен ЕУРИБОР + 3,75%, променлива. За денарските кредити страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Набавка на обртни средства за подготовка на производство наменето за извоз",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 7.76,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 24
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/linija-mse-mbpr-izvoz.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "komercijalna-loan-firm-working-capital-rbsm",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за трајни обртни средства преку РБСМ",
+    "currency": "MKD_EUR",
+    "rate": 6.0,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 15000.0,
+    "amount_max": 300000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Минимум 15% сопствено учество. Во евра: 3-месечен ЕУРИБОР + 3,75%, променлива. За денарските кредити страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Набавка на обртни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 6.88,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/linija-mse-mbpr-izvoz.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "komercijalna-loan-firm-sme-rbsm",
+    "institution_id": "komercijalna",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за развој на микро, мали и средни претпријатија преку РБСМ",
+    "currency": "MKD_EUR",
+    "rate": 6.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 10000.0,
+    "amount_max": 500000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 132,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Минимум 15% сопствено учество; грејс-период до 1 година. Во евра: 3-месечен ЕУРИБОР + 3,75%, променлива. За денарските кредити страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "набавка на основни средства, недвижности и земјиште за изградба на деловен објект, опрема, (минимум 50% од вредноста на кредитот)",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 6.92,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 132
+    },
+    "source": "komercijalna-firm-loans",
+    "source_url": "https://www.kb.mk/linija-mse-mbpr-izvoz.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
     "id": "komercijalna-loan-housing-mkd-eur-combined-360m-secured-salary-1383f4",
     "institution_id": "komercijalna",
     "kind": "loan",

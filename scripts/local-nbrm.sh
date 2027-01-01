@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The daily НБРМ check, run from the maintainer's computer by a systemd user timer.
+# The daily check of НБРМ and ТТК банка, run from the maintainer's computer by a systemd user
+# timer: their servers do not answer GitHub's.
 #
 # Reads only the sources with runs_on "local", rebuilds the published files and pushes them to
 # main. Changed, new and removed offers are not published: they wait in out/report.md for
@@ -61,9 +62,9 @@ publish() {
 
 say "started"
 update || stop "main could not be fast-forwarded, or has commits that are not pushed"
-$PYTHON -m mkfin fetch --only local || say "no НБРМ source could be read"
+$PYTHON -m mkfin fetch --only local || say "no local source could be read"
 
-# The daily workflow may push in the meantime. What was read is kept, so НБРМ is not asked again.
+# The daily workflow may push in the meantime. What was read is kept, so nobody is asked again.
 for _ in 1 2 3; do
   if publish; then exit 0; fi
   git restore --staged --worktree -- "${PUBLISHED[@]}"
