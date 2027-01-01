@@ -20,4 +20,89 @@
 #       - {name: "Трошок за одобрување", percent: 1, period: one_off}
 #     source_url: https://...
 #     checked_at: 2026-01-31T00:00:00Z
+#
+# Firm loans on the bank's site, ready to fill in. Open the link in a browser, type in what the
+# page says and remove the "# " in front of the lines. Delete a line the page says nothing about:
+# no fees line means "not stated", fees: [] means "none". The last line, "offers: []", goes away.
+#
+# offers:
+#   - id: univerzalna-loan-firm-super-brz
+#     kind: loan
+#     segment: firm
+#     product: "Супер брз бизнис кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     conditions:
+#     source_url: https://unibank.mk/mk-MK/krediti-pravni.nspx#super-brz
+#     checked_at:
+#   # The page has two limits with a rate each: this is the smaller one.
+#   - id: univerzalna-loan-firm-riziko-small
+#     kind: loan
+#     segment: firm
+#     product: "Ризико кредит (помал износ)"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     conditions:
+#     source_url: https://unibank.mk/mk-MK/pocetna/pravni-lica/krediti-pravni.nspx
+#     checked_at:
+#   # The larger limit.
+#   - id: univerzalna-loan-firm-riziko-large
+#     kind: loan
+#     segment: firm
+#     product: "Ризико кредит (поголем износ)"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     conditions:
+#     source_url: https://unibank.mk/mk-MK/pocetna/pravni-lica/krediti-pravni.nspx
+#     checked_at:
+#   # Only part of it may be used for working capital: say so in conditions.
+#   - id: univerzalna-loan-firm-hipotekaren
+#     kind: loan
+#     segment: firm
+#     product: "Хипотекарен Бизнис Кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     conditions:
+#     source_url: https://unibank.mk/mk-MK/krediti-pravni.nspx#hipotekaren-pravni
+#     checked_at:
+#   # For firms owned or led by women: say so in conditions.
+#   - id: univerzalna-loan-firm-afd-women
+#     kind: loan
+#     segment: firm
+#     product: "АФД – Женско претприемништво"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     conditions:
+#     source_url: https://unibank.mk/mk-MK/pocetna/pravni-lica/krediti-pravni.nspx
+#     checked_at:
 offers: []

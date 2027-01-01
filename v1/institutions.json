@@ -13,7 +13,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the bank's site shows no interest rate for them."
+      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕИБ 7 and РБСМ pages. The bank's own loans and Green Finance Facility are priced by a formula, so they are not published."
     },
     {
       "id": "stopanska",
@@ -24,7 +24,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the ЕИБ 7 page; the other firm pages show no rate."
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the ЕИБ 7 page; the other firm pages show no rate that we can publish."
     },
     {
       "id": "nlb",
@@ -35,7 +35,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's page gives fees and a reference rate, but no interest rate."
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the ЕИБ and РБСМ pages. For its own loans the bank's page gives fees and a reference rate, but no interest rate."
     },
     {
       "id": "halk",
@@ -46,7 +46,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕФСЕ page; the other firm pages show no rate."
+      "notes": "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the pages of its credit lines. Its own loans show no rate, and the РБСМ line for investment and working capital only a formula."
     },
     {
       "id": "sparkasse",
@@ -57,7 +57,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site shows no interest rate for them."
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site prices two EBRD programmes by a formula and shows no other rate, so none is published."
     },
     {
       "id": "prokredit",
@@ -68,7 +68,7 @@
       "register_source": "https://www.nbrm.mk/banki.nspx",
       "collection": "scraper",
       "manual_reason": null,
-      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's site shows no interest rate for them."
+      "notes": "Households: НБРМ portal, where the bank's own page shows the same rate. Firm loans: the bank's price list for legal entities and its ЕИБ 7 and РБСМ pages."
     },
     {
       "id": "univerzalna",
@@ -99,9 +99,9 @@
       "type": "bank",
       "website": "https://www.altabanka.com.mk/",
       "register_source": "https://www.nbrm.mk/banki.nspx",
-      "collection": "manual",
-      "manual_reason": "НБРМ's portal and the bank's site both show a deposit table last saved in December 2025, and the site often does not answer.",
-      "notes": null
+      "collection": "scraper",
+      "manual_reason": null,
+      "notes": "Firm loans: the bank's product pages. Households: none published, because НБРМ's portal and the bank's site both show a deposit table last saved in December 2025."
     },
     {
       "id": "ttk",

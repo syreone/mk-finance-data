@@ -1,0 +1,198 @@
+[
+  {
+    "id": "alta-loan-firm-promo-short-term",
+    "institution_id": "alta",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Краткорочен кредит, овердрафт и револвинг (промотивна понуда)",
+    "currency": "MKD",
+    "rate": 4.0,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија за одобрување",
+        "percent": 0.25,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": null,
+    "amount_max": null,
+    "amount_currency": null,
+    "term_min_months": null,
+    "term_max_months": 12,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Промотивна понуда, без објавен краен датум; провизија најмногу 150.000 ден.; во денари, во денари со девизна клаузула или во девизи",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Финансирање на обртни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 4.56,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 12
+    },
+    "source": "alta-firm-loans",
+    "source_url": "https://www.altabanka.com.mk/mk-MK/kratkorocni-revolving-krediti-krk.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "alta-loan-firm-promo-working-capital-3y",
+    "institution_id": "alta",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за трајни обртни средства до 3 години (промотивна понуда)",
+    "currency": "MKD",
+    "rate": 4.3,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија за одобрување",
+        "percent": 0.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": null,
+    "amount_max": null,
+    "amount_currency": null,
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Промотивна понуда, без објавен краен датум; провизија најмногу 150.000 ден.; во денари, во денари со девизна клаузула или во девизи",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Трајни обртни средства до 3 години",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 4.73,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "alta-firm-loans",
+    "source_url": "https://www.altabanka.com.mk/mk-MK/kratkorocni-revolving-krediti-krk.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "alta-loan-firm-promo-working-capital-5y",
+    "institution_id": "alta",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за трајни обртни средства до 5 години (промотивна понуда)",
+    "currency": "MKD",
+    "rate": 4.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија за одобрување",
+        "percent": 0.75,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": null,
+    "amount_max": null,
+    "amount_currency": null,
+    "term_min_months": null,
+    "term_max_months": 60,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Промотивна понуда, без објавен краен датум; провизија најмногу 150.000 ден.; во денари, во денари со девизна клаузула или во девизи",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Трајни обртни средства до 5 години",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 4.92,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 60
+    },
+    "source": "alta-firm-loans",
+    "source_url": "https://www.altabanka.com.mk/mk-MK/kratkorocni-revolving-krediti-krk.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "alta-loan-firm-working-capital-sme-rbsm",
+    "institution_id": "alta",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за трајни обртни средства за МСП преку РБСМ",
+    "currency": "MKD_EUR",
+    "rate": 6.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Провизија",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": 30000.0,
+    "amount_max": 300000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За мали и средни фирми со над 51% приватна сопственост; грејс-период до 6 месеци; 2.000 ден. трошок за одобрено барање",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Финансирање на трајни обртни средства за мали и средни претпријатија",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 7.42,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "alta-firm-loans",
+    "source_url": "https://www.altabanka.com.mk/mk-MK/kredit-za-trajni-obrtni-sredstva-od-mbpr-msp.nspx",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  }
+]

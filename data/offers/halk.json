@@ -2218,6 +2218,278 @@
     "status": "published"
   },
   {
+    "id": "halk-loan-firm-kfw-short-term",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Краткорочен кредит за микро, мали и средни претпријатија (KFW) преку РБСМ",
+    "currency": "EUR",
+    "rate": 4.75,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 0.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": null,
+    "amount_max": 300000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": null,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За краткорочни кредити; отплата најдоцна до 30.11.2028; надомест 0,30% за рок до 12 месеци. Долгорочни кредити: 3-месечен ЕУРИБОР + 2,5 п.п., најмалку 4,75%",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "Основни и обртни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": null,
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/kfw",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-eib-5",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за обртни средства од ЕИБ 5 преку РБСМ",
+    "currency": "EUR",
+    "rate": 3.2,
+    "rate_max": null,
+    "rate_qualifier": "up_to",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": null,
+    "amount_min": 5000.0,
+    "amount_max": 666700.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За претпријатија со помалку од 3.000 вработени; грејс-период до 6 месеци; страницата не кажува дали стапката е фиксна или променлива",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "обртни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.25,
+      "basis": "upper_bound",
+      "includes_fees": false,
+      "term_months": 36
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/eib-5",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-digital-working-capital-rbsm",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за обртни средства за дигитализација преку РБСМ",
+    "currency": "EUR",
+    "rate": 2.9,
+    "rate_max": null,
+    "rate_qualifier": "up_to",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 5000.0,
+    "amount_max": 100000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 60,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За микро, мали и средни друштва; за веб-страници, софтверски претплати, дигитален маркетинг и услуги во облак; грејс-период до 6 месеци",
+    "purposes": [
+      "working_capital"
+    ],
+    "purpose_text": "Набавка на обртни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.36,
+      "basis": "upper_bound",
+      "includes_fees": true,
+      "term_months": 60
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/kreditna-linija-ddt-ee-oie",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-digital-energy-rbsm",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за дигитализација, енергетска ефикасност и обновливи извори преку РБСМ",
+    "currency": "EUR",
+    "rate": 2.9,
+    "rate_max": null,
+    "rate_qualifier": "up_to",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.0,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 5000.0,
+    "amount_max": 300000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 96,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За микро, мали и средни друштва; за дигитализација, енергетска ефикасност или обновливи извори; грејс-период до 12 месеци",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "Набавка на основни средства",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.21,
+      "basis": "upper_bound",
+      "includes_fees": true,
+      "term_months": 96
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/kreditna-linija-ddt-ee-oie",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-afd-green",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за зелени инвестиции (АФД) преку РБСМ",
+    "currency": "EUR",
+    "rate": 3.5,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": null,
+    "amount_min": 5000.0,
+    "amount_max": 1500000.0,
+    "amount_currency": "EUR",
+    "term_min_months": 60,
+    "term_max_months": 180,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "Само за зелени инвестиции; отплата најдоцна до 30.11.2038, па рокот сега е пократок од 15 години; грејс-период до 3 години",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "Зелени инвестиции",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.56,
+      "basis": "rate",
+      "includes_fees": false,
+      "term_months": 180
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/adf-krediti-za-zeleni-investicii",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-energy-rbsm",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за енергетска ефикасност и обновливи извори преку РБСМ",
+    "currency": "MKD",
+    "rate": 1.6,
+    "rate_max": null,
+    "rate_qualifier": "up_to",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": null,
+    "amount_max": null,
+    "amount_currency": null,
+    "term_min_months": null,
+    "term_max_months": 144,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За микро, мали и средни друштва. Енергетска ефикасност: до 8 години, проект до 30.750.000 ден.; обновливи извори: до 12 години, проект до 49.200.000 ден.",
+    "purposes": [
+      "investment"
+    ],
+    "purpose_text": "Финансирање на проекти за енергетската ефикасност",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 1.88,
+      "basis": "upper_bound",
+      "includes_fees": true,
+      "term_months": 144
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/od-razvojna-banka-na-rsm/kredit-za-ee-i-oie",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
     "id": "halk-loan-firm-efse",
     "institution_id": "halk",
     "kind": "loan",
@@ -2245,10 +2517,10 @@
     "amount_max": 250000.0,
     "amount_currency": "EUR",
     "term_min_months": null,
-    "term_max_months": 60,
+    "term_max_months": 36,
     "secured": null,
     "salary_in_bank": null,
-    "conditions": "Стапката е 6-месечен ЕУРИБОР плус маржа; повисока за рок над 36 месеци",
+    "conditions": "За рок до 36 месеци; стапката е 6-месечен ЕУРИБОР + 2,60 п.п., а процентот е оној што го наведува банката",
     "purposes": [
       "investment",
       "working_capital"
@@ -2257,14 +2529,164 @@
     "apr_published": null,
     "apr_published_too_low": null,
     "apr_estimate": {
-      "value": 5.51,
+      "value": 5.91,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje-krupni/kreditni-linii/efse-kreditna-linija/efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
+    "checked_at": "2027-01-01T13:29:55Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-efse-farm",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за одржлива земјоделска активност (ЕФСЕ)",
+    "currency": "MKD_EUR",
+    "rate": 4.75,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "variable",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": 5000.0,
+    "amount_max": 250000.0,
+    "amount_currency": "EUR",
+    "term_min_months": null,
+    "term_max_months": 36,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За одржливо земјоделство: најмалку 60% од кредитот за мерки од листата на банката. За рок до 36 месеци; стапката е 6-месечен ЕУРИБОР + 2,60 п.п., а процентот е оној што го наведува банката",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "за финансирање на работен капитал или инвестиционите потреби",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 5.91,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 36
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/efse-kreditna-linija/efse-krediti-za-odrzliva-zemjodelska-aktivnost",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-efse-farm-over-36m",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за одржлива земјоделска активност (ЕФСЕ), рок над 36 месеци",
+    "currency": "MKD_EUR",
+    "rate": 4.85,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "variable",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": 5000.0,
+    "amount_max": 250000.0,
+    "amount_currency": "EUR",
+    "term_min_months": 37,
+    "term_max_months": 60,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За одржливо земјоделство: најмалку 60% од кредитот за мерки од листата на банката. За рок над 36 месеци; стапката е 6-месечен ЕУРИБОР + 2,70 п.п., а процентот е оној што го наведува банката",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "за финансирање на работен капитал или инвестиционите потреби",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 5.61,
       "basis": "rate",
       "includes_fees": true,
       "term_months": 60
     },
     "source": "halk-firm-loans",
-    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje-krupni/kreditni-linii/efse-kreditna-linija/efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
-    "checked_at": "2027-01-01T13:29:55Z",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/efse-kreditna-linija/efse-krediti-za-odrzliva-zemjodelska-aktivnost",
+    "checked_at": "2027-01-01T22:06:01Z",
+    "status": "published"
+  },
+  {
+    "id": "halk-loan-firm-efse-over-36m",
+    "institution_id": "halk",
+    "kind": "loan",
+    "segment": "firm",
+    "product": "Кредит за микро, мали и средни претпријатија (ЕФСЕ), рок над 36 месеци",
+    "currency": "MKD_EUR",
+    "rate": 4.85,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "variable",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Надомест за обработка",
+        "percent": 1.5,
+        "fixed": null,
+        "fixed_currency": null,
+        "period": "one_off",
+        "up_to": true
+      }
+    ],
+    "amount_min": 5000.0,
+    "amount_max": 250000.0,
+    "amount_currency": "EUR",
+    "term_min_months": 37,
+    "term_max_months": 60,
+    "secured": null,
+    "salary_in_bank": null,
+    "conditions": "За рок над 36 месеци; стапката е 6-месечен ЕУРИБОР + 2,70 п.п., а процентот е оној што го наведува банката",
+    "purposes": [
+      "investment",
+      "working_capital"
+    ],
+    "purpose_text": "за финансирање на работен капитал или инвестициони потреби",
+    "apr_published": null,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 5.61,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 60
+    },
+    "source": "halk-firm-loans",
+    "source_url": "https://www.halkbank.mk/mk-MK/finansiranje/kreditni-linii/efse-kreditna-linija/efse-krediti-za-mikro-mali-i-sredni-pretprijatija",
+    "checked_at": "2027-01-01T22:06:01Z",
     "status": "published"
   }
 ]
