@@ -1,7 +1,19 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2027-01-01T15:38:54Z",
+  "generated_at": "2027-01-01T22:25:11Z",
   "sources": [
+    {
+      "id": "alta-firm-loans",
+      "name": "АЛТА банка: кредити за фирми",
+      "url": "https://www.altabanka.com.mk/mk-MK/kratkorocni-revolving-krediti-krk.nspx",
+      "runs_on": "github",
+      "status": "ok",
+      "offers": 4,
+      "rejected": 0,
+      "skipped": 0,
+      "last_success": "2027-01-01T22:06:01Z",
+      "error": null
+    },
     {
       "id": "ckb-firm-loans",
       "name": "Централна кооперативна банка: кредити за фирми",
@@ -48,6 +60,18 @@
       "rejected": 0,
       "skipped": 48,
       "last_success": "2027-01-01T13:29:55Z",
+      "error": null
+    },
+    {
+      "id": "komercijalna-firm-loans",
+      "name": "Комерцијална банка: кредити за фирми",
+      "url": "https://www.kb.mk/eib-vii-msp-kapitalizirani-pretprijatija-i-zelena-tranzicija.nspx",
+      "runs_on": "github",
+      "status": "ok",
+      "offers": 6,
+      "rejected": 0,
+      "skipped": 0,
+      "last_success": "2027-01-01T22:06:01Z",
       "error": null
     },
     {
@@ -111,6 +135,30 @@
       "error": null
     },
     {
+      "id": "nlb-firm-loans",
+      "name": "НЛБ банка: кредити за фирми",
+      "url": "https://www.nlb.mk/mikro/krediti/kreditna-linija/rbsm-eib-investiciski-krediti",
+      "runs_on": "github",
+      "status": "ok",
+      "offers": 5,
+      "rejected": 0,
+      "skipped": 0,
+      "last_success": "2027-01-01T22:06:01Z",
+      "error": null
+    },
+    {
+      "id": "prokredit-firm-loans",
+      "name": "ПроКредит банка: кредити за фирми",
+      "url": "https://www.pcb.mk/tarifi.nspx",
+      "runs_on": "github",
+      "status": "ok",
+      "offers": 9,
+      "rejected": 0,
+      "skipped": 0,
+      "last_success": "2027-01-01T22:06:01Z",
+      "error": null
+    },
+    {
       "id": "rbsm-firm-loans",
       "name": "Развојна банка: кредити за фирми",
       "url": "https://www.mbdp.com.mk/mk/Products/KreditiranjeKategorija/1",
@@ -149,7 +197,7 @@
   ],
   "counts": {
     "institutions": 22,
-    "loans": 94,
+    "loans": 138,
     "deposits": 353,
     "leasing": 0,
     "stale": 0,
