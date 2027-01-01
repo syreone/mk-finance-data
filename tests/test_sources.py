@@ -20,10 +20,9 @@ from mkfin.sources.firm_pages import (
     INVESTMENT,
     WORKING_CAPITAL,
     DevelopmentBank,
-    FirmPages,
     firm_sources,
-    read_page,
 )
+from mkfin.sources.loan_pages import LoanPages, read_page
 from mkfin.sources.nbrm_portal import INSTITUTIONS, PortalSource
 from mkfin.validate import problems
 
@@ -168,8 +167,8 @@ def test_not_a_spreadsheet(make_fetcher):
 # --- firm pages ---
 
 
-def page_sources() -> list[FirmPages]:
-    return [s for s in firm_sources() if isinstance(s, FirmPages)]
+def page_sources() -> list[LoanPages]:
+    return [s for s in firm_sources() if isinstance(s, LoanPages)]
 
 
 def test_every_firm_offer_is_plausible(firm_offers):

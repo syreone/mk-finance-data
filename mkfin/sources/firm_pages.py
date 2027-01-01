@@ -1,176 +1,35 @@
 """Firm loans, read from the pages of the banks that publish a rate for them.
 
-The central bank's portal covers households only. Each page is described by a
-``PageSpec``: where it is and how the sentences with the rate, term and amount
-are worded. If a sentence no longer matches, the source fails loudly instead of
-publishing a guess.
-
-The sentence about the loan's purpose is the exception: if it is gone, the offer is read
-without a purpose. That differs from the published data, so it waits for a person.
+The central bank's portal covers households only. ``loan_pages`` reads the pages; this module
+says where each loan is and how the sentences with its rate, term and amount are worded.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
 from datetime import datetime
 
 from selectolax.lexbor import LexborHTMLParser
 
 from mkfin.http import Fetcher, SourceError
-from mkfin.models import Fee, Offer, RunsOn
-from mkfin.sources.base import SourceResult, collapse, parse_amount, parse_percent
-from mkfin.sources.pages import Reader, plain, price_list, scripted
-
-PCT = r"(\d{1,2}(?:[.,]\d{1,3})?)\s*%"
-NUM = r"(\d[\d. ]*\d)"
-EUR = r"\s*(?:[EЕ][УU][РR]|евра)"  # pages mix Latin and Cyrillic look-alikes
-
+from mkfin.models import Offer
+from mkfin.sources.base import SourceResult, collapse
+from mkfin.sources.loan_pages import (
+    EUR,
+    NUM,
+    PCT,
+    FeeSpec,
+    LoanPages,
+    PageSpec,
+    Purpose,
+    find,
+    purpose_fields,
+    rate_fields,
+)
+from mkfin.sources.pages import price_list, scripted
 
 INVESTMENT, WORKING_CAPITAL = ("investment",), ("working_capital",)
 BOTH = INVESTMENT + WORKING_CAPITAL
-
-
-@dataclass(frozen=True)
-class Purpose:
-    """What a loan is for, as a person read it on the bank's page.
-
-    A purpose counts only if the whole loan can be used for it. A capped share ("working capital
-    up to 30% of the loan") does not, and the phrase then includes the cap, so that a new cap
-    is noticed too.
-    """
-
-    kinds: tuple[str, ...]
-    #: Regex: one group with the phrase that proves it. The menus of some sites and the text about
-    #: other loans use the same words, so the pattern names the place or the whole sentence.
-    phrase: str
-
-
-@dataclass(frozen=True)
-class FeeSpec:
-    name: str
-    percent: str  # regex with one percent group
-    period: str = "one_off"
-    up_to: bool = False
-
-
-@dataclass(frozen=True)
-class PageSpec:
-    slug: str
-    product: str
-    url: str
-    rate: str  # regex: one group = one rate, two groups = a range
-    currency: str
-    rate_type: str = "fixed"
-    up_to: bool = False
-    term: str | None = None  # regex: one group (maximum) or two (minimum, maximum)
-    term_unit: int = 1  # 12 if the page gives years
-    amount_min: str | None = None
-    amount_max: str | None = None
-    amount_currency: str = "EUR"
-    fees: tuple[FeeSpec, ...] = ()
-    no_fees: str | None = None  # regex of the sentence that says there are none
-    conditions: str | None = None
-    #: Regexes of what ``conditions`` repeats from the page: a formula, a last date, who can apply.
-    #: If one is gone, the source fails, so that old conditions never stand beside a new rate.
-    facts: tuple[str, ...] = ()
-    purpose: Purpose | None = None  # None: the page does not say what the loan is for
-    read: Reader = plain
-    extra: dict[str, object] = field(default_factory=dict)
-
-
-def find(pattern: str, text: str, what: str, slug: str) -> tuple[str, ...]:
-    match = re.search(pattern, text, re.IGNORECASE)
-    if not match:
-        raise SourceError(f"{slug}: the {what} is no longer where it was")
-    return tuple(g for g in match.groups() if g is not None)
-
-
-def rate_fields(numbers: tuple[str, ...], up_to: bool) -> dict[str, object]:
-    rates = [parse_percent(n) for n in numbers]
-    if len(rates) == 2 and rates[0] != rates[1]:
-        return {"rate": min(rates), "rate_max": max(rates), "rate_qualifier": "range"}
-    return {"rate": rates[0], "rate_qualifier": "up_to" if up_to else "exact"}
-
-
-def purpose_fields(purpose: Purpose | None, text: str) -> dict[str, object]:
-    """Nothing if the phrase is not there: an old purpose is never repeated without its proof."""
-    match = re.search(purpose.phrase, text, re.IGNORECASE) if purpose else None
-    if not match:
-        return {}
-    return {"purposes": list(purpose.kinds), "purpose_text": match.group(1)}
-
-
-def read_page(spec: PageSpec, text: str, institution: str, source: str, now: datetime) -> Offer:
-    fields: dict[str, object] = rate_fields(find(spec.rate, text, "rate", spec.slug), spec.up_to)
-    if spec.term:
-        months = [int(n) * spec.term_unit for n in find(spec.term, text, "term", spec.slug)]
-        fields["term_max_months"] = max(months)
-        if len(months) == 2:
-            fields["term_min_months"] = min(months)
-    for name in ("amount_min", "amount_max"):
-        if pattern := getattr(spec, name):
-            fields[name] = parse_amount(find(pattern, text, name, spec.slug)[0])
-            fields["amount_currency"] = spec.amount_currency
-    if spec.fees:
-        fields["fees"] = [
-            Fee(
-                name=fee.name,
-                percent=parse_percent(find(fee.percent, text, "fee", spec.slug)[0]),
-                period=fee.period,
-                up_to=fee.up_to,
-            )
-            for fee in spec.fees
-        ]
-    elif spec.no_fees:
-        find(spec.no_fees, text, "no-fee sentence", spec.slug)
-        fields["fees"] = []
-    for fact in spec.facts:
-        find(fact, text, "condition", spec.slug)
-    return Offer(
-        id=f"{institution}-loan-firm-{spec.slug}",
-        institution_id=institution,
-        kind="loan",
-        segment="firm",
-        product=spec.product,
-        currency=spec.currency,
-        rate_type=spec.rate_type,
-        conditions=spec.conditions,
-        source=source,
-        source_url=spec.url,
-        checked_at=now,
-        **fields,
-        **purpose_fields(spec.purpose, text),
-        **spec.extra,
-    )
-
-
-class FirmPages:
-    """All firm-loan pages of one bank."""
-
-    kinds = ("loan",)
-
-    def __init__(
-        self,
-        institution: str,
-        name: str,
-        pages: tuple[PageSpec, ...],
-        runs_on: RunsOn = "github",
-    ) -> None:
-        self.id = f"{institution}-firm-loans"
-        self.name = f"{name}: кредити за фирми"
-        self.institutions = (institution,)
-        self.pages = pages
-        self.runs_on = runs_on
-        self.url = pages[0].url
-
-    def collect(self, fetcher: Fetcher, now: datetime) -> SourceResult:
-        result = SourceResult()
-        for spec in self.pages:
-            text = spec.read(fetcher, spec.url)
-            result.offers.append(read_page(spec, text, self.institutions[0], self.id, now))
-        return result
-
 
 TTK = "https://www.ttk.com.mk/Web/ПРАВНИ_ЛИЦА/Кредити/"
 TTK_LINES = TTK + "Кредитни_линии_/"
@@ -1424,17 +1283,17 @@ class DevelopmentBank:
         )
 
 
-def firm_sources() -> list[FirmPages | DevelopmentBank]:
+def firm_sources() -> list[LoanPages | DevelopmentBank]:
     return [
         DevelopmentBank(),
         # ttk.com.mk answers a computer in North Macedonia, but not GitHub's servers.
-        FirmPages("ttk", "ТТК банка", TTK_PAGES, runs_on="local"),
-        FirmPages("ckb", "Централна кооперативна банка", CKB_PAGES),
-        FirmPages("m-banka", "М банка", M_BANKA_PAGES),
-        FirmPages("stopanska", "Стопанска банка", STOPANSKA_PAGES),
-        FirmPages("halk", "Халкбанк", HALK_PAGES),
-        FirmPages("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
-        FirmPages("nlb", "НЛБ банка", NLB_PAGES),
-        FirmPages("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
-        FirmPages("alta", "АЛТА банка", ALTA_PAGES),
+        LoanPages.firms("ttk", "ТТК банка", TTK_PAGES, runs_on="local"),
+        LoanPages.firms("ckb", "Централна кооперативна банка", CKB_PAGES),
+        LoanPages.firms("m-banka", "М банка", M_BANKA_PAGES),
+        LoanPages.firms("stopanska", "Стопанска банка", STOPANSKA_PAGES),
+        LoanPages.firms("halk", "Халкбанк", HALK_PAGES),
+        LoanPages.firms("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
+        LoanPages.firms("nlb", "НЛБ банка", NLB_PAGES),
+        LoanPages.firms("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
+        LoanPages.firms("alta", "АЛТА банка", ALTA_PAGES),
     ]

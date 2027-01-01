@@ -236,7 +236,7 @@ make serve     # the site at http://localhost:8000
 
 1. Add it to `data/institutions.yaml` with its name as in the register and the register's address.
 2. Read its `robots.txt` and terms. If automated reading is not allowed, or there is no rate to read, set `collection: manual` with a `manual_reason` and copy a file in `data/manual/`.
-3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for, and `facts` for what you repeat in `conditions`), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
+3. Otherwise pick the closest source: a `PageSpec` (`mkfin/sources/loan_pages.py`) in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for, and `facts` for what you repeat in `conditions`), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
 4. Save a trimmed copy of the page in `tests/fixtures/` and test the values against it.
 
 ## Design decisions
