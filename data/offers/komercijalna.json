@@ -6109,7 +6109,12 @@
     "purpose_text": null,
     "apr_published": 5.29,
     "apr_published_too_low": false,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.29,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 180
+    },
     "source": "komercijalna-household-loans",
     "source_url": "https://www.kb.mk/hipotekaren-kredit.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -6159,7 +6164,12 @@
     "purpose_text": null,
     "apr_published": 5.5,
     "apr_published_too_low": false,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.5,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 180
+    },
     "source": "komercijalna-household-loans",
     "source_url": "https://www.kb.mk/hipotekaren-kredit.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -6209,7 +6219,12 @@
     "purpose_text": null,
     "apr_published": 7.8,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 7.79,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 95
+    },
     "source": "komercijalna-household-loans",
     "source_url": "https://www.kb.mk/kredit-energetska-efikasnost.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -6259,7 +6274,12 @@
     "purpose_text": null,
     "apr_published": 6.88,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 6.87,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 180
+    },
     "source": "komercijalna-household-loans",
     "source_url": "https://www.kb.mk/kredit-energetska-efikasnost.nspx",
     "checked_at": "2027-01-02T16:26:24Z",

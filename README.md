@@ -170,6 +170,8 @@ Example: a loan of 10,000 for 60 months at 6% with a 1% approval fee.
 
 A loan whose rate changes on the way is worked out in two stages: after the fixed period, the monthly payment is calculated again for the remaining balance and term at the later rate. For example, 3.3% for 10 years and then 5.096%, over 360 months, is an ЕКС of 4.06%. If the conditions give only the lowest value the later rate can have, the result is the least the ЕКС can be (`basis: minimum_later_rate`). If the fixed period or the later rate is not known, there is no estimate, also when the source calls the loan fixed.
 
+A percent fee is taken from the highest amount of the loan, and a fixed fee is weighed against it. A fixed fee in the other currency is converted at a fixed 61.5 denars for a euro. If the loan has no highest amount, we use a typical one: 5,000 euros for a consumer loan, 20,000 for a secured consumer loan, 75,000 for a housing loan and 50,000 for a firm loan, or the same in denars for a loan in denars.
+
 Some banks report to НБРМ an ЕКС that is lower than their own two rates allow. We keep that value in `apr_published` and set `apr_published_too_low`. The run report lists these loans. A СВТ from the example on a bank's page is checked with the amount and term of that example. The report also lists every loan whose `apr_published` differs from the СВТ on the bank's page, if the page has an example with the same rate and term.
 
 It is always an estimate. It leaves out insurance, valuation and notary costs unless they are published as fees. The institution's own figure is the binding one.

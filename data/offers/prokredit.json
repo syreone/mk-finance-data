@@ -438,7 +438,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 6.24,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 180
+    },
     "source": "prokredit-household-loans",
     "source_url": "https://www.pcb.mk/kreditna-karticka-fizicki-lica.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -925,8 +930,13 @@
     "purposes": null,
     "purpose_text": null,
     "apr_published": 4.2,
-    "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_published_too_low": true,
+    "apr_estimate": {
+      "value": 4.51,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "prokredit-household-loans",
     "source_url": "https://www.pcb.mk/stanben-kredit.nspx",
     "checked_at": "2027-01-02T16:26:24Z",

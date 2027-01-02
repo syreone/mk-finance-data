@@ -470,6 +470,10 @@ def offers():
     return found
 
 
+#: The page's СВТ is below the least that the two rates and the fees can cost.
+TOO_LOW = {"prokredit-loan-housing-10-years"}
+
+
 def full_id(key: str) -> str:
     return key.replace(" ", "-loan-", 1)
 
@@ -501,9 +505,20 @@ def test_values(offers, key):
 def test_every_offer_is_plausible(offers):
     for offer in offers.values():
         assert problems(offer, NOW) == [], offer.id
-        assert not offer.apr_published_too_low, offer.id
+        assert bool(offer.apr_published_too_low) == (offer.id in TOO_LOW), offer.id
         assert offer.rate_qualifier == "exact", offer.id  # no "from" rates
         assert offer.rate > 0, offer.id
+
+
+def test_prokredit_housing_is_marked_as_too_low(offers):
+    """3,95% for 10 years, then at least 4,95%: 4,41% over 360 months before any fee, not 4,20%."""
+    offer = offers["prokredit-loan-housing-10-years"]
+    assert {f.fixed_currency for f in offer.fees if f.fixed} == {"MKD"}
+    assert offer.amount_currency == "EUR"
+    assert (offer.apr_published, offer.apr_published_too_low) == (4.2, True)
+    assert (offer.apr_estimate.value, offer.apr_estimate.basis) == (4.51, "minimum_later_rate")
+    before_fees = apr.for_offer(offer.model_copy(update={"fees": None}))
+    assert before_fees.value == 4.41
 
 
 def test_both_stages_are_read_from_the_conditions(offers):

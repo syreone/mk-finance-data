@@ -84,7 +84,7 @@ def apr_section(reading: Reading) -> list[str]:
             "",
             "## Published ЕКС below the two rate stages",
             "",
-            "The published value is kept and flagged. The computed one leaves out every fee.",
+            "The published value is kept and flagged. The computed one includes known fees.",
             "",
             "| Offer | Rates | Published | Computed |",
             "| --- | --- | ---: | ---: |",

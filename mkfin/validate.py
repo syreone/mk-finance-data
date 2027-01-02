@@ -15,7 +15,7 @@ APR_LIMIT = 60
 AMOUNT_LIMITS_EUR = {"loan": (50, 25_000_000), "leasing": (50, 25_000_000), "deposit": (0, 5e6)}
 STALE_AFTER = timedelta(days=30)  # how long an offer stays current without a confirmation
 TERM_LIMITS = {"loan": (1, 480), "leasing": (1, 240), "deposit": (1, 120)}
-EUR_IN_MKD = 61.5  # only to compare orders of magnitude
+EUR_IN_MKD = 61.5  # fixed: to compare orders of magnitude, and for fixed fees in the ЕКС estimate
 
 # Outside these an amount may be right, so it is published, but a person should look at it.
 USUAL_HOUSEHOLD_LOAN_EUR = (1_000, 1_000_000)

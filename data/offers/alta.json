@@ -695,7 +695,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.6,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 95
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/krediti-obezbedeni-so-hipoteka/nenamenski-krediti-obezbedeni-so-hipoteka/nenamenski-kredit-so-fiksna-kamata-za-5-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -745,7 +750,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.36,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 95
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/krediti-obezbedeni-so-hipoteka/nenamenski-krediti-obezbedeni-so-hipoteka/nenamenski-kredit-so-fiksna-kamata-za-5-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -787,7 +797,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.41,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 240
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/krediti-obezbedeni-so-hipoteka/nenamenski-krediti-obezbedeni-so-hipoteka/nenamenski-kredit-so-fiksna-kamata-za-5-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -837,7 +852,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.76,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 240
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/krediti-obezbedeni-so-hipoteka/nenamenski-krediti-obezbedeni-so-hipoteka/nenamenski-kredit-so-fiksna-kamata-za-5-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -1075,7 +1095,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.66,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/stanben-kredit/stanben-so-fiksna-za-deset-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -1117,7 +1142,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.87,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/stanben-kredit/stanben-so-fiksna-za-deset-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -1167,7 +1197,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.07,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/stanben-kredit/stanben-so-fiksna-za-deset-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -1217,7 +1252,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.15,
+      "basis": "minimum_later_rate",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "alta-household-loans",
     "source_url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/stanben-kredit/stanben-so-fiksna-za-deset-godini.nspx",
     "checked_at": "2027-01-02T16:26:24Z",

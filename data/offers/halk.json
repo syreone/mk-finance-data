@@ -2298,7 +2298,12 @@
     "purpose_text": null,
     "apr_published": 5.04,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 5.02,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 95
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/avtomobilski-krediti",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -2870,8 +2875,13 @@
     "purposes": null,
     "purpose_text": null,
     "apr_published": 4.6,
-    "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_published_too_low": false,
+    "apr_estimate": {
+      "value": 4.49,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 300
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/comfort-kredit",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -2929,7 +2939,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.91,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 300
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/comfort-kredit",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -2978,8 +2993,13 @@
     "purposes": null,
     "purpose_text": null,
     "apr_published": 4.28,
-    "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_published_too_low": false,
+    "apr_estimate": {
+      "value": 4.28,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 300
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/so-zivotno-osiguruvanje",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -3029,7 +3049,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.74,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 300
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/so-zivotno-osiguruvanje",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -3087,7 +3112,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.48,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/stanben-kredit-za-prvo-kupuvanje-izgradba-stan-kukja-so-polisa-od-nezgoda",
     "checked_at": "2027-01-02T16:26:24Z",
@@ -3137,7 +3167,12 @@
     "purpose_text": null,
     "apr_published": null,
     "apr_published_too_low": null,
-    "apr_estimate": null,
+    "apr_estimate": {
+      "value": 4.23,
+      "basis": "both_rates",
+      "includes_fees": true,
+      "term_months": 360
+    },
     "source": "halk-household-loans",
     "source_url": "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/stanbeniot-kredit-za-prvo-kupuvanje-izgradba-stan-kukja",
     "checked_at": "2027-01-02T16:26:24Z",
