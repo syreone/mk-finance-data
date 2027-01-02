@@ -2,7 +2,7 @@
   "schema_version": "1.2",
   "license": "CC-BY-4.0",
   "attribution": "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0",
-  "count": 260,
+  "count": 263,
   "items": [
     {
       "id": "alta-loan-consumer-administration-none-95",
@@ -3842,11 +3842,176 @@
       "status": "published"
     },
     {
+      "id": "prokredit-loan-consumer-package-1",
+      "institution_id": "prokredit",
+      "kind": "loan",
+      "segment": "consumer",
+      "product": "Потрошувачки кредит за плата од најмалку 50.000 ден. (ненаменски)",
+      "currency": "MKD",
+      "rate": 5.7,
+      "rate_max": null,
+      "rate_qualifier": "exact",
+      "rate_type": "fixed",
+      "rate_fixed_months": null,
+      "rate_later": null,
+      "rate_later_status": null,
+      "fees": [
+        {
+          "name": "Исплата (најмалку 4.500 ден.)",
+          "percent": 1.0,
+          "fixed": null,
+          "fixed_currency": null,
+          "period": "one_off",
+          "up_to": false
+        },
+        {
+          "name": "Апликација",
+          "percent": null,
+          "fixed": 1000.0,
+          "fixed_currency": "MKD",
+          "period": "one_off",
+          "up_to": false
+        }
+      ],
+      "amount_min": 300001.0,
+      "amount_max": 1500000.0,
+      "amount_currency": "MKD",
+      "term_min_months": null,
+      "term_max_months": 95,
+      "secured": false,
+      "salary_in_bank": true,
+      "conditions": "Пакет 1: за плата од најмалку 50.000 ден. во банката; со дозволено пречекорување од најмалку една плата; над 1.000.000 ден. со солемнизиран договор или нотарски акт на меница, и/или со полиса за животно осигурување; без надомест за исплата ако 80% од кредитот е за рефинансирање или со полиса за животно осигурување; во промотивен период до 31.01.2027",
+      "purposes": null,
+      "purpose_text": null,
+      "apr_published": null,
+      "apr_published_too_low": null,
+      "apr_estimate": {
+        "value": 6.16,
+        "basis": "rate",
+        "includes_fees": true,
+        "term_months": 95
+      },
+      "source": "prokredit-household-loans",
+      "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
+      "checked_at": "2027-01-02T17:22:30Z",
+      "status": "published"
+    },
+    {
+      "id": "prokredit-loan-consumer-package-2",
+      "institution_id": "prokredit",
+      "kind": "loan",
+      "segment": "consumer",
+      "product": "Потрошувачки кредит за плата од 30.001 до 50.000 ден. (ненаменски)",
+      "currency": "MKD",
+      "rate": 6.4,
+      "rate_max": null,
+      "rate_qualifier": "exact",
+      "rate_type": "fixed",
+      "rate_fixed_months": null,
+      "rate_later": null,
+      "rate_later_status": null,
+      "fees": [
+        {
+          "name": "Исплата (најмалку 4.500 ден.)",
+          "percent": 1.0,
+          "fixed": null,
+          "fixed_currency": null,
+          "period": "one_off",
+          "up_to": false
+        },
+        {
+          "name": "Апликација",
+          "percent": null,
+          "fixed": 1000.0,
+          "fixed_currency": "MKD",
+          "period": "one_off",
+          "up_to": false
+        }
+      ],
+      "amount_min": 300001.0,
+      "amount_max": 1500000.0,
+      "amount_currency": "MKD",
+      "term_min_months": null,
+      "term_max_months": 95,
+      "secured": false,
+      "salary_in_bank": true,
+      "conditions": "Пакет 2: за плата од 30.001 до 50.000 ден. во банката; со дозволено пречекорување од најмалку една плата; над 1.000.000 ден. со солемнизиран договор или нотарски акт на меница, и/или со полиса за животно осигурување; без надомест за исплата ако 80% од кредитот е за рефинансирање или со полиса за животно осигурување; во промотивен период до 31.01.2027",
+      "purposes": null,
+      "purpose_text": null,
+      "apr_published": null,
+      "apr_published_too_low": null,
+      "apr_estimate": {
+        "value": 6.9,
+        "basis": "rate",
+        "includes_fees": true,
+        "term_months": 95
+      },
+      "source": "prokredit-household-loans",
+      "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
+      "checked_at": "2027-01-02T17:22:30Z",
+      "status": "published"
+    },
+    {
+      "id": "prokredit-loan-consumer-package-3",
+      "institution_id": "prokredit",
+      "kind": "loan",
+      "segment": "consumer",
+      "product": "Потрошувачки кредит за плата до 30.000 ден. или за износ до 300.000 ден. (ненаменски)",
+      "currency": "MKD",
+      "rate": 7.2,
+      "rate_max": null,
+      "rate_qualifier": "exact",
+      "rate_type": "fixed",
+      "rate_fixed_months": null,
+      "rate_later": null,
+      "rate_later_status": null,
+      "fees": [
+        {
+          "name": "Исплата (најмалку 4.500 ден.)",
+          "percent": 1.0,
+          "fixed": null,
+          "fixed_currency": null,
+          "period": "one_off",
+          "up_to": false
+        },
+        {
+          "name": "Апликација",
+          "percent": null,
+          "fixed": 1000.0,
+          "fixed_currency": "MKD",
+          "period": "one_off",
+          "up_to": false
+        }
+      ],
+      "amount_min": null,
+      "amount_max": 1500000.0,
+      "amount_currency": "MKD",
+      "term_min_months": null,
+      "term_max_months": 95,
+      "secured": false,
+      "salary_in_bank": true,
+      "conditions": "Пакет 3: за плата до 30.000 ден. во банката, а за износ до 300.000 ден. со која било плата во банката (банката вели „под 300.000“, а другите пакети почнуваат од 300.001, па износот од точно 300.000 ден. го вбројуваме тука); со дозволено пречекорување од најмалку една плата; над 1.000.000 ден. со солемнизиран договор или нотарски акт на меница, и/или со полиса за животно осигурување; без надомест за исплата ако 80% од кредитот е за рефинансирање или со полиса за животно осигурување; во промотивен период до 31.01.2027",
+      "purposes": null,
+      "purpose_text": null,
+      "apr_published": null,
+      "apr_published_too_low": null,
+      "apr_estimate": {
+        "value": 7.76,
+        "basis": "rate",
+        "includes_fees": true,
+        "term_months": 95
+      },
+      "source": "prokredit-household-loans",
+      "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
+      "checked_at": "2027-01-02T17:22:30Z",
+      "status": "published"
+    },
+    {
       "id": "prokredit-loan-general-mkd-fixed-95m-unsecured-salary-f3e974",
       "institution_id": "prokredit",
       "kind": "loan",
       "segment": "consumer",
-      "product": "Потрошувачки кредит (ненаменски)",
+      "product": "Потрошувачки кредит за рефинансирање (наменски)",
       "currency": "MKD",
       "rate": 5.5,
       "rate_max": null,
@@ -3857,13 +4022,13 @@
       "rate_later_status": null,
       "fees": null,
       "amount_min": null,
-      "amount_max": 3000000.0,
+      "amount_max": 1500000.0,
       "amount_currency": "MKD",
       "term_min_months": null,
       "term_max_months": 95,
       "secured": false,
       "salary_in_bank": true,
-      "conditions": "дополнителни услови: дозволено пречекорување. Важност на промотивен период до 31.12.2026.",
+      "conditions": "Само за рефинансирање на постоечки обврски од друга банка во износ од најмалку 70% од вкупниот кредит; со дозволено пречекорување од најмалку една плата; за износ под 300.000 ден. банката ги применува условите од Пакет 3 (7,2%); во промотивен период до 31.01.2027",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 6.03,
@@ -3950,8 +4115,8 @@
         }
       ],
       "amount_min": null,
-      "amount_max": 3000000.0,
-      "amount_currency": "MKD",
+      "amount_max": null,
+      "amount_currency": null,
       "term_min_months": null,
       "term_max_months": 120,
       "secured": false,
@@ -3962,14 +4127,14 @@
       "apr_published": null,
       "apr_published_too_low": null,
       "apr_estimate": {
-        "value": 6.41,
+        "value": 6.48,
         "basis": "rate",
         "includes_fees": true,
         "term_months": 120
       },
       "source": "prokredit-household-loans",
       "source_url": "https://www.pcb.mk/potroshuvacki-kredit.nspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:22:30Z",
       "status": "published"
     },
     {
@@ -6634,7 +6799,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%98%D0%9D%D0%A1%D0%A2%D0%90%D0%9D%D0%A2_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D1%81%D0%BE_%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BD%D1%81%D0%BA%D0%BE_%D0%BE%D0%B4%D0%BE%D0%B1%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -6681,7 +6846,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%BF%D0%BE_%D1%84%D0%B0%D0%BA%D1%82%D1%83%D1%80%D0%B0.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -6736,7 +6901,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%9D%D0%B5%D0%BD%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B8_%D0%BF%D0%BE%D1%82%D1%80%D0%BE%D1%88%D1%83%D0%B2%D0%B0%D1%87%D0%BA%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B7%D0%B0_%D0%BD%D0%B5%D0%BF%D1%80%D0%B8%D0%BC%D0%B0%D1%82%D0%B5%D0%BB%D0%B8_%D0%BD%D0%B0_%D0%BF%D0%BB%D0%B0%D1%82%D0%B0/%D0%BF%D0%B5%D0%BD%D0%B7%D0%B8%D1%98%D0%B0_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A2%D0%A2%D0%9A_%D0%91%D0%B0%D0%BD%D0%BA%D0%B0_%D0%90%D0%94_%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -6867,7 +7032,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%95%D0%9A%D0%9E_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -7150,7 +7315,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%95%D0%9A%D0%9E_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -7203,7 +7368,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 5.596,
+      "rate_later": 6.162,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -7213,20 +7378,20 @@
       "term_max_months": 240,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "Хипотекарен кредит со ризико животно осигурување; 4,20% фиксна во првите 5 години, 5,596% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "Хипотекарен кредит со ризико животно осигурување; 4,20% фиксна во првите 5 години, 6,162% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 4.3,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 5.03,
+        "value": 5.33,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 240
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D1%81%D0%BE_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A5%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D1%80%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -7241,7 +7406,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 5.796,
+      "rate_later": 6.362,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -7251,20 +7416,20 @@
       "term_max_months": 240,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "Хипотекарен кредит без ризико животно осигурување; 4,40% фиксна во првите 5 години, 5,796% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "Хипотекарен кредит без ризико животно осигурување; 4,40% фиксна во првите 5 години, 6,362% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 4.62,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 5.24,
+        "value": 5.53,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 240
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A5%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D1%80%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -7279,7 +7444,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 5.596,
+      "rate_later": 6.162,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -7289,20 +7454,20 @@
       "term_max_months": 240,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "Наменски хипотекарен кредит со ризико животно осигурување - во промотивен период до 28.02.2027 година 3,10% фиксна во првите 5 години, 5,596% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "Наменски хипотекарен кредит со ризико животно осигурување - во промотивен период до 28.02.2027 година 3,10% фиксна во првите 5 години, 6,162% (6м ЕУРИБОР + 3,00 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.16,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.49,
+        "value": 4.79,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 240
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9F%D0%A0%D0%9E%D0%9C%D0%9E%D0%A2%D0%98%D0%92%D0%9D%D0%90_%D0%9F%D0%9E%D0%9D%D0%A3%D0%94%D0%90/%D0%9D%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B8_%D1%85%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D1%80%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -7317,7 +7482,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 5.796,
+      "rate_later": 6.362,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -7327,20 +7492,20 @@
       "term_max_months": 240,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "Наменски хипотекарен кредит без ризико животно осигурување - во промотивен период до 28.02.2027 година 3,30% фиксна во првите 5 години, 5,796% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "Наменски хипотекарен кредит без ризико животно осигурување - во промотивен период до 28.02.2027 година 3,30% фиксна во првите 5 години, 6,362% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.48,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.69,
+        "value": 4.99,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 240
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9F%D0%A0%D0%9E%D0%9C%D0%9E%D0%A2%D0%98%D0%92%D0%9D%D0%90_%D0%9F%D0%9E%D0%9D%D0%A3%D0%94%D0%90/%D0%9D%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B8_%D1%85%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D1%80%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -9712,7 +9877,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_IV_%D0%BE%D0%B4_%D0%95%D0%98%D0%91_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9752,7 +9917,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_V_%D0%BE%D0%B4_%D0%95%D0%98%D0%91_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9790,7 +9955,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9E%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82_-_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D0%B2%D0%B8%D0%BD%D0%B3_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B2%D0%BE_%D0%B4%D0%B5%D0%BD%D0%B0%D1%80%D0%B8.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9830,7 +9995,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9887,7 +10052,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D0%91%D0%98%D0%97%D0%9D%D0%98%D0%A1_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9944,7 +10109,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D0%91%D0%98%D0%97%D0%9D%D0%98%D0%A1_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -9984,7 +10149,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%94%D0%BE%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%94%D0%BE%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D1%87%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B7%D0%B0_%D1%82%D1%80%D0%B0%D1%98%D0%BD%D0%B8_%D0%BE%D0%B1%D1%80%D1%82%D0%BD%D0%B8_%D1%81%D1%80%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B0.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10024,7 +10189,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%B8%D1%80%D0%B0%D1%9A%D0%B5_%D0%BD%D0%B0_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B8_%D0%B7%D0%B0_%D0%B5%D0%BD%D0%B5%D1%80%D0%B3%D0%B5%D1%82%D1%81%D0%BA%D0%B0_%D0%B5%D1%84%D0%B8%D0%BA%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82_%D0%95%D0%95_%D0%B8_%D0%B7%D0%B0_%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B8%D0%B2%D0%B8_%D0%B8%D0%B7%D0%B2%D0%BE%D1%80%D0%B8_%D0%BD%D0%B0_%D0%B5%D0%BD%D0%B5%D1%80%D0%B3%D0%B8%D1%98%D0%B0_%D0%9E%D0%98%D0%95_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10064,7 +10229,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%94%D0%BE%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D1%87%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B7%D0%B0_%D0%B8%D0%BD%D0%B2%D0%B5%D1%81%D1%82%D0%B8%D1%86%D0%B8%D0%B8_%D0%BE%D0%B4_%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0%D1%82%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%B8%D1%80%D0%B0%D1%9A%D0%B5_%D0%BD%D0%B0_%D0%B8%D0%BD%D0%B2%D0%B5%D1%81%D1%82%D0%B8%D1%86%D0%B8%D0%B8_%D0%B8_%D1%80%D0%B0%D0%B7%D0%B2%D0%BE%D1%98_%D0%BD%D0%B0_%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B8_%D1%82%D1%80%D0%B3%D0%BE%D0%B2%D1%81%D0%BA%D0%B8_%D0%B4%D1%80%D1%83%D1%88%D1%82%D0%B2%D0%B0_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10104,7 +10269,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10144,7 +10309,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D0%BF%D0%BE%D0%B4%D0%B4%D1%80%D1%88%D0%BA%D0%B0_%D0%BD%D0%B0_%D0%B8%D0%B7%D0%B2%D0%BE%D0%B7%D0%BE%D1%82_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10184,7 +10349,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%97%D0%B5%D0%BC%D1%98%D0%BE%D0%B4%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10224,7 +10389,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%97%D0%B5%D0%BC%D1%98%D0%BE%D0%B4%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10264,7 +10429,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%9F%D0%BE%D1%81%D0%B5%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10304,7 +10469,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D1%82%D1%80%D0%B0%D1%98%D0%BD%D0%B8_%D0%BE%D0%B1%D1%80%D1%82%D0%BD%D0%B8_%D1%81%D1%80%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B0_%D0%B7%D0%B0_%D0%9C%D0%A1%D0%9F_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10344,7 +10509,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%97%D0%B5%D0%BC%D1%98%D0%BE%D0%B4%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10384,7 +10549,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%97%D0%B5%D0%BC%D1%98%D0%BE%D0%B4%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10424,7 +10589,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%9F%D0%BE%D1%81%D0%B5%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D1%84%D0%BE%D0%BD%D0%B4_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -10464,7 +10629,7 @@
       },
       "source": "ttk-firm-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B8_%D0%BB%D0%B8%D0%BD%D0%B8%D0%B8_/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%B0_%D0%BB%D0%B8%D0%BD%D0%B8%D1%98%D0%B0_%D0%B7%D0%B0_%D0%9C%D0%A1%D0%9F_%D0%BF%D1%80%D0%B5%D0%BA%D1%83_%D0%A0%D0%91%D0%A1%D0%9C.aspx",
-      "checked_at": "2027-01-02T15:56:49Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     },
     {
@@ -12162,7 +12327,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 4.896,
+      "rate_later": 5.462,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -12172,20 +12337,20 @@
       "term_max_months": 360,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 2,90% фиксна во првите 5 години; 4,896% (6м ЕУРИБОР + 2,30 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 2,90% фиксна во првите 5 години; 5,462% (6м ЕУРИБОР + 2,30 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.43,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.26,
+        "value": 4.62,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 360
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D1%81%D0%BE_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D0%A1%D1%82%D0%B0%D0%BD%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -12200,7 +12365,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 120,
-      "rate_later": 5.296,
+      "rate_later": 5.862,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -12210,20 +12375,20 @@
       "term_max_months": 360,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,50% фиксна во првите 10 години, 5,296% (6м ЕУРИБОР + 2,70 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
+      "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,50% фиксна во првите 10 години, 5,862% (6м ЕУРИБОР + 2,70 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.62,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.26,
+        "value": 4.48,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 360
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D1%81%D1%82%D0%B0%D0%BD%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_10.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -12238,7 +12403,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 120,
-      "rate_later": 5.096,
+      "rate_later": 5.662,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -12248,20 +12413,20 @@
       "term_max_months": 360,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 3,30% фиксна во првите 10 години, 5,096% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
+      "conditions": "СУПЕР СТАНБЕН со ризико животно осигурување; 3,30% фиксна во првите 10 години, 5,662% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 10 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.35,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.06,
+        "value": 4.28,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 360
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D1%81%D0%BE_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D0%A1%D1%82%D0%B0%D0%BD%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_10.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -12276,7 +12441,7 @@
       "rate_qualifier": "exact",
       "rate_type": "combined",
       "rate_fixed_months": 60,
-      "rate_later": 5.096,
+      "rate_later": 5.662,
       "rate_later_status": "stated",
       "fees": null,
       "amount_min": null,
@@ -12286,20 +12451,20 @@
       "term_max_months": 360,
       "secured": true,
       "salary_in_bank": true,
-      "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,10% фиксна во првите 5 години; 5,096% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
+      "conditions": "СУПЕР СТАНБЕН без ризико животно осигурување; 3,10% фиксна во првите 5 години; 5,662% (6м ЕУРИБОР + 2,50 процентни поени, не пониска од 4,50%) годишна, променлива по истекот на првите 5 години.",
       "purposes": null,
       "purpose_text": null,
       "apr_published": 3.7,
       "apr_published_too_low": true,
       "apr_estimate": {
-        "value": 4.46,
+        "value": 4.83,
         "basis": "both_rates",
         "includes_fees": false,
         "term_months": 360
       },
       "source": "nbrm-portal-loans",
       "source_url": "https://ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D1%81%D1%82%D0%B0%D0%BD%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2026-12-31T10:00:25+01:00",
+      "checked_at": "2027-01-02T10:00:15+01:00",
       "status": "published"
     },
     {
@@ -12337,7 +12502,7 @@
       },
       "source": "ttk-household-loans",
       "source_url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%A1%D0%A3%D0%9F%D0%95%D0%A0_%D1%81%D1%82%D0%B0%D0%BD%D0%B1%D0%B5%D0%BD_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_5.aspx",
-      "checked_at": "2027-01-02T16:26:24Z",
+      "checked_at": "2027-01-02T17:39:06Z",
       "status": "published"
     }
   ]

@@ -415,7 +415,7 @@ paths:
                   status: manual
   /v1/loans-stale.json:
     get:
-      summary: Loans not confirmed for 30 days
+      summary: Loans not confirmed for 30 days, or whose promotion is over
       operationId: loans-stale
       responses:
         '200':
@@ -470,7 +470,7 @@ paths:
                   status: stale
   /v1/deposits-stale.json:
     get:
-      summary: Deposits not confirmed for 30 days
+      summary: Deposits not confirmed for 30 days, or whose promotion is over
       operationId: deposits-stale
       responses:
         '200':
@@ -525,7 +525,7 @@ paths:
                   status: stale
   /v1/leasing-stale.json:
     get:
-      summary: Leasing not confirmed for 30 days
+      summary: Leasing not confirmed for 30 days, or whose promotion is over
       operationId: leasing-stale
       responses:
         '200':

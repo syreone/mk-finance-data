@@ -140,7 +140,7 @@
     "offers": 0,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T15:56:49Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   },
   {
@@ -152,7 +152,7 @@
     "offers": 0,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T15:56:49Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   },
   {
@@ -162,9 +162,9 @@
     "runs_on": "local",
     "status": "ok",
     "offers": 261,
-    "rejected": 147,
+    "rejected": 152,
     "skipped": 17,
-    "last_success": "2027-01-02T15:56:49Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   },
   {
@@ -174,9 +174,9 @@
     "runs_on": "local",
     "status": "ok",
     "offers": 164,
-    "rejected": 99,
+    "rejected": 101,
     "skipped": 1,
-    "last_success": "2027-01-02T15:56:49Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   },
   {
@@ -296,7 +296,7 @@
     "offers": 19,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T15:56:49Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   },
   {
@@ -308,7 +308,7 @@
     "offers": 6,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:06Z",
     "error": null
   }
 ]
