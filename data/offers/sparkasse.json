@@ -198,6 +198,53 @@
     "status": "published"
   },
   {
+    "id": "sparkasse-loan-consumer-youth",
+    "institution_id": "sparkasse",
+    "kind": "loan",
+    "segment": "consumer",
+    "product": "Потрошувачки кредит за млади (наменски)",
+    "currency": "MKD",
+    "rate": 2.99,
+    "rate_max": null,
+    "rate_qualifier": "exact",
+    "rate_type": "fixed",
+    "rate_fixed_months": null,
+    "rate_later": null,
+    "rate_later_status": null,
+    "fees": [
+      {
+        "name": "Проверка во Кредитно биро",
+        "percent": null,
+        "fixed": 450.0,
+        "fixed_currency": "MKD",
+        "period": "one_off",
+        "up_to": false
+      }
+    ],
+    "amount_min": 30000.0,
+    "amount_max": 500000.0,
+    "amount_currency": "MKD",
+    "term_min_months": null,
+    "term_max_months": 60,
+    "secured": false,
+    "salary_in_bank": null,
+    "conditions": "По фактура: ИТ-опрема, возачки испит, образование, Work & Travel, апсолвентска екскурзија, тротинет или велосипед; без административен трошок и без трошок за апликација; СВТ 3,15% е за 500.000 ден. на 60 месеци, со животно осигурување",
+    "purposes": null,
+    "purpose_text": null,
+    "apr_published": 3.15,
+    "apr_published_too_low": null,
+    "apr_estimate": {
+      "value": 3.07,
+      "basis": "rate",
+      "includes_fees": true,
+      "term_months": 60
+    },
+    "source": "sparkasse-household-loans",
+    "source_url": "https://www.sparkasse.mk/mk/private-clients/krediti/nenamenski-krediti1/vibe-on-namenski-kredit-za-mladi",
+    "checked_at": "2027-01-02T16:26:24Z",
+    "status": "published"
+  },
+  {
     "id": "sparkasse-loan-general-mkd-fixed-95m-unsecured-salary-e6bd63",
     "institution_id": "sparkasse",
     "kind": "loan",
