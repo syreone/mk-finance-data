@@ -26,7 +26,7 @@ from mkfin.sources.loan_pages import (
     LoanPages,
     PageSpec,
 )
-from mkfin.sources.pages import articles, plain
+from mkfin.sources.pages import Reader, articles, plain, scripted
 
 CONSUMER, HOUSING = "consumer", "housing"
 #: Who the loan is for, and what secures it. ``secured`` means property, a vehicle or a deposit.
@@ -34,6 +34,8 @@ SALARY = {"salary_in_bank": True, "secured": False}
 ANYONE = {"salary_in_bank": False, "secured": False}
 SALARY_SECURED = {"salary_in_bank": True, "secured": True}
 ANYONE_SECURED = {"salary_in_bank": False, "secured": True}
+#: A rate that stands in the way, without its value.
+PCT_ANY = r"\d{1,2}(?:[.,]\d{1,3})?\s*%"
 MKD_LIMIT = {"currency": "MKD", "amount_currency": "MKD"}
 
 # --- Комерцијална банка ---
@@ -1276,10 +1278,640 @@ CKB_PAGES = (
 )
 
 
+# --- ПроКредит банка ---
+
+PCB = "https://www.pcb.mk/"
+PCB_EURIBOR = "6-месечен ЕУРИБОР + {} п.п."
+
+
+def pcb_fees(share: str, least: str, application: str) -> tuple[FeeSpec, ...]:
+    """``least`` is the smallest disbursement fee: it goes into the name, not into the sum."""
+    dots = least.replace(".", r"\.?")
+    return (
+        FeeSpec(f"Исплата (најмалку {least} ден.)", share.format(PCT=PCT, least=dots)),
+        FeeSpec("Апликација", fixed=application.format(NUM=NUM)),
+    )
+
+
+PCB_DISBURSEMENT = r"Провизија за исплата {PCT} или мин\. {least} ден"
+PCB_APPLICATION = r"Апликација за кредит {NUM} ден"
+
+
+def pcb_green(slug: str, who: str, position: str, extra: dict[str, object], *facts: str):
+    """``position`` skips to the second of the two columns, for other clients."""
+    first = r"Номинална камата " + position
+    return PageSpec(
+        slug,
+        "Зелен кредит за енергетска ефикасност (наменски)",
+        PCB + "geff-programa-za-eko-kredit.nspx",
+        rate=rf"{first}{PCT} фиксна за период од три години",
+        later=Later(
+            36,
+            least=rf"{first}{PCT_ANY} фиксна за период од три години потоа 5 пп \+ мес\. камата на "
+            rf"благајнички записи, мин {PCT}",
+            formula="камата на благајнички записи + 5 п.п.",
+        ),
+        term=r"Максимален Рок (\d+) години",
+        term_unit=12,
+        amount_max=rf"Максимален износ на кредит {NUM} МКД",
+        fees=pcb_fees(PCB_DISBURSEMENT, "6.000", PCB_APPLICATION),
+        conditions=f"{who}; за еколошки инвестиции прифатени од програмата GEFF, со грант до 20%",
+        facts=(
+            r"Условите важат за нови еко инвестиции \(прифатливи од ГЕФФ програмата\)",
+            r"можност за Грант до 20%",
+            *facts,
+        ),
+        # No СВТ for a salary in the bank: 7,65% is too low for 6,9% and then at least 8%.
+        apr=Apr(rf"СВТ {PCT_ANY} {PCT} Провизии") if position else None,
+        read=scripted,
+        segment=CONSUMER,
+        extra=extra,
+        **MKD_LIMIT,
+    )
+
+
+PROKREDIT_PAGES = (
+    PageSpec(
+        "10-years",
+        "Станбен кредит",
+        PCB + "stanben-kredit.nspx",
+        rate=rf"{PCT} фиксна каматна стапка за првите 10 години",
+        later=Later(
+            120,
+            least=rf"Потоа варијабилна 3,7% \+ 6 месечен еурибор, минимум {PCT}",
+            formula=PCB_EURIBOR.format("3,7"),
+        ),
+        currency="MKD_EUR",
+        term=r"не смее да надмине (\d+) години",
+        term_unit=12,
+        amount_max=rf"Максимален износ на кредит - {NUM} eur",
+        fees=(
+            *pcb_fees(
+                r"Провизија за исплата {PCT} или мин\. {least} ден",
+                "6.000",
+                r"Апликација за кредит и обработка {NUM} ден",
+            ),
+            FeeSpec("Проценка", fixed=rf"Проценка {NUM} ден"),
+            FeeSpec(
+                "Репроценка",
+                fixed=rf"Репроценка на станбен простор - годишно {NUM} ден",
+                period="yearly",
+            ),
+        ),
+        conditions="До 360 месеци за прв дом за сопствено живеење, за другите до 300 месеци; "
+        "сопствено учество од 15%",
+        facts=(
+            r"Максимален Рок ?- ?300 месеци",
+            r"станбениот кредит наменет за прво купување/изградба на семејна куќа/стан којашто е "
+            r"наменета за сопствено живеење",
+            r"Учество минимум 15%",
+        ),
+        apr=Apr(
+            r"Номинална стапка - [\d,]+%? фиксна за првите 10 години - потоа 3,7% \+ 6 месечен "
+            rf"еурибор, минимум {PCT_ANY} СВТ {PCT}",
+            rate=r"Номинална стапка - ([\d,]+)%? фиксна за првите 10 години",
+        ),
+        read=scripted,
+        segment=HOUSING,
+        extra={"secured": True},
+    ),
+    PageSpec(
+        "insured",
+        "Потрошувачки кредит (ненаменски)",
+        PCB + "potroshuvacki-kredit.nspx",
+        rate=rf"до максимум 120 месеци, но со камата од {PCT}",
+        term=r"За кредити обезбедени со полиса, рокот на кредитот може да биде до максимум (\d+)",
+        amount_max=rf"Максимален износ на кредит {NUM} ден",
+        fees=pcb_fees(PCB_DISBURSEMENT, "4.500", PCB_APPLICATION),
+        conditions="Само со полиса за животно осигурување и со дозволено пречекорување од најмалку "
+        "една плата; за вработени со плата во банката или кои ќе ја префрлат; без надомест за "
+        "исплата ако 80% од кредитот е за рефинансирање или со полиса од Прва живот",
+        facts=(
+            r"Задолжително одобрување на дозволено пречекорување на износ од минимум една плата",
+            r"Условите важат за тековни и нови приматели на плата во ПроКредит Банка",
+            r"или 0% доколку 80% од кредитот е со намена рефинансирање обврски во друга банка или "
+            r"обезбеден со полиса за животно осигурување од ПРВА ЖИВОТ",
+        ),
+        # No СВТ: 6,03% is for 5,5%.
+        read=scripted,
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    pcb_green(
+        "green",
+        "За вработени со плата над 30.000 ден. во банката",
+        "",
+        SALARY,
+        r"за приматели на плата над 30\.000 денари",
+    ),
+    pcb_green(
+        "green-other-clients",
+        "За вработени без плата во банката",
+        rf"{PCT_ANY} [^%]*?мин {PCT_ANY} ",
+        ANYONE,
+        r"Приматели на плата Неприматели на плата Номинална камата",
+    ),
+    PageSpec(
+        "car",
+        "Автомобилски кредит (наменски)",
+        PCB + "avtomobilski-kredit.nspx",
+        rate=rf"Понуда за останати автомобили {PCT} фиксна каматна стапка за целиот период",
+        term=r"Понуда за останати автомобили .{0,200}?Рок на отплата – (\d+) месеци",
+        amount_max=r"Понуда за останати автомобили .{0,260}?Максимален износ на кредит - "
+        rf"{NUM} ден",
+        fees=pcb_fees(PCB_DISBURSEMENT, "4.500", PCB_APPLICATION),
+        conditions="За нови возила што не се електрични или plug-in хибридни; со залог на "
+        "возилото; без сопствено учество",
+        facts=(
+            r"со залог автомобилот кој се купува 0% сопствено учество",
+            r"Еко понуда за електричен автомобил и plug in хибрид",
+            r"Условите важат за нови инвестиции во автомобил",
+        ),
+        apr=Apr(
+            rf"{PCT_ANY} фиксна каматна стапка за целиот период - залог автомобилот кој се купува "
+            rf"{PCT}",
+            rate=rf"{PCT} фиксна каматна стапка за целиот период - залог автомобилот",
+        ),
+        read=scripted,
+        segment=CONSUMER,
+        extra={"secured": True},
+        **MKD_LIMIT,
+    ),
+    PageSpec(
+        "mortgage",
+        "Хипотекарен потрошувачки кредит",
+        PCB + "kreditna-karticka-fizicki-lica.nspx",
+        rate=rf"Фиксна каматна стапка од {PCT} за првите 5 години",
+        later=Later(
+            60,
+            least=rf"4[.,]5% маргина \+ 6 месечен Еурибор, но не пониско од {PCT}",
+            formula=PCB_EURIBOR.format("4,5"),
+        ),
+        currency="MKD_EUR",
+        term=r"Максимален Рок - (\d+) месеци",
+        amount_max=rf"Максимален износ - до {NUM} евра",
+        fees=pcb_fees(
+            r"За исплата {PCT} или минимум {least} денари",
+            "6.000",
+            r"Апликација за кредит {NUM} денари",
+        ),
+        conditions="Хипотека што покрива најмалку 70%; и за рефинансирање на кредити од други "
+        "банки",
+        facts=(
+            r"Хипотека на недвижност која покрива минимум 70%",
+            r"како и за рефинансирање на постоечки кредити во други банки",
+        ),
+        read=scripted,
+        segment=CONSUMER,
+        extra={"secured": True},
+    ),
+)
+
+
+# --- Стопанска банка ---
+#
+# The bank gives no СВТ on these pages.
+
+STB = "https://www.stb.com.mk/naselenie/krediti/"
+STB_CONSUMER = STB + "potroshuvacki-kredit/"
+STB_LIFE, STB_ACCIDENT, STB_NONE = (
+    "со животно осигурување",
+    "со осигурување од незгода",
+    "без осигурување",
+)
+STB_SALARY, STB_OTHERS = (
+    "за клиенти со плата или пензија во банката",
+    "за клиенти без плата и без пензија во банката",
+)
+STB_APPLICATION = FeeSpec("Апликација", fixed=rf"Апликативен трошок (?:од )?{NUM} МКД")
+STB_TITLE_DEED = FeeSpec(
+    "Имотен лист",
+    fixed=rf"(?:{NUM} МКД трошок за генерирање на Имотен Лист"
+    r"|Трошок за генерирање Имотен лист (\d+) МКД)",
+)
+STB_FEES = (
+    STB_APPLICATION,
+    FeeSpec("Обработка", fixed=rf"Трошок за обработка на апликацијата {NUM} ?мкд еднократно"),
+)
+STB_TABLE_FEES = (
+    STB_APPLICATION,
+    FeeSpec("Обработка", fixed=rf"{NUM} МКД трошок за обработка на барањето"),
+)
+STB_VALUATION = FeeSpec(
+    "Проценка",
+    fixed=rf"(?:трош(?:ок|оци) за проценка:? {NUM} МКД|проценка на имотот кој се остава под "
+    rf"хипотека: {NUM} МКД)",
+)
+STB_MORTGAGE_LIMIT = {
+    "term": r"(?:Рок на отплата:?|Отплата) до (\d+) години",
+    "term_unit": 12,
+    "amount_currency": "MKD",
+    "segment": CONSUMER,
+}
+
+
+def first_upper(text: str) -> str:
+    return text[0].upper() + text[1:]
+
+
+def stb_unsecured(
+    slug: str, rate: str, later: str, term: str, amount: str, insurance: str, note: str, **more
+) -> PageSpec:
+    """The loans up to 1.500.000 ден. for clients without a salary in the bank."""
+    return PageSpec(
+        f"unsecured-{slug}",
+        "Потрошувачки кредит (ненаменски)",
+        STB_CONSUMER + "do-1-500-000-denari-25-000-evra/",
+        rate=rate,
+        later=Later(24, rate=later),
+        term=term,
+        amount_max=amount,
+        fees=STB_FEES,
+        conditions=f"{first_upper(insurance)}; {STB_OTHERS}; {note}",
+        segment=CONSUMER,
+        extra=ANYONE,
+        **MKD_LIMIT,
+        **more,
+    )
+
+
+def stb_table(
+    slug: str,
+    product: str,
+    page: str,
+    insurance: str,
+    salary: bool | None,
+    note: str,
+    *,
+    secured: bool = False,
+    both: bool = False,
+    **more,
+) -> PageSpec:
+    """A loan from the tables with a column for other clients and one for a salary in the bank.
+
+    ``both``: the rate is the same with and without life insurance, so it is one loan.
+    """
+    row = r"Фиксна каматна стапка за 5 г\. во [MМ][KК]Д / ЕУР - {} "
+    later = r"Променлива каматна стапка во [MМ][KК]Д / ЕУР "
+    skip = rf"{PCT_ANY} " if salary else ""
+    facts = [r"Годишни каматни стапки Останати клиенти со плата/пензија во СБ Фиксна"]
+    if both:
+        facts.append(row.format(STB_NONE) + r"([\d.]+)% .*?" + row.format(STB_LIFE) + r"\1%")
+    who = STB_SALARY if salary else STB_OTHERS
+    words = "Со животно осигурување или без него" if both else first_upper(insurance)
+    return PageSpec(
+        f"{slug}-{'salary' if salary else 'other-clients'}",
+        product,
+        STB_CONSUMER + page,
+        rate=row.format(insurance) + skip + PCT,
+        later=Later(60, rate=later + skip + PCT),
+        fees=(
+            (STB_APPLICATION, STB_TITLE_DEED, STB_TABLE_FEES[1], STB_VALUATION)
+            if secured
+            else STB_TABLE_FEES
+        ),
+        conditions=f"{words}; {who}; {note}",
+        facts=(*facts, *more.pop("facts", ())),
+        extra={"salary_in_bank": salary, "secured": secured},
+        **more,
+    )
+
+
+STB_GREEN = "Зелен потрошувачки кредит (наменски)"
+STB_GREEN_NOTE = "за енергетска ефикасност на домот и за хибридни возила"
+STB_GREEN_FACTS = (r"Намена на кредитот Изолација", r"Хибридни возила")
+STB_YOUTH = "Потрошувачки кредит за млади (18–35 години) (наменски)"
+STB_YOUTH_FACTS = (
+    r"од наполнети 18 години возраст до и со наполнети 35 години возраст",
+    r"Намена на кредитот Високо образование во земјата",
+)
+STB_INSURANCES = (("none", STB_NONE), ("accident", STB_ACCIDENT), ("life", STB_LIFE))
+STB_TABLE_MORTGAGE = {
+    **STB_MORTGAGE_LIMIT,
+    "secured": True,
+    "currency": "MKD",
+    "term": r"Рок на отплата до (\d+) години",
+    "amount_max": rf"Износ до {NUM} МКД",
+}
+
+
+def stb_mortgage(slug: str, rate: str, later: str, insurance: str, salary: bool) -> PageSpec:
+    return PageSpec(
+        f"mortgage-{slug}",
+        "Хипотекарен потрошувачки кредит",
+        STB_CONSUMER + "potroshuvacki-obezbeden-kredit/",
+        rate=rate,
+        later=Later(36, rate=later),
+        currency="MKD_EUR",
+        amount_max=rf"Износ на кредит: до {NUM} МКД за кредити обезбедени со хипотека",
+        fees=(STB_APPLICATION, STB_TITLE_DEED, STB_FEES[1], STB_VALUATION),
+        conditions=f"{first_upper(insurance)}; {STB_SALARY if salary else STB_OTHERS}; без "
+        "обработка и проценка при рефинансирање на кредит од друга банка",
+        facts=(
+            r"0 МКД трошок за обработка на апликацијата при рефинансирање кредит од друга банка 0 "
+            r"МКД трошок за проценка при рефинансирање",
+        ),
+        extra=SALARY_SECURED if salary else ANYONE_SECURED,
+        **STB_MORTGAGE_LIMIT,
+    )
+
+
+def stb_with_housing(slug: str, years: int, insurance: str, salary: bool) -> PageSpec:
+    """Three loans with the same numbers: the limit alone depends on the purpose."""
+    section = "За кредити со животно" if insurance == STB_LIFE else "За кредити БЕЗ животно"
+    who = "со" if salary else "без"
+    return PageSpec(
+        f"with-housing-{slug}",
+        "Хипотекарен потрошувачки кредит",
+        STB_CONSUMER + "obezbeden-potroshuvacki-kredit-za-klienti-so-stanben-kredit-vo-sb/",
+        rate=rf"{section} осигурување ЕУР: (?:(?!За кредити|Променливи).)*?{PCT} фиксна за {years} "
+        rf"години,? за клиенти {who} плата/пензија",
+        later=Later(
+            12 * years,
+            rate=rf"{PCT} променлива за останатиот период за клиенти {who} плата/пензија во СБ",
+        ),
+        currency="MKD_EUR",
+        amount_max=rf"Износ до {NUM} МКД \(во денарска противвредност\) за пакет со станбен",
+        fees=(
+            FeeSpec("Апликација", fixed=rf"Во спротивно трошокот изнесува {NUM} МКД"),
+            STB_TITLE_DEED,
+            STB_FEES[1],
+            FeeSpec("Проценка", fixed=rf"за проценка: {NUM} МКД еднократно"),
+        ),
+        conditions=f"За клиенти со станбен кредит во банката; {insurance}; "
+        f"{'со' if salary else 'без'} плата или пензија во банката; за градежно земјиште до "
+        "12.300.000 ден., за деловен простор до 9.250.000 ден.; без трошок за апликација заедно со "
+        "станбен кредит",
+        facts=(
+            r"Износ до 12\.300\.000 МКД \(во денарска противвредност\) за купување градежно",
+            r"Износ до 9\.250\.000 МКД \(во денарска противвредност\) за купување на деловен",
+            r"Апликативен трошок од 0 МКД за сите клиенти само доколку истовремено се аплицира",
+        ),
+        extra=SALARY_SECURED if salary else ANYONE_SECURED,
+        **STB_MORTGAGE_LIMIT,
+    )
+
+
+def stb_housing(
+    slug: str,
+    years: int,
+    insurance: str,
+    salary: bool,
+    *,
+    page: str = "glavni-karakteristiki/",
+    words: str | None = None,
+    facts: tuple[str, ...] = (),
+    also: tuple[tuple[str, Reader], ...] = (),
+) -> PageSpec:
+    section = "За кредити со животно" if insurance == STB_LIFE else "За кредити БЕЗ животно"
+    who = "за клиенти со плата/пензија во СБ" if salary else "за останати клиенти"
+    after = "со плата/пензија во СБ" if salary else "останати клиенти"
+    skip = "" if salary else rf"{PCT_ANY} со плата/пензија во СБ "
+    return PageSpec(
+        slug,
+        "Станбен кредит",
+        STB + "stanbeni-krediti/" + page,
+        rate=rf"{section} осигурување:? (?:(?!За кредити|Променлива).)*?{PCT} фиксна за "
+        rf"(?:првите )?{years} ?год ?, {who}",
+        later=Later(
+            12 * years,
+            rate=rf"Променлива каматна стапка за останатиот период {skip}{PCT} {after}",
+        ),
+        currency="MKD_EUR",
+        term=r"Отплата до (\d+) години за купување прв стан/куќа",
+        term_unit=12,
+        amount_max=rf"Износ до {NUM} МКД за сите намени",
+        amount_currency="MKD",
+        fees=(
+            FeeSpec("Апликација", fixed=rf"Апликативни трошоци: {NUM} МКД за сите клиенти"),
+            STB_TITLE_DEED,
+            FeeSpec("Обработка", fixed=rf"за обработка на апликацијата: {NUM} ?мкд"),
+        ),
+        conditions=f"{words or first_upper(insurance)}; {STB_SALARY if salary else STB_OTHERS}; до "
+        "360 месеци за прв стан или куќа за живеење, за другите до 300 месеци; сопствено учество "
+        "од најмалку 10%; плус трошоци за проценка",
+        facts=(
+            r"за купување прв стан/куќа наменет за живеење и 25 години за останати",
+            r"сопствено учество од најмалку 10%",
+            r"Трошоци за проценка за имотот понуден како обезбедување",
+            *facts,
+        ),
+        segment=HOUSING,
+        extra=SALARY_SECURED if salary else ANYONE_SECURED,
+        also=also,
+    )
+
+
+STB_CONSTRUCTION = "karakteristiki-za-stanovi-vo-izgradba/"
+STB_LATER_OTHERS = PCT + r" МКД ?- Други клиенти \(до 1\.500\.000 МКД\)"
+
+STOPANSKA_PAGES = (
+    *(
+        PageSpec(
+            f"fixed-{slug}",
+            "Потрошувачки кредит (ненаменски)",
+            STB_CONSUMER + "do-1800000-denari-30000-evra/",
+            rate=rf"{PCT} {insurance}",
+            term=r"за целиот период на отплата на кредитот, максимум (\d+) месеци",
+            amount_max=rf"Износ на кредит: до {NUM} денари",
+            fees=STB_FEES,
+            conditions=f"{first_upper(insurance)}; {STB_SALARY}",
+            facts=(
+                r"Оваа понуда не се применува на клиенти кои се без плата/пензија во СБ",
+                r"Гарантирана каматна стапка за целиот период",
+            ),
+            segment=CONSUMER,
+            extra=SALARY,
+            **MKD_LIMIT,
+        )
+        for slug, insurance in (("life", STB_LIFE), ("accident", STB_ACCIDENT))
+    ),
+    stb_unsecured(
+        "life",
+        rf"{PCT} фиксна каматна стапка за првите 2 години од отплата на кредити со животно",
+        STB_LATER_OTHERS,
+        r"(\d+) месеци за кредит до 1\.500\.000 МКД",
+        rf"максимум до {NUM} МКД",
+        STB_LIFE,
+        "само над 300.000 ден.",
+        facts=(r"осигурување за кредити во износ од 300,001 – 1\.500,000 МКД",),
+    ),
+    stb_unsecured(
+        "accident",
+        rf"{PCT} фиксна каматна стапка за првите 2 години , од отплата на кредити со осигурување "
+        r"од незгода",
+        STB_LATER_OTHERS,
+        r"(\d+) месеци за кредит до 1\.500\.000 МКД",
+        rf"максимум до {NUM} МКД",
+        STB_ACCIDENT,
+        "над 300.000 ден.",
+    ),
+    stb_unsecured(
+        "accident-small",
+        rf"{PCT} фиксна каматна стапка за првите 2 години , од отплата на кредити со осигурување "
+        r"од незгода",
+        PCT + r" МКД ?- Други клиенти \(до 300\.000 МКД\)",
+        r"(\d+) месеци за кредит до 300\.000 МКД",
+        rf"84 месеци за кредит до {NUM} МКД",
+        STB_ACCIDENT,
+        "до 91.500 ден. на најмногу 60 месеци",
+        facts=(r"60 месеци за кредит до 91\.500 МКД",),
+    ),
+    stb_mortgage(
+        "life-other-clients",
+        r"со вклучено животно осигурување Обезбедени .*?За останати клиенти Фиксна каматна "
+        r"стапка од (\d ?, ?\d\d)% за 3 години",
+        rf"За останати клиенти Фиксна каматна стапка од [\d ,]+% за 3 години Променлива каматна "
+        rf"стапка од {PCT} во наредните години Обезбедени со депозит: 1",
+        STB_LIFE,
+        False,
+    ),
+    stb_mortgage(
+        "no-life-salary",
+        rf"БЕЗ вклучено животно осигурување Обезбедени со хипотека за клиенти со плата/пензија во "
+        rf"СБ Фиксна каматна стапка од {PCT} за 3 години",
+        rf"БЕЗ вклучено животно осигурување Обезбедени со хипотека за клиенти со плата/пензија во "
+        rf"СБ Фиксна каматна стапка од {PCT_ANY} за 3 години Променлива каматна стапка од {PCT}",
+        "без животно осигурување",
+        True,
+    ),
+    stb_mortgage(
+        "no-life-other-clients",
+        rf"БЕЗ вклучено .*?За останати клиенти ЕУР Фиксна каматна стапка од {PCT} за 3 години",
+        rf"За останати клиенти ЕУР Фиксна каматна стапка од {PCT_ANY} за 3 години Променлива "
+        rf"каматна стапка од {PCT} во наредните години",
+        "без животно осигурување",
+        False,
+    ),
+    stb_with_housing("no-life-salary", 5, "без животно осигурување", True),
+    stb_with_housing("life-other-clients", 3, STB_LIFE, False),
+    stb_with_housing("no-life-other-clients", 3, "без животно осигурување", False),
+    *(
+        stb_table(
+            f"{kind}-mortgage" + ("" if both else f"-{slug}"),
+            product,
+            page,
+            insurance,
+            salary,
+            note,
+            both=both,
+            facts=facts,
+            **STB_TABLE_MORTGAGE,
+        )
+        for kind, product, page, note, facts in (
+            (
+                "green",
+                "Зелен хипотекарен потрошувачки кредит (наменски)",
+                "zelen-kredit-so-obezbeduvanje/",
+                STB_GREEN_NOTE,
+                STB_GREEN_FACTS,
+            ),
+            (
+                "youth",
+                "Хипотекарен потрошувачки кредит за млади (18–35 години) (наменски)",
+                "kredit-za-mladi-so-obezbeduvanje/",
+                "за високо образование и стручно усовршување",
+                (*STB_YOUTH_FACTS, r"Стручно усовршување"),
+            ),
+        )
+        for slug, insurance, salary, both in (
+            ("none", STB_NONE, False, True),
+            ("none", STB_NONE, True, False),
+            ("life", STB_LIFE, True, False),
+        )
+    ),
+    *(
+        stb_table(
+            f"green-{slug}",
+            STB_GREEN,
+            "neobezbeden-zelen-kredit/",
+            insurance,
+            salary,
+            f"{STB_GREEN_NOTE}; до 300.000 ден. на најмногу 84 месеци, до 91.500 ден. на 60",
+            facts=(
+                *STB_GREEN_FACTS,
+                r"60 месеци за кредит до 91\.500 МКД/1\.500 ЕУР, 84 месеци за кредит до 300\.000",
+            ),
+            term=r"(\d+) месеци за кредит до 1\.500\.000 МКД",
+            amount_min=rf"Денарски кредит од {NUM} до 300\.000 мкд",
+            amount_max=rf"Денарски кредит од 300\.001 до {NUM} мкд",
+            segment=CONSUMER,
+            **MKD_LIMIT,
+        )
+        for slug, insurance in STB_INSURANCES
+        for salary in (False, True)
+    ),
+    *(
+        stb_table(
+            f"youth-{slug}",
+            STB_YOUTH,
+            "kredit-za-mladi-bez-obezbeduvanje/",
+            insurance,
+            salary,
+            "за образование, апсолвентска екскурзија, Work & travel и возачка дозвола; кредит во "
+            "денари без девизна клаузула: до 300.000 ден. на најмногу 84 месеци",
+            facts=(
+                *STB_YOUTH_FACTS,
+                r"Апсолвентска екскурзија .*?Work & travel програми Полагање возачка дозвола",
+                r"Од 91\.501-300\.000 МКД до 84 месеци",
+            ),
+            currency="MKD_EUR",
+            term=r"за денарски кредит со девизна клаузула од 6 до (\d+) месеци",
+            amount_min=rf"Денарски кредит од {NUM} до 300\.000 МКД",
+            amount_max=rf"односно од 300\.001 до {NUM} МКД",
+            amount_currency="MKD",
+            segment=CONSUMER,
+        )
+        for slug, insurance in STB_INSURANCES
+        for salary in (False, True)
+    ),
+    stb_housing("life-10", 10, STB_LIFE, True),
+    stb_housing("no-life-5", 5, "без животно осигурување", True),
+    stb_housing("no-life-10", 10, "без животно осигурување", True),
+    *(
+        stb_housing(
+            f"{slug}-other-clients",
+            3,
+            insurance,
+            False,
+            words=f"{first_upper(insurance)}; и за станови во изградба",
+            # The page of the flats under construction has the same rates for these clients.
+            also=((STB + "stanbeni-krediti/" + STB_CONSTRUCTION, plain),),
+            facts=(
+                rf"{section} осигурување: (?:(?!За кредити|Променлива).)*?([\d,]+)% фиксна за 3 год"
+                rf".*{section} осигурување (?:(?!За кредити|Променлива).)*?\1% фиксна за 3 год",
+                r"([\d,]+)% останати клиенти .*Лист за предбележување .*\1% останати клиенти",
+            ),
+        )
+        for slug, insurance, section in (
+            ("life", STB_LIFE, "За кредити со животно"),
+            ("no-life", "без животно осигурување", "За кредити БЕЗ животно"),
+        )
+    ),
+    stb_housing(
+        "construction-10",
+        10,
+        STB_LIFE,
+        True,
+        page=STB_CONSTRUCTION,
+        words="Со животно осигурување или без него; за стан во изградба, од градежна компанија "
+        "прифатлива за банката",
+        facts=(
+            r"Купување на нов стан од правно лице, од градежни компании прифатливи за Банката",
+            r"со животно осигурување .*?([\d,]+)% фиксна за првите 10 ?год.*?БЕЗ животно "
+            r"осигурување .*?\1% фиксна за првите 10 ?год",
+        ),
+    ),
+)
+
+
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
         LoanPages.households("nlb", "НЛБ Банка", NLB_PAGES),
         LoanPages.households("halk", "Халкбанк", HALK_PAGES),
         LoanPages.households("ckb", "Централна кооперативна банка", CKB_PAGES),
+        LoanPages.households("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
+        LoanPages.households("stopanska", "Стопанска банка", STOPANSKA_PAGES),
     ]

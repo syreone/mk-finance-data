@@ -25,5 +25,20 @@
  "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/potrosuvacki-kredit-za-refinansiranje": "household_nlb_potrosuvacki_kredit_za_refinansiranje.html",
  "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/srebreni-krediti": "household_nlb_srebreni_krediti.html",
  "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zelen-avtomobilski-kredit": "household_nlb_zelen_avtomobilski_kredit.html",
- "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zeleni-potrosuvacki-kredit": "household_nlb_zeleni_potrosuvacki_kredit.html"
+ "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zeleni-potrosuvacki-kredit": "household_nlb_zeleni_potrosuvacki_kredit.html",
+ "https://www.pcb.mk/avtomobilski-kredit.nspx": "household_prokredit_avtomobilski_kredit.html",
+ "https://www.pcb.mk/geff-programa-za-eko-kredit.nspx": "household_prokredit_geff_programa_za_eko_kredit.html",
+ "https://www.pcb.mk/kreditna-karticka-fizicki-lica.nspx": "household_prokredit_kreditna_karticka_fizicki_lica.html",
+ "https://www.pcb.mk/potroshuvacki-kredit.nspx": "household_prokredit_potroshuvacki_kredit.html",
+ "https://www.pcb.mk/stanben-kredit.nspx": "household_prokredit_stanben_kredit.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/do-1-500-000-denari-25-000-evra/": "household_stopanska_do_1_500_000_denari_25_000_evra.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/do-1800000-denari-30000-evra/": "household_stopanska_do_1800000_denari_30000_evra.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/kredit-za-mladi-bez-obezbeduvanje/": "household_stopanska_kredit_za_mladi_bez_obezbeduvanje.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/kredit-za-mladi-so-obezbeduvanje/": "household_stopanska_kredit_za_mladi_so_obezbeduvanje.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/neobezbeden-zelen-kredit/": "household_stopanska_neobezbeden_zelen_kredit.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/obezbeden-potroshuvacki-kredit-za-klienti-so-stanben-kredit-vo-sb/": "household_stopanska_obezbeden_potroshuvacki_kredit_za_klienti_so_stanb.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/potroshuvacki-obezbeden-kredit/": "household_stopanska_potroshuvacki_obezbeden_kredit.html",
+ "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/zelen-kredit-so-obezbeduvanje/": "household_stopanska_zelen_kredit_so_obezbeduvanje.html",
+ "https://www.stb.com.mk/naselenie/krediti/stanbeni-krediti/glavni-karakteristiki/": "household_stopanska_glavni_karakteristiki.html",
+ "https://www.stb.com.mk/naselenie/krediti/stanbeni-krediti/karakteristiki-za-stanovi-vo-izgradba/": "household_stopanska_karakteristiki_za_stanovi_vo_izgradba.html"
 }
