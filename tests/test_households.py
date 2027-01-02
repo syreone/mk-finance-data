@@ -103,6 +103,20 @@ LOANS = {
         None,
     ),
     "halk housing-first-home-life": (3.3, "120m→5.519 stated", 360, 400_000, "450 + 500", None),
+    # Централна кооперативна банка
+    "ckb consumer-package": (5.6, "24m→6 stated", 120, 2_500_000, "1500", None),
+    "ckb consumer-package-other-clients": (7.5, "variable", 120, 2_500_000, "1500", None),
+    "ckb consumer-standard": (6.1, "12m→7.25 stated", 95, 1_000_000, "1500", None),
+    "ckb consumer-standard-other-clients": (7.5, "variable", 95, 1_000_000, "1500", None),
+    "ckb consumer-pensioners": (5.5, "variable", 84, 900_000, "600", 6.07),
+    "ckb housing-fixed": (3.7, "60m→5 stated", 360, 300_000, "1990 + 2400", None),
+    "ckb housing-variable": (4.8, "variable", 360, 300_000, "1990 + 2400", None),
+    "ckb housing-other-clients": (5.5, "variable", 360, 300_000, "1990 + 2400", None),
+    "ckb consumer-mortgage-fixed": (4.9, "48m→5.6 stated", 180, 18_500_000, "1990 + 2400", None),
+    "ckb consumer-mortgage-variable": (5.1, "variable", 180, 18_500_000, "1990 + 2400", None),
+    "ckb consumer-mortgage-other-clients": (6.0, "variable", 180, 18_500_000, "1990 + 2400", None),
+    "ckb consumer-car": (5.0, "24m→5 stated", 90, 5_550_000, "1000", 5.51),
+    "ckb consumer-car-other-clients": (6.0, "variable", 90, 5_550_000, "1000", None),
     # TABLE
 }
 

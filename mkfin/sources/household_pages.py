@@ -15,6 +15,8 @@ Rules that the descriptions keep to:
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from mkfin.sources.loan_pages import (
     NUM,
     PCT,
@@ -917,9 +919,367 @@ HALK_PAGES = (
 )
 
 
+# --- Централна кооперативна банка ---
+#
+# Only the regular rates: the promotional ones on the same pages are for one month at a time.
+# The administrative fee grows with the client's debt, from nothing to the amount in
+# ``conditions``, so it is not among the fees.
+
+CKB = "https://www.ccbank.mk/"
+CKB_MARGIN = r"\(референтна каматна стапка од [\d,]+% \+ {}% фиксен дел ?\)"
+CKB_EURIBOR = r"\(шестмесечен ЕУРИБОР од [\d,]+% \+ {}% фиксен дел\)"
+#: The fee that grows with the client's debt; its last step differs from loan to loan.
+CKB_STEPS = {
+    "900.000 ден.": ("7.200 ден.", r"7\.200 МКД 900\.000 МКД"),
+    "1.000.000 ден.": ("9.600 ден.", r"9\.600 МКД 1\.200\.000 МКД"),
+    "2.500.000 ден.": ("20.000 ден.", r"20\.000 МКД 2\.500\.000 МКД"),
+    "5.550.000 ден.": ("44.800 ден.", r"44\.800 МКД 5\.600\.000 МКД"),
+    "над 8.500.000 ден.": ("85.000 ден.", r"85\.000 МКД над 8\.500\.000 МКД"),
+}
+
+
+def ckb(
+    slug: str,
+    product: str,
+    page: str,
+    *,
+    step: str,
+    conditions: str,
+    facts: tuple[str, ...],
+    fees: tuple[FeeSpec, ...] | None = None,
+    **more,
+) -> PageSpec:
+    amount, fact = CKB_STEPS[step]
+    document = FeeSpec("Документација", fixed=rf"{NUM} мкд (?:- )?надомест за документација")
+    limit = step if step.startswith("над") else f"за {step}"
+    return PageSpec(
+        slug,
+        product,
+        CKB + quote(page),
+        fees=(document, *(fees or ())),
+        conditions=f"{conditions}; административен надомест според изложеноста: 0 до 400.000 ден., "
+        f"{amount} {limit}",
+        facts=(r"0,00 МКД 400\.000 МКД", fact, *facts),
+        **more,
+    )
+
+
+CKB_PACKAGE = {
+    "product": "Потрошувачки кредит „Доверба“ (ненаменски)",
+    "page": 'кредитен_пакет_"доверба".aspx',
+    "step": "2.500.000 ден.",
+    "term": r"Максимален рок до (\d+) месеци",
+    "amount_max": rf"Износ на кредитот - Максимален износ до {NUM} МКД",
+    "segment": CONSUMER,
+    **MKD_LIMIT,
+}
+CKB_PACKAGE_WHO = (
+    "за државни службеници, вработени во образованието, полицијата, армијата и судството, и во "
+    "фирми одобрени од банката"
+)
+CKB_PACKAGE_FACTS = (
+    r"наменет за вработени во бонитетни фирми одобрени од страна на Банката, државни службеници "
+    r"согласно со Законот за државни службеници, вработените во образованието, полицијата "
+    r"\(вклучително и финансиската полиција\), армијата, судството",
+)
+CKB_STANDARD = {
+    "product": "Потрошувачки кредит (ненаменски)",
+    "page": "стандарден_потрошувачки_кредит.aspx",
+    "step": "1.000.000 ден.",
+    "term": r"Рок на кредитот - До (\d+) месеци",
+    "amount_max": rf"Максимален износ на кредит до {NUM} МКД, но не повеќе од 40 нето",
+    "segment": CONSUMER,
+    **MKD_LIMIT,
+}
+CKB_STANDARD_WHO = "за вработени во приватни фирми"
+CKB_STANDARD_FACTS = (r"Овој кредит е наменет за лица вработени во приватни фирми",)
+CKB_TWO_PRODUCTS = "со најмалку 2 дополнителни кредитни производи од банката"
+CKB_PROPERTY_FEES = (
+    FeeSpec("Правно мислење", fixed=rf"{NUM} МКД надомест за изработка на правно мислење"),
+)
+CKB_HOUSING = {
+    "product": "Станбен кредит",
+    "page": "станбен_кредит_со_валутна_клаузула_во_еур_.aspx",
+    "step": "над 8.500.000 ден.",
+    "fees": CKB_PROPERTY_FEES,
+    "currency": "MKD_EUR",
+    "term": r"Рок на кредитот - До (\d+) месеци",
+    "amount_max": rf"Износ на кредитот - До {NUM} ЕУР",
+    "segment": HOUSING,
+}
+CKB_HOUSING_SALARY = (
+    "За вработени со плата во банката и со дозволено пречекорување или кредитна картичка; за "
+    "станови впишани во имотен лист"
+)
+CKB_HOUSING_SALARY_FACTS = (
+    r"платата ја примаат на сметка во Банката и на кои во рок од 30 дена ќе им бидат одобрени "
+    r"дозволено пречекорување или кредитна картичка",
+    r"За кредитобаратели кои купуваат станови впишани во имотен лист: [\d,]+% фиксна",
+)
+CKB_MORTGAGE = {
+    "product": "Хипотекарен потрошувачки кредит",
+    "page": "хипотекарен_кредит_со_валутна_клаузула_во_еур_.aspx",
+    "step": "над 8.500.000 ден.",
+    "fees": CKB_PROPERTY_FEES,
+    "currency": "MKD_EUR",
+    "amount_currency": "MKD",
+    "term": r"Рок на кредитот - До (\d+) месеци",
+    "amount_min": rf"Износ на кредитот - Минимум {NUM} МКД",
+    "amount_max": rf"Максимум {NUM} МКД",
+    "segment": CONSUMER,
+}
+CKB_MORTGAGE_SALARY = (
+    "За вработени со плата во банката и со дозволено пречекорување или кредитен лимит"
+)
+CKB_MORTGAGE_SALARY_FACTS = (
+    r"платата ја примаат на сметка во Банката за кредити одобрени со валутна клаузула и одобрено "
+    r"дозволено пречекорување или кредитен лимит",
+)
+CKB_VALUATION = "плус трошоци за проценка"
+CKB_CAR = {
+    "product": "Автомобилски кредит (наменски)",
+    "page": "автомобилски_кредит_.aspx",
+    "step": "5.550.000 ден.",
+    "term": r"Рок на искористување - До (\d+) месеци",
+    "amount_max": rf"Максимален износ на кредитот - До {NUM} МКД",
+    "segment": CONSUMER,
+    **MKD_LIMIT,
+}
+CKB_CAR_WHO = (
+    "за нови возила до 3,5 тони; сопствено учество од 10% до 35%, според цената на возилото; со "
+    "залог на возилото и каско осигурување"
+)
+CKB_CAR_FACTS = (
+    r"за купување нови лесни патнички возила до 3,5 тони",
+    r"најмногу до 90% од вредноста на автомобилот со цена до 15 000 ЕУР",
+    r"најмногу до 65% од вредноста на автомобилот со цена над 65 000 ЕУР",
+    r"Договор за невладетелски залог на автомобилот",
+    r"Каско-осигурување на возилото",
+)
+
+CKB_PAGES = (
+    ckb(
+        "package",
+        # The page writes the digits of its rates apart: „5 ,60 %“.
+        rate=r"дозволено пречекорување: (\d ?, ?\d ?\d) ?% фиксна каматна стапка на годишно "
+        r"ниво за првите две години",
+        later=Later(
+            24,
+            rate=r"за првите две годин\w+ (\d ?, ?\d ?\d) ?% ?, и не пониска",
+            least=rf"и не пониска од {PCT} променлива каматна стапка",
+            formula="референтна стапка + 3,36 п.п.",
+        ),
+        conditions="За вработени со плата во банката, или кои ќе ја префрлат во рок од 3 месеци, "
+        f"и со дозволено пречекорување; {CKB_PACKAGE_WHO}; пониска стапка: со жирант, при "
+        "рефинансирање, за рок до 95 месеци или со ризико полиса",
+        facts=(
+            *CKB_PACKAGE_FACTS,
+            r"ја примаат или ќе се одлучат да ја префрлат во рок од 3 месеци",
+            CKB_MARGIN.format("3,36"),
+            r"минус 0,20 п\.п \.за апликации со обезбеден жирант/авалист/кобарател; при "
+            r"рефинансирање [^*]*?доколку рокот на кредитот е до 95 месеци минус 0,40 п\.п ?\. за "
+            r"апликанти [^*]*?ризикополиса",
+        ),
+        # No СВТ: 6,25% is for 5,20%, with the discounts.
+        extra=SALARY,
+        **CKB_PACKAGE,
+    ),
+    ckb(
+        "package-other-clients",
+        rate=r"платата не ја примаат на сметка во Банката (\d ?, ?\d ?\d) ?% \(референтна[^)]*\) "
+        r"променлива каматна стапка на годишно ниво за цел период",
+        rate_type="variable",
+        conditions=f"Референтна стапка + 4,86 п.п.; за вработени без плата во банката: "
+        f"{CKB_PACKAGE_WHO.removeprefix('за ')}",
+        facts=(*CKB_PACKAGE_FACTS, CKB_MARGIN.format("4,86")),
+        extra=ANYONE,
+        **CKB_PACKAGE,
+    ),
+    ckb(
+        "standard",
+        rate=r"(\d\.\d\d)% фиксна каматна стапка за првата година за сите други кредитобаратели",
+        later=Later(
+            12,
+            rate=rf"сите други кредитобаратели\. По истекот на првата година, [^%]*?изнесува {PCT}",
+            formula="референтна стапка + 4,61 п.п.",
+        ),
+        conditions="За вработени со плата во банката, или кои ќе ја префрлат во рок од 90 дена; "
+        f"{CKB_STANDARD_WHO}",
+        facts=(
+            *CKB_STANDARD_FACTS,
+            r"веќе ја примаат платата на сметка во Банката или ќе изјават дека во рок од 90 дена",
+            CKB_MARGIN.format("4,61"),
+        ),
+        # No СВТ: 7,16% is for 5,90%, the rate for employees of chosen companies.
+        extra=SALARY,
+        **CKB_STANDARD,
+    ),
+    ckb(
+        "standard-other-clients",
+        rate=rf"{PCT} променлива каматана? стапка {CKB_MARGIN.format('4,86')}",
+        rate_type="variable",
+        conditions=f"Референтна стапка + 4,86 п.п.; без плата во банката; {CKB_STANDARD_WHO}",
+        facts=(
+            *CKB_STANDARD_FACTS,
+            r"За кредитобаратели кои платата не ја примаат на сметка во Банката",
+        ),
+        extra=ANYONE,
+        **CKB_STANDARD,
+    ),
+    ckb(
+        "pensioners",
+        "Потрошувачки кредит за пензионери",
+        "кредитен_пакет_за_пензионери.aspx",
+        step="900.000 ден.",
+        rate=rf"преку банката : {PCT} променлива каматна стапка",
+        rate_type="variable",
+        term=r"Максимален рок до (\d+) месеци",
+        amount_min=rf"Mинималниот износ на кредитот за пензионери е {NUM} мкд",
+        amount_max=r"до (\d[\d.,]*\d) МКД за други пензионери",
+        conditions="Референтна стапка + 2,86 п.п.; за пензија во банката, или која ќе се префрли "
+        "во рок од 90 дена; до 1.200.000 ден. за пензионери со бенефициран работен стаж; кредитот "
+        "се враќа пред навршени 72 години",
+        facts=(
+            CKB_MARGIN.format("2,86"),
+            r"приматели на пензии преку Банката, односно за пензионери кои потпишале изјава дека "
+            r"во рок од 90 дена",
+            r"1 200 000 МКД за пензионери кои имале бенифициран работен стаж",
+            r"пред навршување на 72 година",
+        ),
+        apr=Apr(
+            rf"{PCT} за кредит во износ од 100 000 МКД, со рок на враќање 36 месеци",
+            "100.000 ден. на 36 месеци",
+            rate=rf"за кредит во износ од 100 000 МКД, со рок на враќање 36 месеци со камата {PCT}",
+        ),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    ckb(
+        "fixed",
+        rate=rf"впишани во имотен лист: {PCT} фиксна каматна стапка за првите пет години",
+        later=Later(
+            60,
+            rate=rf"за првите пет години и {PCT} {CKB_EURIBOR.format('2,404')}",
+            formula="6-месечен ЕУРИБОР + 2,404 п.п.",
+        ),
+        conditions=f"{CKB_HOUSING_SALARY}; {CKB_VALUATION}; пониска стапка: при рефинансирање, за "
+        "примања над 40.000 ден. или за кредит до 60% од вредноста на станот",
+        facts=(
+            *CKB_HOUSING_SALARY_FACTS,
+            r"отстапка на фиксната каматна стапка при рефинансирање на станбени кредити или при "
+            r"лични нето месечни примања над 40,000 мкд",
+            r"ЛТВ изнесува најмногу 60%",
+        ),
+        # No СВТ: 4,30% is for 3,50%, with the discounts.
+        extra=SALARY_SECURED,
+        **CKB_HOUSING,
+    ),
+    ckb(
+        "variable",
+        rate=rf"за периодот потоа или {PCT} {CKB_EURIBOR.format('2,204')}",
+        rate_type="variable",
+        conditions=f"6-месечен ЕУРИБОР + 2,204 п.п.; {CKB_HOUSING_SALARY}; {CKB_VALUATION}",
+        facts=CKB_HOUSING_SALARY_FACTS,
+        extra=SALARY_SECURED,
+        **CKB_HOUSING,
+    ),
+    ckb(
+        "other-clients",
+        rate=rf"{PCT} {CKB_EURIBOR.format('2,904')} променлива годишна каматна стапка за целиот",
+        rate_type="variable",
+        conditions=f"6-месечен ЕУРИБОР + 2,904 п.п.; без плата во банката и {CKB_TWO_PRODUCTS}; "
+        f"{CKB_VALUATION}",
+        facts=(
+            r"не примаат плата на сметка во Банката и користат задолжително минимум 2 дополнителни "
+            r"кредитни производи",
+        ),
+        extra=ANYONE_SECURED,
+        **CKB_HOUSING,
+    ),
+    ckb(
+        "mortgage-fixed",
+        rate=rf"{PCT} фиксна каматна стапка на годишно ниво за првите 4 години",
+        later=Later(
+            48,
+            rate=rf"за првите 4 години и {PCT} {CKB_EURIBOR.format('3,004')}",
+            formula="6-месечен ЕУРИБОР + 3,004 п.п.",
+        ),
+        conditions=f"{CKB_MORTGAGE_SALARY}; {CKB_VALUATION}; пониска стапка: при рефинансирање или "
+        "за примања над 40.000 ден.",
+        facts=(
+            *CKB_MORTGAGE_SALARY_FACTS,
+            r"кај фиксната каматна стапка при: рефинансирања [^;]*?повисоки од 40,000 мкд",
+        ),
+        # No СВТ: 5,22% is for 4,70%, with the discounts.
+        extra=SALARY_SECURED,
+        **CKB_MORTGAGE,
+    ),
+    ckb(
+        "mortgage-variable",
+        rate=rf"за периодот потоа или {PCT} {CKB_EURIBOR.format('2,504')}",
+        rate_type="variable",
+        conditions=f"6-месечен ЕУРИБОР + 2,504 п.п.; {CKB_MORTGAGE_SALARY}; {CKB_VALUATION}",
+        facts=CKB_MORTGAGE_SALARY_FACTS,
+        extra=SALARY_SECURED,
+        **CKB_MORTGAGE,
+    ),
+    ckb(
+        "mortgage-other-clients",
+        rate=rf"{PCT} {CKB_EURIBOR.format('3,404')} променлива",
+        rate_type="variable",
+        conditions=f"6-месечен ЕУРИБОР + 3,404 п.п.; без плата во банката и {CKB_TWO_PRODUCTS}; "
+        f"{CKB_VALUATION}",
+        facts=(
+            r"не примаат плата на сметка во Банката и на кои им се одобрени минимум 2 дополнителни "
+            r"производи",
+        ),
+        extra=ANYONE_SECURED,
+        **CKB_MORTGAGE,
+    ),
+    ckb(
+        "car",
+        rate=rf"{PCT} фиксна каматна стапка за првите две години",
+        later=Later(
+            24,
+            rate=rf"за првите две години {PCT} променлива каматна стапка",
+            formula="референтна стапка + 2,36 п.п.",
+        ),
+        conditions=f"За вработени со плата во банката; {CKB_CAR_WHO}",
+        facts=(
+            *CKB_CAR_FACTS,
+            CKB_MARGIN.format("2,36"),
+            r"За кредитобаратели коишто платата ја примаат на сметка во Банката",
+        ),
+        apr=Apr(
+            rf"{PCT} - за кредит во износ од 1 230 000 МКД",
+            "1.230.000 ден. на 72 месеци",
+            rate=r"за кредит во износ од 1 230 000 МКД \(20 000 ЕУР\), за приматели на плата во "
+            rf"Банката, со рок на враќање 72 месеци и камата од {PCT} за првите две години",
+        ),
+        extra=SALARY_SECURED,
+        **CKB_CAR,
+    ),
+    ckb(
+        "car-other-clients",
+        rate=rf"{PCT} променлива каматна стапка {CKB_MARGIN.format('3,36')}",
+        rate_type="variable",
+        conditions="Референтна стапка + 3,36 п.п.; за вработени без плата во банката; "
+        f"{CKB_CAR_WHO}",
+        facts=(
+            *CKB_CAR_FACTS,
+            r"За кредитобаратели коишто платата не ја примаат на сметка во Банката",
+        ),
+        extra=ANYONE_SECURED,
+        **CKB_CAR,
+    ),
+)
+
+
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
         LoanPages.households("nlb", "НЛБ Банка", NLB_PAGES),
         LoanPages.households("halk", "Халкбанк", HALK_PAGES),
+        LoanPages.households("ckb", "Централна кооперативна банка", CKB_PAGES),
     ]
