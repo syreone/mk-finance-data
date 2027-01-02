@@ -13,7 +13,7 @@ from datetime import datetime
 
 from mkfin.models import Offer
 from mkfin.stages import with_stages
-from mkfin.validate import STALE_AFTER, in_eur
+from mkfin.validate import in_eur, is_current
 
 PORTAL = "nbrm-portal-loans"
 AMOUNT_GAP = 0.02  # 18.450.000 МКД on the portal is "300.000 ЕУР" or "18.500.000 МКД" on a page
@@ -61,7 +61,7 @@ def repeated(read: Iterable[Offer], published: Iterable[Offer], now: datetime) -
     portal's stays: it is the source that the bank itself reports to.
     """
     read = [o for o in read if o.kind == "loan" and o.segment != "firm"]
-    fresh = {o.id: o for o in published if now - o.checked_at <= STALE_AFTER}
+    fresh = {o.id: o for o in published if is_current(o, now)}
     known = {o.id: o for o in [*fresh.values(), *read] if o.kind == "loan" and o.segment != "firm"}
     portal = [o for o in known.values() if o.source == PORTAL]
     pages = [o for o in known.values() if o.source != PORTAL]

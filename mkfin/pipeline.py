@@ -17,6 +17,7 @@ from mkfin.changes import Difference, compare, to_entries
 from mkfin.confirm import Example, page_examples, unconfirmed
 from mkfin.http import Fetcher, SourceError
 from mkfin.models import Change, MarketSeries, Offer, RunsOn, SourceStatus
+from mkfin.promotions import ended
 from mkfin.sources import nbrm_market
 from mkfin.sources.base import OfferSource
 from mkfin.sources.deposit_tables import deposit_tables
@@ -191,8 +192,8 @@ def fetch(
 
 
 def validate(store: Store, reading: Reading, now: datetime) -> Reading:
-    """Correct known errors, set aside offers that fail a check or are held back by a reviewer,
-    and add ЕКС estimates."""
+    """Correct known errors, set aside offers that fail a check, are held back by a reviewer or
+    whose promotion is over, and add ЕКС estimates."""
     held, corrections = store.held(), store.corrections()
     accepted: list[Offer] = []
     for offer in reading.offers:
@@ -206,6 +207,11 @@ def validate(store: Store, reading: Reading, now: datetime) -> Reading:
         found = problems(offer, now)
         if reason := held.get((offer.id, offer.rate)):
             found.append(f"held back in data/review.yaml: {reason}")
+        if last := ended(offer, now):
+            found.append(
+                f"its promotion ended on {last:%d.%m.%Y}, so it is stale; if [the bank's page]"
+                f"({offer.source_url}) shows that it goes on, correct data/corrections.yaml"
+            )
         if found:
             reading.rejected.append(Rejection(offer=offer, problems=found))
             continue

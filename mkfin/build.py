@@ -28,7 +28,7 @@ from mkfin.models import (
     SourceStatus,
 )
 from mkfin.store import Store, dump, offer_order
-from mkfin.validate import STALE_AFTER, problems
+from mkfin.validate import is_current, problems
 
 SITE_URL = "https://syreone.github.io/mk-finance-data"
 KIND_FILES = {"loan": "loans", "deposit": "deposits", "leasing": "leasing"}
@@ -50,13 +50,14 @@ ATOM = "http://www.w3.org/2005/Atom"
 
 
 def split_by_age(offers: list[Offer], now: datetime) -> tuple[list[Offer], list[Offer]]:
-    """Offers not confirmed for 30 days are marked stale and leave the main files."""
+    """Offers not confirmed for 30 days, and those whose promotion is over, are marked stale and
+    leave the main files."""
     current, stale = [], []
     for offer in sorted(offers, key=offer_order):
-        if now - offer.checked_at > STALE_AFTER:
-            stale.append(offer.model_copy(update={"status": "stale"}))
-        else:
+        if is_current(offer, now):
             current.append(offer)
+        else:
+            stale.append(offer.model_copy(update={"status": "stale"}))
     return current, stale
 
 
@@ -367,7 +368,7 @@ def openapi(with_grants: bool) -> str:
     for name, example in (("loans", EXAMPLE_OFFER), ("deposits", deposit), ("leasing", lease)):
         add(
             f"{name}-stale.json",
-            f"{name.capitalize()} not confirmed for 30 days",
+            f"{name.capitalize()} not confirmed for 30 days, or whose promotion is over",
             "Offer",
             example | {"status": "stale"},
         )

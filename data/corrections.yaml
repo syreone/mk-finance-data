@@ -14,6 +14,9 @@
 # (mkfin/pipeline.py, "validate"), and names the corrected offers in out/report.md. When the
 # source reports something else, the row does nothing and the new value waits for review.
 # Delete the row once the source is right.
+#
+# An offer whose text says that its promotion is over is stale (mkfin/promotions.py). If the
+# bank's page shows that the promotion goes on, correct the date in "conditions" here.
 
 - offer: m-banka-loan-general-mkd-eur-fixed-84m-unsecured-salary-6ba1c7
   when: {amount_max: 32000, amount_currency: MKD}
@@ -64,9 +67,13 @@
   reason: "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zeleni-potrosuvacki-kredit says up to 2.000.000 МКД (2027-01-01)"
 
 - offer: prokredit-loan-general-mkd-fixed-95m-unsecured-salary-f3e974
-  when: {amount_max: 1500000}
-  set: {amount_max: 3000000}
-  reason: "https://www.pcb.mk/potroshuvacki-kredit.nspx says up to 3.000.000 ден. (2027-01-01)"
+  when:
+    rate: 5.5
+    conditions: "дополнителни услови: дозволено пречекорување. Важност на промотивен период до 31.12.2026."
+  set:
+    product: "Потрошувачки кредит за рефинансирање (наменски)"
+    conditions: "Само за рефинансирање на постоечки обврски од друга банка во износ од најмалку 70% од вкупниот кредит; со дозволено пречекорување од најмалку една плата; за износ под 300.000 ден. банката ги применува условите од Пакет 3 (7,2%); во промотивен период до 31.01.2027"
+  reason: "https://www.pcb.mk/potroshuvacki-kredit.nspx gives the rate as „од 5,5%“ and links to the packages „со важност до 31.01.2027“. The 5,5% is package 4: refinancing of at least 70% of the loan, up to 1.500.000 ден., as the portal has it: https://www.pcb.mk/content/Promotivni%20Potroshuvacki%20paketi%20so%20vaznost%20do%2031.01.2027K.pdf (2027-01-02)"
 
 - offer: sparkasse-loan-general-mkd-fixed-95m-unsecured-salary-e6bd63
   when:

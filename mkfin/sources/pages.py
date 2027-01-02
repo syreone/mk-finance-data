@@ -13,9 +13,10 @@ import re
 from collections.abc import Callable
 from datetime import date, datetime
 from functools import lru_cache, partial
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import pdfplumber
+from pdfplumber.page import Page
 from pdfplumber.utils.exceptions import PdfminerException
 from selectolax.lexbor import LexborHTMLParser
 
@@ -53,11 +54,17 @@ def _links(page: str, label: str, fetcher: Fetcher) -> list[tuple[re.Match[str],
     ]
 
 
+def _cells(page: Page) -> str:
+    """Every cell of the tables, row by row, apart even where their texts overlap in print."""
+    rows = [row for table in page.extract_tables() for row in table]
+    return " | ".join(cell for row in rows for cell in row if cell is not None) + " |"
+
+
 @lru_cache(maxsize=8)  # several offers can come from one price list
-def _pdf_text(content: bytes) -> str:
+def _pdf_text(content: bytes, read: Callable[[Page], str] = Page.extract_text) -> str:
     try:
         with pdfplumber.open(io.BytesIO(content)) as document:
-            return collapse(" ".join(p.extract_text() for p in document.pages))
+            return collapse(" ".join(read(p) for p in document.pages))
     except (PdfminerException, ValueError) as error:
         raise SourceError(f"the rate list cannot be read: {error}") from error
 
@@ -93,6 +100,22 @@ def price_list(label: str, cover: str) -> Reader:
     in the words of ``cover``, because links on such pages have pointed to the wrong file.
     """
     return partial(_price_list, label, cover)
+
+
+def _linked_table(label: str, fetcher: Fetcher, url: str) -> str:
+    links = {unquote(link): link for _, link in _links(url, label, fetcher)}
+    if len(links) != 1:
+        raise SourceError(f"{len(links)} files instead of one under „{label}“ on {url}")
+    return _pdf_text(fetcher.get(*links.values()), _cells)
+
+
+def linked_table(label: str) -> Reader:
+    """Reads the cells of the PDF that a page links to, as „cell | cell |“.
+
+    ``label`` is a regex of the link text, because the name of the file changes with each issue.
+    If the page links to two issues, none is read: nothing says which one is in force.
+    """
+    return partial(_linked_table, label)
 
 
 def plain(fetcher: Fetcher, url: str) -> str:

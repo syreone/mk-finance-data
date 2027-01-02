@@ -17,7 +17,7 @@ Base address: `https://syreone.github.io/mk-finance-data`
 | `/v1/loans.json` | All loan offers; also `/v1/loans/firm.json`, `consumer.json`, `housing.json` |
 | `/v1/deposits.json` | Deposit offers |
 | `/v1/leasing.json` | Leasing offers |
-| `/v1/loans-stale.json`, `deposits-stale.json`, `leasing-stale.json` | Offers nobody could confirm for 30 days |
+| `/v1/loans-stale.json`, `deposits-stale.json`, `leasing-stale.json` | Offers nobody could confirm for 30 days, or whose promotion is over |
 | `/v1/market/latest.json`, `history.json` | НБРМ average rates since January 2015 and the EUR/MKD middle rate |
 | `/v1/changes.json`, `/feed.xml` | Confirmed changes, newest first, as JSON and Atom |
 | `/v1/schema/*.json` | JSON Schema of every record type |
@@ -99,7 +99,7 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | [sporedi.nbrm.mk](https://sporedi.nbrm.mk) | Household loans and deposits | The JSON behind the public page, `POST /to/api/public/loan` and `/deposit` |
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
 | РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк, Комерцијална, НЛБ, АЛТА | Firm loans | Their product pages |
-| Комерцијална, Стопанска, НЛБ, Халкбанк, Шпаркасе, ПроКредит, ЦКБ, АЛТА, ТТК, Силк Роуд | Household loans that the portal lacks, or lists with an old rate | Their product pages |
+| Комерцијална, Стопанска, НЛБ, Халкбанк, Шпаркасе, ПроКредит, ЦКБ, АЛТА, ТТК, Силк Роуд | Household loans that the portal lacks, or lists with an old rate | Their product pages; ПроКредит's consumer packages from the PDF that its page links to |
 | ПроКредит | Firm loans | The price list for legal entities that is in force (PDF), and the product pages of its credit lines |
 
 **A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal or a bank's spreadsheet is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
@@ -150,6 +150,8 @@ The daily workflow and the local job take the same steps:
 3. **A source fails:** its data stays as it was. For a source read on GitHub an issue "Source failing: …" opens; a local one is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. If only some loans of a bank cannot be read, for example because one sentence on a page changed, the others are checked as usual. Those loans are neither removed nor confirmed, and the issue "Loans not read: …" or `meta.json` names them. An institution that vanishes from a source counts as a failure, not as a removal.
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
+
+**Promotions.** If an offer's text gives the last day of its promotion („во промотивен период до 31.01.2027“), the offer moves to the `-stale` file the day after, even if НБРМ's portal and the bank's page still show it. The run report names it with the reason. If the bank has extended the promotion, a person corrects the date in `data/corrections.yaml`, with the proof. A date that only ends a lower fee does not count ([`promotions.py`](mkfin/promotions.py)).
 
 **Validation.** Loan and leasing rates must be within 0–25%, deposit rates within 0–10% and fees within 0–5%, with plausible amounts and terms and an ЕКС that is not below the rate. Anything else is reported and not published.
 
@@ -258,7 +260,7 @@ make serve     # the site at http://localhost:8000
 - **Fail loudly.** Each page has to contain the wording the parser expects. A redesigned page becomes an issue, not a wrong number.
 - **Ids come from the terms, not from the rate,** so an offer keeps its id when its rate moves. If only the wording changes, the old id is matched again.
 - **Known gaps stay visible.** `null` fees, `manual` institutions and stale files say what we do not know.
-- **Few dependencies.** `httpx`, `pydantic`, `selectolax`, `openpyxl` and `pyyaml`; `pdfplumber` only for Стопанска's rate list.
+- **Few dependencies.** `httpx`, `pydantic`, `selectolax`, `openpyxl` and `pyyaml`; `pdfplumber` only for the lists that Стопанска and ПроКредит publish as PDF.
 
 ## Licences
 
@@ -274,7 +276,7 @@ mk-finance-data е слободен збир податоци за камати�
 
 **Од каде се податоците.** Од јавните страници на банките, од споредбата на НБРМ (sporedi.nbrm.mk) и од статистиката на НБРМ (nbstat.nbrm.mk). Стапка од споредбата на НБРМ ја објавуваме само ако истата стапка стои и на страницата на банката. Секоја понуда има линк до изворот и датум на последна проверка.
 
-**Како се менуваат.** Кога некоја камата ќе се смени, промената прво ја прегледува човек, па потоа се објавува. Понуда што не е потврдена 30 дена излегува од главниот список.
+**Како се менуваат.** Кога некоја камата ќе се смени, промената прво ја прегледува човек, па потоа се објавува. Понуда што не е потврдена 30 дена, или чија промоција завршила, излегува од главниот список.
 
 **Како да ги користите.** Адресите се во табелата [Endpoints](#endpoints). За вашата страница има готова табела што се вметнува со два реда код, во делот [Feed and widget](#feed-and-widget). Промените може да ги следите преку [feed.xml](https://syreone.github.io/mk-finance-data/feed.xml).
 
