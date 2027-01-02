@@ -22,6 +22,8 @@ class SourceResult:
     offers: list[Offer] = field(default_factory=list)
     skipped: int = 0  # rows outside the scope, e.g. deposits in USD
     problems: list[str] = field(default_factory=list)  # rows that could not be read
+    #: Offer id -> why it could not be read. It is neither confirmed nor removed.
+    unread: dict[str, str] = field(default_factory=dict)
 
 
 class OfferSource(Protocol):

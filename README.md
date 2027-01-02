@@ -99,13 +99,16 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | [sporedi.nbrm.mk](https://sporedi.nbrm.mk) | Household loans and deposits | The JSON behind the public page, `POST /to/api/public/loan` and `/deposit` |
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
 | РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк, Комерцијална, НЛБ, АЛТА | Firm loans | Their product pages |
+| Комерцијална, Стопанска, НЛБ, Халкбанк, Шпаркасе, ПроКредит, ЦКБ, АЛТА, ТТК, Силк Роуд | Household loans that the portal lacks, or lists with an old rate | Their product pages |
 | ПроКредит | Firm loans | The price list for legal entities that is in force (PDF), and the product pages of its credit lines |
 
 **A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal or a bank's spreadsheet is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
 
+**No household loan is published twice.** Most loans on the banks' pages are not on the portal. If both have one, with the same rates for the same clients and the same longest term or highest amount, the one already published stays and the run report names the other ([`twins.py`](mkfin/twins.py)). The same holds for a loan that the portal adds later.
+
 Institutions come from the official registers: [banks](https://www.nbrm.mk/banki.nspx) and [savings houses](https://www.nbrm.mk/stedilnici.nspx) from НБРМ, leasing companies from the [Ministry of Finance](https://finance.gov.mk/mk-MK/oblasti/registri) ([register, 17 April 2026, PDF](https://portal.mdt.gov.mk/post-body-files/registri-finansii-file-BQIm.pdf)).
 
-АЛТА банка has no household offers here: the bank and the portal both show a deposit table from December 2025.
+АЛТА банка has no deposits here: the bank and the portal both show a deposit table from December 2025.
 
 These are `manual`, which means that a person has to enter their offers in `data/manual/`:
 
@@ -123,7 +126,7 @@ The client reads `robots.txt` first, asks for each page once per run with a paus
 | Sources | Read from | When |
 | --- | --- | --- |
 | The banks' own pages and spreadsheets, except ТТК | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
-| НБРМ (nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk) and the firm loans of ТТК банка | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
+| НБРМ (nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk) and the loans that are read from ТТК банка's own pages | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
 
 НБРМ's servers answer requests from GitHub's servers with 401 or 403, and ТТК's do not answer them reliably, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
 
@@ -144,7 +147,7 @@ The daily workflow and the local job take the same steps:
 2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it.
    The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
    If the phrase that proves a loan's purpose is gone from the bank's page, the request names the lost phrase. Merging it publishes the loan without a purpose; if the bank only changed the wording, the phrase in `firm_pages.py` is updated instead.
-3. **A source fails:** its data stays as it was. For a source read on GitHub an issue "Source failing: …" opens; a local one is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. An institution that vanishes from a source counts as a failure, not as a removal.
+3. **A source fails:** its data stays as it was. For a source read on GitHub an issue "Source failing: …" opens; a local one is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. If only some loans of a bank cannot be read, for example because one sentence on a page changed, the others are checked as usual. Those loans are neither removed nor confirmed, and the issue "Loans not read: …" or `meta.json` names them. An institution that vanishes from a source counts as a failure, not as a removal.
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
 
@@ -167,7 +170,9 @@ Example: a loan of 10,000 for 60 months at 6% with a 1% approval fee.
 
 A loan whose rate changes on the way is worked out in two stages: after the fixed period, the monthly payment is calculated again for the remaining balance and term at the later rate. For example, 3.3% for 10 years and then 5.096%, over 360 months, is an ЕКС of 4.06%. If the conditions give only the lowest value the later rate can have, the result is the least the ЕКС can be (`basis: minimum_later_rate`). If the fixed period or the later rate is not known, there is no estimate, also when the source calls the loan fixed.
 
-Some banks report to НБРМ an ЕКС that is lower than their own two rates allow. We keep that value in `apr_published` and set `apr_published_too_low`. The run report lists these loans. It also lists every loan whose `apr_published` differs from the СВТ on the bank's page, if the page has an example with the same rate and term.
+A percent fee is taken from the highest amount of the loan, and a fixed fee is weighed against it. A fixed fee in the other currency is converted at a fixed 61.5 denars for a euro. If the loan has no highest amount, we use a typical one: 5,000 euros for a consumer loan, 20,000 for a secured consumer loan, 75,000 for a housing loan and 50,000 for a firm loan, or the same in denars for a loan in denars.
+
+Some banks report to НБРМ an ЕКС that is lower than their own two rates allow. We keep that value in `apr_published` and set `apr_published_too_low`. The run report lists these loans. A СВТ from the example on a bank's page is checked with the amount and term of that example. The report also lists every loan whose `apr_published` differs from the СВТ on the bank's page, if the page has an example with the same rate and term.
 
 It is always an estimate. It leaves out insurance, valuation and notary costs unless they are published as fees. The institution's own figure is the binding one.
 
@@ -205,7 +210,11 @@ The widget shows one offer per institution. Loans are ranked by `apr_published`,
 - The API does not have every offer. If a bank shows a rate only as an image, on request or not at all, it is missing here.
 - The confirmation checks that a rate is on the bank's page, not that the page is up to date.
 - A loan priced only by a formula, such as "6M EURIBOR + 2.9%", or only "from" a rate, is not published: there is no number that stays true. If a page gives both a rate and a formula, we publish the rate and keep the formula in `conditions`.
-- Silence on a firm page is not an answer. A fee that the page does not mention is `null`, not free. If the page does not say whether the rate is fixed, `rate_type` is `fixed` and `conditions` says that the page is silent. If it names no currency for the loan, `currency` is that of its limits.
+- Loans that few people can get are left out: for the staff of chosen employers, for flats from listed builders, for one shop, school or dealer, and loans secured by a deposit. So are loans at 0%, whose cost is in the fees or the price of the goods.
+- If a bank's page names a loan's later rate only by a formula and gives no СВТ for it, the loan is not published. Most of НЛБ's loans with a later rate are missing for this reason.
+- `apr_published` of a loan read from a bank's page is the СВТ of the example on that page. `conditions` names the amount and term of the example, or says that the page gives none. It is left out if the example is for another rate, or if it cannot be right with the later rate.
+- A fee with a minimum, such as "1%, at least 6,000 denars", is stored as its percent, and the minimum is in the fee's name. For a small loan the real fee is higher than our estimate assumes.
+- Silence on a page is not an answer. A fee that the page does not mention is `null`, not free. If a firm page does not say whether the rate is fixed, `rate_type` is `fixed` and `conditions` says that the page is silent. If it names no currency for the loan, `currency` is that of its limits.
 - Credit lines of РБСМ and ЕИБ can run out before a bank takes down its page. Ask the bank if there is money left.
 - No leasing company publishes a yearly rate, so `leasing.json` is empty for now.
 - Offers in currencies other than MKD and EUR are left out.
@@ -236,7 +245,7 @@ make serve     # the site at http://localhost:8000
 
 1. Add it to `data/institutions.yaml` with its name as in the register and the register's address.
 2. Read its `robots.txt` and terms. If automated reading is not allowed, or there is no rate to read, set `collection: manual` with a `manual_reason` and copy a file in `data/manual/`.
-3. Otherwise pick the closest source: a `PageSpec` in `mkfin/sources/firm_pages.py` for a product page (with a `Purpose` if the page says what the loan is for, and `facts` for what you repeat in `conditions`), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
+3. Otherwise pick the closest source: a `PageSpec` (`mkfin/sources/loan_pages.py`) in `mkfin/sources/firm_pages.py` or `household_pages.py` for a product page (with a `Purpose` if the page says what the loan is for, and `facts` for what you repeat in `conditions`), a `DepositTable` in `mkfin/sources/deposit_tables.py` for a spreadsheet, or a new class with `collect()`.
 4. Save a trimmed copy of the page in `tests/fixtures/` and test the values against it.
 
 ## Design decisions
@@ -269,6 +278,6 @@ mk-finance-data е слободен збир податоци за камати�
 
 **Како да ги користите.** Адресите се во табелата [Endpoints](#endpoints). За вашата страница има готова табела што се вметнува со два реда код, во делот [Feed and widget](#feed-and-widget). Промените може да ги следите преку [feed.xml](https://syreone.github.io/mk-finance-data/feed.xml).
 
-**Важно.** Ова се јавни услови, а не лична понуда. Проценката на ЕКС е наша пресметка; важи износот што ќе ви го даде институцијата. Објавената ЕКС за кредитите на граѓаните е онаа што банките ја пријавуваат во НБРМ. Податоците не се финансиски совет, па проверете ги условите кај институцијата пред да одлучите.
+**Важно.** Ова се јавни услови, а не лична понуда. Проценката на ЕКС е наша пресметка; важи износот што ќе ви го даде институцијата. Објавената ЕКС за кредитите на граѓаните е онаа што банките ја пријавуваат во НБРМ или СВТ од примерот на страницата на банката. Податоците не се финансиски совет, па проверете ги условите кај институцијата пред да одлучите.
 
 **Лиценца.** Податоците се под CC BY 4.0: користете ги слободно и наведете го изворот. Кодот е под MIT.

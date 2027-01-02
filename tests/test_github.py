@@ -1,6 +1,6 @@
 import json
 
-from mkfin.github import LABEL, PREFIX, plan_issues, sync_issues
+from mkfin.github import LABEL, PARTLY, PREFIX, plan_issues, sync_issues
 from mkfin.models import SourceStatus
 
 
@@ -22,6 +22,18 @@ def test_open_update_and_close():
         ("close", f"{PREFIX}C", 8),
     ]
     assert "`HTTP 503 x`" in actions[0].body and "Last success: never" in actions[0].body
+
+
+def test_loans_that_could_not_be_read_have_their_own_issue():
+    partly = status("A", "ok", "1 offers could not be read: x")
+    (opened,) = plan_issues([partly], {})
+    assert (opened.kind, opened.title) == ("open", f"{PARTLY}A")
+    assert "1 offers could not be read: x" in opened.body
+    # The whole source fails: one issue closes and the other opens.
+    actions = plan_issues([status("A", "failing")], {f"{PARTLY}A": 3})
+    assert [(a.kind, a.title) for a in actions] == [("open", f"{PREFIX}A"), ("close", f"{PARTLY}A")]
+    actions = plan_issues([status("A", "ok")], {f"{PARTLY}A": 3})
+    assert [(a.kind, a.number) for a in actions] == [("close", 3)]
 
 
 def test_sync_calls_gh():

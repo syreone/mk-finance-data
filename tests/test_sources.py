@@ -20,10 +20,9 @@ from mkfin.sources.firm_pages import (
     INVESTMENT,
     WORKING_CAPITAL,
     DevelopmentBank,
-    FirmPages,
     firm_sources,
-    read_page,
 )
+from mkfin.sources.loan_pages import LoanPages, read_page
 from mkfin.sources.nbrm_portal import INSTITUTIONS, PortalSource
 from mkfin.validate import problems
 
@@ -168,8 +167,8 @@ def test_not_a_spreadsheet(make_fetcher):
 # --- firm pages ---
 
 
-def page_sources() -> list[FirmPages]:
-    return [s for s in firm_sources() if isinstance(s, FirmPages)]
+def page_sources() -> list[LoanPages]:
+    return [s for s in firm_sources() if isinstance(s, LoanPages)]
 
 
 def test_every_firm_offer_is_plausible(firm_offers):
@@ -434,8 +433,12 @@ def test_the_newest_price_list_is_read(make_fetcher):
 )
 def test_a_price_list_that_cannot_be_trusted(make_fetcher, edit, message):
     source = next(s for s in firm_sources() if s.id == "prokredit-firm-loans")
-    with pytest.raises(SourceError, match=message):
-        source.collect(make_fetcher(with_price_lists(edit)), NOW)
+    result = source.collect(make_fetcher(with_price_lists(edit)), NOW)
+    from_list = {s.offer_id("prokredit") for s in source.pages if s.url == PRICE_LISTS}
+    assert set(result.unread) == from_list
+    assert all(message in why for why in result.unread.values())
+    # The loans with a page of their own are still read.
+    assert len(result.offers) == len(source.pages) - len(from_list) == 4
 
 
 def test_a_price_list_for_later_waits_for_its_day(make_fetcher):
@@ -615,6 +618,57 @@ def test_a_reworded_page_fails_loudly(make_fetcher):
     for source in firm_sources():
         with pytest.raises(SourceError):
             source.collect(fetcher, NOW)
+
+
+def test_one_reworded_loan_does_not_stop_its_bank(make_fetcher, firm_offers):
+    source = next(s for s in firm_sources() if s.id == "ckb-firm-loans")
+
+    def reworded(request):
+        page = answer(request).text
+        return httpx.Response(200, text=page.replace("приходите од продажба", "прометот"))
+
+    result = source.collect(make_fetcher(reworded), NOW)
+    assert result.unread == {"ckb-loan-firm-obrt": "obrt: the condition is no longer where it was"}
+    others = {o.id: o for o in result.offers}
+    assert len(others) == len(source.pages) - 1
+    assert all(others[i] == firm_offers[i] for i in others)
+
+
+def test_one_reworded_card_does_not_stop_the_others(make_fetcher):
+    def reworded(request):
+        return httpx.Response(200, text=answer(request).text.replace("1,95%", "по договор", 1))
+
+    result = DevelopmentBank().collect(make_fetcher(reworded), NOW)
+    assert len(result.unread) == 1 and len(result.offers) == 6
+
+
+def test_a_missing_page_is_asked_for_once(make_fetcher):
+    asked = []
+
+    def handler(request):
+        asked.append(unquote(str(request.url)))
+        gone = "Земјоделски_кредитен_фонд" in asked[-1]
+        return httpx.Response(404) if gone else answer(request)
+
+    source = next(s for s in firm_sources() if s.id == "ttk-firm-loans")
+    result = source.collect(make_fetcher(handler), NOW)
+    assert len(result.unread) == 4 and len(result.offers) == 15  # four loans on that page
+    assert sum("Земјоделски_кредитен_фонд" in url for url in asked) == 1
+
+
+def test_a_silent_site_is_not_asked_for_every_page(make_fetcher):
+    asked = []
+
+    def down(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        asked.append(request.url.path)
+        return httpx.Response(503)
+
+    source = next(s for s in firm_sources() if s.id == "ttk-firm-loans")
+    with pytest.raises(SourceError, match=r"HTTP 503.*does not answer"):
+        source.collect(make_fetcher(down), NOW)
+    assert len(asked) == 2 * 3  # two pages, each with its retries
 
 
 def test_a_new_loan_card_is_reported(make_fetcher):

@@ -1,0 +1,74 @@
+[
+ {
+  "title": "4_300_1_0_807_Variable_NominalInterest",
+  "value": "7.43"
+ },
+ {
+  "title": "4_300_1_0_807_Variable_ReferenceInterest",
+  "value": "2.65"
+ },
+ {
+  "title": "4_300_1_0_807_Variable_PercentagePoint",
+  "value": "4.78"
+ },
+ {
+  "title": "4_300_2_0_807_Variable_NominalInterest",
+  "value": "7.43"
+ },
+ {
+  "title": "4_300_2_0_807_Variable_ReferenceInterest",
+  "value": "2.65"
+ },
+ {
+  "title": "4_300_2_0_807_Variable_PercentagePoint",
+  "value": "4.78"
+ },
+ {
+  "title": "4_200_1_0_807_Variable_NominalInterest",
+  "value": "5.9"
+ },
+ {
+  "title": "4_200_1_0_807_Variable_ReferenceInterest",
+  "value": "2.65"
+ },
+ {
+  "title": "4_200_1_0_807_Variable_PercentagePoint",
+  "value": "3.18"
+ },
+ {
+  "title": "4_200_2_0_807_Variable_NominalInterest",
+  "value": "5.9"
+ },
+ {
+  "title": "4_200_2_0_807_Variable_ReferenceInterest",
+  "value": "2.65"
+ },
+ {
+  "title": "4_200_2_0_807_Variable_PercentagePoint",
+  "value": "3.18"
+ },
+ {
+  "title": "4_200_1_1_807_Fixed_NominalInterest",
+  "value": "5.1"
+ },
+ {
+  "title": "4_200_1_1_807_Fixed_ReferenceInterest",
+  "value": "0"
+ },
+ {
+  "title": "4_200_1_1_807_Fixed_PercentagePoint",
+  "value": "0"
+ },
+ {
+  "title": "4_200_2_1_807_Fixed_NominalInterest",
+  "value": "4.9"
+ },
+ {
+  "title": "4_200_2_1_807_Fixed_ReferenceInterest",
+  "value": "0"
+ },
+ {
+  "title": "4_200_2_1_807_Fixed_PercentagePoint",
+  "value": "0"
+ }
+]

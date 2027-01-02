@@ -6,12 +6,14 @@ the rate only in a PDF price list that a page links to.
 
 from __future__ import annotations
 
+import html
 import io
+import json
 import re
 from collections.abc import Callable
 from datetime import date, datetime
 from functools import lru_cache, partial
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import pdfplumber
 from pdfplumber.utils.exceptions import PdfminerException
@@ -99,3 +101,44 @@ def plain(fetcher: Fetcher, url: str) -> str:
 
 def scripted(fetcher: Fetcher, url: str) -> str:
     return page_text(fetcher.get(url))
+
+
+#: kb.mk ships each article in a script, in three languages: Title:"…",Intro:…,Content:'…',TitleEn:
+_ARTICLE = re.compile(
+    r"""Title:"((?:[^"\\]|\\.)*)",Intro:.*?,Content:(["'])(.*?)(?<!\\)\2,TitleEn:""", re.DOTALL
+)
+#: A rate that the page itself fills in later: <span class="… 4_200_1_1_807_Fixed_NominalInterest">
+_BLANK = re.compile(r'<span class="templateInline\w* (\w+)"[^>]*>[^<]*</span>')
+_ESCAPES = {"n": " ", "t": " ", "r": " "}
+
+
+def articles(fetcher: Fetcher, url: str) -> str:
+    """The Macedonian articles of a kb.mk page, each after „§ its title:“.
+
+    The page loads some of its rates from a public list and writes them into marked places. They
+    are put there here too; a place without a value stays empty, so its loan is not read.
+    """
+    source = fetcher.get(url).decode("utf-8", errors="replace")
+    found = [
+        (title, re.sub(r"\\(.)", lambda m: _ESCAPES.get(m[1], m[1]), content))
+        for script in LexborHTMLParser(source).css("script")
+        for title, _, content in _ARTICLE.findall(script.text())
+    ]
+    blanks = any(_BLANK.search(body) for _, body in found)
+    values = _templates(fetcher, url) if blanks else {}
+    return collapse(
+        " ".join(
+            f"§ {title}: {html_text(f'<body>{_fill(body, values)}</body>'.encode())}"
+            for title, body in found
+        )
+    )
+
+
+def _fill(body: str, values: dict[str, str]) -> str:
+    return _BLANK.sub(lambda m: html.escape(values.get(m[1], "")), body)
+
+
+def _templates(fetcher: Fetcher, url: str) -> dict[str, str]:
+    site = "{0.scheme}://{0.netloc}".format(urlsplit(url))
+    rows = json.loads(fetcher.get(f"{site}/Services/Templates.asmx/GetTemplates?group=4"))
+    return {row["title"]: row["value"] or "" for row in rows}

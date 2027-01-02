@@ -85,6 +85,10 @@ BANK_PAGES = {
 RATES = " ".join(sorted({f"{r['nominalInterestRate']:.2f}%" for r in _portal_rows()}))
 
 
+#: The pages of household loans: decoded URL -> fixture file
+HOUSEHOLD_PAGES = fixture_json("household_pages.json")
+
+
 def answer(request: httpx.Request) -> httpx.Response:
     url = unquote(str(request.url))
     if url.endswith("/robots.txt"):
@@ -93,6 +97,11 @@ def answer(request: httpx.Request) -> httpx.Response:
         name = "nbrm_overnight" if "/5_" in url else "nbrm_new_business"
         part = "meta" if request.method == "GET" else "data"
         return httpx.Response(200, content=(FIXTURES / f"{name}_{part}.json").read_bytes())
+    if name := HOUSEHOLD_PAGES.get(url):
+        content = (FIXTURES / name).read_bytes()
+        if url in BANK_PAGES:  # the portal has other loans on the same page
+            content = content.replace(b"</body>", f"<p>{RATES}</p></body>".encode())
+        return httpx.Response(200, content=content)
     for part, name in PAGES.items():
         if part in url:
             return httpx.Response(200, content=(FIXTURES / name).read_bytes())

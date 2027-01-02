@@ -12,6 +12,18 @@
     "error": null
   },
   {
+    "id": "alta-household-loans",
+    "name": "АЛТА банка: кредити за граѓани",
+    "url": "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/potroshuvacki-krediti-paketi/paket-za-javna-administracija/paket-za-administracija-za-bitola.nspx",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 20,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
     "id": "ckb-firm-loans",
     "name": "Централна кооперативна банка: кредити за фирми",
     "url": "https://www.ccbank.mk/%D0%B1%D0%B8%D0%B7%D0%BD%D0%B8%D1%81_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%E2%80%9E%D0%B4%D0%BE%D0%B2%D0%B5%D1%80%D0%B1%D0%B0_-%D0%BE%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82%E2%80%9C.aspx",
@@ -21,6 +33,18 @@
     "rejected": 0,
     "skipped": 0,
     "last_success": "2027-01-02T12:01:59Z",
+    "error": null
+  },
+  {
+    "id": "ckb-household-loans",
+    "name": "Централна кооперативна банка: кредити за граѓани",
+    "url": "https://www.ccbank.mk/%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%D0%BD_%D0%BF%D0%B0%D0%BA%D0%B5%D1%82_%22%D0%B4%D0%BE%D0%B2%D0%B5%D1%80%D0%B1%D0%B0%22.aspx",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 13,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
     "error": null
   },
   {
@@ -48,6 +72,18 @@
     "error": null
   },
   {
+    "id": "halk-household-loans",
+    "name": "Халкбанк: кредити за граѓани",
+    "url": "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/so-polisa-od-nezgoda",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 9,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
     "id": "komercijalna-deposits",
     "name": "Комерцијална банка: депозити",
     "url": "https://www.kb.mk/content/Depoziti-NBRSM.xlsx",
@@ -69,6 +105,18 @@
     "rejected": 0,
     "skipped": 0,
     "last_success": "2027-01-02T12:01:59Z",
+    "error": null
+  },
+  {
+    "id": "komercijalna-household-loans",
+    "name": "Комерцијална банка: кредити за граѓани",
+    "url": "https://www.kb.mk/potrosuvacki-2600000.nspx",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 9,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
     "error": null
   },
   {
@@ -144,6 +192,18 @@
     "error": null
   },
   {
+    "id": "nlb-household-loans",
+    "name": "НЛБ банка: кредити за граѓани",
+    "url": "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/nlb-violetovi-krediti",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 19,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
     "id": "prokredit-firm-loans",
     "name": "ПроКредит банка: кредити за фирми",
     "url": "https://www.pcb.mk/tarifi.nspx",
@@ -153,6 +213,18 @@
     "rejected": 0,
     "skipped": 0,
     "last_success": "2027-01-02T12:01:59Z",
+    "error": null
+  },
+  {
+    "id": "prokredit-household-loans",
+    "name": "ПроКредит банка: кредити за граѓани",
+    "url": "https://www.pcb.mk/stanben-kredit.nspx",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 6,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
     "error": null
   },
   {
@@ -168,6 +240,30 @@
     "error": null
   },
   {
+    "id": "silk-road-household-loans",
+    "name": "Силк Роуд Банка: кредити за граѓани",
+    "url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_HipPotKred",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 6,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
+    "id": "sparkasse-household-loans",
+    "name": "Шпаркасе банка: кредити за граѓани",
+    "url": "https://www.sparkasse.mk/mk/private-clients/krediti/nenamenski-krediti1/vibe-on-namenski-kredit-za-mladi",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 1,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
     "id": "stopanska-firm-loans",
     "name": "Стопанска банка: кредити за фирми",
     "url": "https://www.stb.com.mk/pravni-lica/kreditni-proizvodi/krediti-od-evropska-investiciona-banka/",
@@ -180,6 +276,18 @@
     "error": null
   },
   {
+    "id": "stopanska-household-loans",
+    "name": "Стопанска банка: кредити за граѓани",
+    "url": "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/do-1800000-denari-30000-evra/",
+    "runs_on": "github",
+    "status": "ok",
+    "offers": 35,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
+    "error": null
+  },
+  {
     "id": "ttk-firm-loans",
     "name": "ТТК банка: кредити за фирми",
     "url": "https://www.ttk.com.mk/Web/%D0%9F%D0%A0%D0%90%D0%92%D0%9D%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%BD%D0%B8_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9E%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82_-_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D0%B2%D0%B8%D0%BD%D0%B3_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82_%D0%B2%D0%BE_%D0%B4%D0%B5%D0%BD%D0%B0%D1%80%D0%B8.aspx",
@@ -189,6 +297,18 @@
     "rejected": 0,
     "skipped": 0,
     "last_success": "2027-01-02T15:56:49Z",
+    "error": null
+  },
+  {
+    "id": "ttk-household-loans",
+    "name": "ТТК банка: кредити за граѓани",
+    "url": "https://www.ttk.com.mk/Web/%D0%A4%D0%98%D0%97%D0%98%D0%A7%D0%9A%D0%98_%D0%9B%D0%98%D0%A6%D0%90/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8/%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B8_%D0%B1%D0%B5%D0%B7_%D1%80%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE_%D0%B6%D0%B8%D0%B2%D0%BE%D1%82%D0%BD%D0%BE_%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5/%D0%95%D0%9A%D0%9E_%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82.aspx",
+    "runs_on": "local",
+    "status": "ok",
+    "offers": 6,
+    "rejected": 0,
+    "skipped": 0,
+    "last_success": "2027-01-02T16:26:24Z",
     "error": null
   }
 ]

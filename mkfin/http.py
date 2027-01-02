@@ -5,9 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 import ssl
+import threading
 import time
+from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -22,8 +24,16 @@ class SourceError(RuntimeError):
     """A source could not be read, or no longer looks the way we expect."""
 
 
+class NoAnswer(SourceError):
+    """A site that did not answer after every retry. Its next page will hardly do better."""
+
+
 class Fetcher:
     """Fetches each URL at most once per run and keeps the raw answer on disk."""
+
+    #: One request at a time per site, also when several sources are read side by side.
+    _turns: ClassVar[defaultdict[str, threading.Lock]] = defaultdict(threading.Lock)
+    _last_request: ClassVar[dict[str, float]] = {}
 
     def __init__(
         self,
@@ -50,7 +60,6 @@ class Fetcher:
         self._retries, self._backoff, self._delay = 1 if once_a_day else retries, backoff, delay
         self._memory: dict[str, bytes] = {}
         self._robots: dict[str, RobotFileParser] = {}
-        self._last_request: dict[str, float] = {}
 
     def __enter__(self) -> Fetcher:
         return self
@@ -89,21 +98,22 @@ class Fetcher:
     def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         host = urlsplit(url).netloc
         for attempt in range(self._retries):
-            wait = self._last_request.get(host, 0) + self._delay - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            try:
-                response = self._client.request(method, url, **kwargs)
-                if response.status_code not in RETRY_STATUS:
-                    return response
-                problem = f"HTTP {response.status_code}"
-            except httpx.HTTPError as error:
-                problem = f"{type(error).__name__}: {error}"
-            finally:
-                self._last_request[host] = time.monotonic()
+            with self._turns[host]:
+                wait = self._last_request.get(host, 0) + self._delay - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                try:
+                    response = self._client.request(method, url, **kwargs)
+                    if response.status_code not in RETRY_STATUS:
+                        return response
+                    problem = f"HTTP {response.status_code}"
+                except httpx.HTTPError as error:
+                    problem = f"{type(error).__name__}: {error}"
+                finally:
+                    self._last_request[host] = time.monotonic()
             if attempt + 1 < self._retries:
                 time.sleep(self._backoff * 2**attempt)
-        raise SourceError(f"{problem} from {url} after {self._retries} attempts")
+        raise NoAnswer(f"{problem} from {url} after {self._retries} attempts")
 
     def _allowed(self, url: str) -> bool:
         parts = urlsplit(url)

@@ -10,13 +10,27 @@ and the yearly figure is ``(1 + i) ** 12 - 1``. It is always an estimate.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from mkfin.models import AprEstimate, Fee, Offer
 from mkfin.stages import with_stages
+from mkfin.validate import EUR_IN_MKD
 
 #: How far a published ЕКС may be below ours, in percentage points, before it is flagged.
 TOLERANCE = 0.1
+
+#: If a loan has no highest amount, its fixed fees are weighed against one typical amount for its
+#: kind, in euros. With percent fees only, the amount makes no difference.
+TYPICAL_AMOUNT_EUR = {
+    "consumer": 5_000,
+    "consumer, secured": 20_000,
+    "housing": 75_000,
+    "firm": 50_000,
+}
+
+#: How ``loan_pages`` names the bank's example in ``conditions``: amount, currency and term.
+EXAMPLE = re.compile(r"СВТ [\d,]+% е за ([\d.]+) (ден\.|евра) на (\d+) (месеци|години)")
 
 
 def annuity(principal: float, yearly_rate: float, months: int) -> float:
@@ -86,6 +100,24 @@ def estimate_apr(
     return ((1 + i) ** 12 - 1) * 100
 
 
+def _in_currency(value: float, have: str, want: str) -> float:
+    if have == want:
+        return value
+    return value * EUR_IN_MKD if want == "MKD" else value / EUR_IN_MKD
+
+
+def _principal(offer: Offer) -> tuple[float, str] | None:
+    """The amount of the estimate and its currency: the highest one, or else a typical one."""
+    if offer.amount_max and offer.amount_currency:
+        return offer.amount_max, offer.amount_currency
+    if offer.kind != "loan":
+        return None
+    secured = offer.segment == "consumer" and offer.secured
+    typical = TYPICAL_AMOUNT_EUR[f"{offer.segment}, secured" if secured else offer.segment]
+    currency = "MKD" if offer.currency == "MKD" else "EUR"
+    return _in_currency(typical, "EUR", currency), currency
+
+
 def for_offer(offer: Offer) -> AprEstimate | None:
     """Estimate for one offer, or None where one would mislead.
 
@@ -104,14 +136,24 @@ def for_offer(offer: Offer) -> AprEstimate | None:
             return None
         later = (offer.rate_fixed_months, offer.rate_later)
     fees = offer.fees or []
-    if any(f.fixed for f in fees) and (
-        offer.amount_max is None
-        or {f.fixed_currency for f in fees if f.fixed} != {offer.amount_currency}
-    ):
-        return None
+    found = _principal(offer)
+    if found is None and any(f.fixed for f in fees):
+        return None  # leasing without an amount
+    principal, currency = found or (100_000.0, "EUR")
+    fees = [
+        f.model_copy(
+            update={
+                "fixed": _in_currency(f.fixed, f.fixed_currency, currency),
+                "fixed_currency": currency,
+            }
+        )
+        if f.fixed and f.fixed_currency
+        else f
+        for f in fees
+    ]
     exact = offer.rate_qualifier == "exact"
     rate = offer.rate if exact else (offer.rate_max or offer.rate)
-    value = estimate_apr(rate, offer.term_max_months, fees, offer.amount_max or 100_000.0, later)
+    value = estimate_apr(rate, offer.term_max_months, fees, principal, later)
     basis = "rate" if exact else "upper_bound"
     if later:
         basis = "minimum_later_rate" if offer.rate_later_status == "minimum" else "both_rates"
@@ -123,11 +165,34 @@ def for_offer(offer: Offer) -> AprEstimate | None:
     )
 
 
-def published_too_low(offer: Offer) -> bool | None:
-    """Is the published ЕКС below what the two rate stages already cost, before any fee?"""
-    estimate = offer.apr_estimate
-    if offer.apr_published is None or estimate is None or offer.rate_later is None:
+def for_example(offer: Offer) -> AprEstimate | None:
+    """Our ЕКС for the amount and term of the bank's own example, if ``conditions`` names it.
+
+    A later rate weighs less in a short loan, so an example is not compared with the longest term.
+    """
+    example = EXAMPLE.search(offer.conditions or "")
+    if not example:
         return None
+    amount, currency, term, unit = example.groups()
+    return for_offer(
+        offer.model_copy(
+            update={
+                "amount_max": float(amount.replace(".", "")),
+                "amount_currency": "EUR" if currency == "евра" else "MKD",
+                "term_max_months": int(term) * (12 if unit == "години" else 1),
+            }
+        )
+    )
+
+
+def published_too_low(offer: Offer) -> bool | None:
+    """Is the published ЕКС below ours for the two rate stages and the fees we know of?
+
+    Never true without ``apr_estimate``: that is the value to compare the loan by instead.
+    """
+    if offer.apr_published is None or offer.apr_estimate is None or offer.rate_later is None:
+        return None
+    estimate = for_example(offer) or offer.apr_estimate
     if round(estimate.value - offer.apr_published, 2) > TOLERANCE:
         return True
     # Above the least possible ЕКС is not the same as right.

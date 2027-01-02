@@ -1,7 +1,11 @@
+from pathlib import Path
+
 import pytest
 
 from mkfin import apr
 from mkfin.models import Fee
+from mkfin.store import Store
+from mkfin.validate import EUR_IN_MKD
 
 
 def fee(period="one_off", **values):
@@ -59,7 +63,12 @@ def test_offer_estimates(make_offer):
         {"rate_type": "combined"},
         {"term_max_months": None},
         {"kind": "deposit", "segment": "term"},
-        {"fees": [Fee(name="x", fixed=50, fixed_currency="EUR", period="one_off")]},
+        {
+            "kind": "leasing",
+            "segment": "vehicle",
+            "amount_max": None,
+            "fees": [Fee(name="x", fixed=50, fixed_currency="EUR", period="one_off")],
+        },
     ],
 )
 def test_no_estimate_where_it_would_mislead(make_offer, values):
@@ -69,3 +78,72 @@ def test_no_estimate_where_it_would_mislead(make_offer, values):
 def test_impossible_cash_flows_are_refused():
     with pytest.raises(ValueError):
         apr.monthly_irr(1000, [100])
+
+
+def test_a_fee_in_another_currency_is_converted(make_offer):
+    """As in most housing loans: the limits are in euros and the fees in denars."""
+    loan = {"rate": 4.8, "term_max_months": 360, "currency": "MKD_EUR"}
+    denars = make_offer(
+        **loan,
+        amount_max=30_000,
+        amount_currency="EUR",
+        fees=[fee(fixed=6_150, fixed_currency="MKD")],
+    )
+    euros = denars.model_copy(update={"fees": [fee(fixed=100, fixed_currency="EUR")]})
+    assert apr.for_offer(denars) == apr.for_offer(euros)
+    assert apr.for_offer(denars).value > apr.for_offer(make_offer(**loan)).value
+    # The other way round: a limit in denars and a fee in euros.
+    limit = {"amount_max": 30_000 * EUR_IN_MKD, "amount_currency": "MKD"}
+    assert apr.for_offer(euros.model_copy(update=limit)) == apr.for_offer(euros)
+    assert denars.fees[0].fixed == 6_150  # the published fee stays as it is
+
+
+@pytest.mark.parametrize(
+    ("segment", "secured", "euros"),
+    [
+        ("consumer", None, 5_000),
+        ("consumer", True, 20_000),
+        ("housing", True, 75_000),
+        ("firm", True, 50_000),
+    ],
+)
+@pytest.mark.parametrize("currency", ["MKD", "MKD_EUR", "EUR"])
+def test_without_a_highest_amount_a_typical_one_is_used(
+    make_offer, segment, secured, euros, currency
+):
+    loan = make_offer(
+        segment=segment,
+        secured=secured,
+        currency=currency,
+        amount_max=None,
+        amount_currency=None,
+        fees=[fee(fixed=5_000, fixed_currency="MKD")],
+    )
+    typical = {"amount_max": euros, "amount_currency": "EUR"}
+    if currency == "MKD":
+        typical = {"amount_max": euros * EUR_IN_MKD, "amount_currency": "MKD"}
+    assert apr.for_offer(loan) == apr.for_offer(loan.model_copy(update=typical))
+    assert apr.checked(loan).amount_max is None  # the published amount stays unknown
+
+
+def test_a_flag_never_comes_without_an_estimate(make_offer):
+    """The bank's example has a term, but the loan has none: nothing to compare it by."""
+    offer = apr.checked(
+        make_offer(
+            rate=3.95,
+            rate_type="combined",
+            term_max_months=None,
+            apr_published=4.0,
+            conditions="3,95% фиксна за првите 10 години, потоа 6% променлива; "
+            "СВТ 4% е за 75.000 евра на 300 месеци",
+        )
+    )
+    assert offer.rate_later == 6 and apr.for_example(offer).value > 4.1
+    assert offer.apr_estimate is None and offer.apr_published_too_low is None
+
+
+def test_every_flag_in_the_published_data_has_an_estimate():
+    """A reader that compares by ``apr_estimate`` must always find it."""
+    offers = Store(Path(__file__).parent.parent).offers()
+    flagged = [o for o in offers if o.apr_published_too_low]
+    assert flagged and all(o.apr_estimate for o in flagged)

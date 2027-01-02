@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 
 from mkfin import apr, cli, confirm, pipeline
 from mkfin.build import SCHEMAS, apr_text, atom_feed, build, split_by_age
+from mkfin.changes import compare
 from mkfin.confirm import Example
 from mkfin.github import plan_issues
 from mkfin.models import Change, Meta, Offer
@@ -111,6 +112,47 @@ def test_a_broken_source_leaves_its_data_alone(store, run):
     assert kept == [o for o in before if o.source == "ttk-firm-loans"]
 
 
+def test_a_broken_loan_is_neither_removed_nor_confirmed(store, run):
+    run(accept=True)
+    before = {o.id: o for o in store.offers()}
+    broken_id = "ckb-loan-firm-obrt"
+
+    def reworded(request):
+        page = answer(request)
+        if "ccbank.mk" not in request.url.host:
+            return page
+        return httpx.Response(200, text=page.text.replace("приходите од продажба", "прометот"))
+
+    reading, diff, _ = run(LATER, reworded)
+    assert not diff.needs_review
+    after = {o.id: o for o in store.offers()}
+    assert after[broken_id] == before[broken_id]  # its old date too, so it goes stale in time
+    others = [o for o in after.values() if o.source == "ckb-firm-loans" and o.id != broken_id]
+    assert others and {o.checked_at for o in others} == {LATER}
+    _, stale = split_by_age(store.offers(), NOW + timedelta(days=30, hours=1))
+    assert broken_id in {o.id for o in stale} and not {o.id for o in others} & {o.id for o in stale}
+
+    status = {s.id: s for s in reading.sources}["ckb-firm-loans"]
+    assert (status.status, status.last_success, status.rejected) == ("ok", LATER, 1)
+    assert broken_id in status.error
+    assert f"`{broken_id}`: obrt: the condition" in run_report(store, reading, diff)
+    (issue,) = plan_issues(reading.sources, {})
+    assert issue.title == "Loans not read: Централна кооперативна банка: кредити за фирми"
+
+    # Accepting other changes that day does not remove it either.
+    run(LATER, reworded, accept=True)
+    assert broken_id in {o.id for o in store.offers()}
+
+
+def test_a_new_loan_does_not_take_the_id_of_a_broken_one(make_offer):
+    values = {"source": "nlb-household-loans"}
+    old, new = make_offer(id="old", **values), make_offer(id="new", **values)
+    assert [o.id for o, _ in compare([old], [new], {(old.source, "nlb")}).changed] == []
+    diff = compare([old], [new], {(old.source, "nlb")}, {"old"})
+    assert [o.id for o in diff.new] == ["new"]
+    assert [o.id for o in diff.untouched] == ["old"]
+
+
 def test_an_institution_that_vanishes_is_a_fault_not_a_removal(store, run):
     run(accept=True)
 
@@ -200,18 +242,26 @@ def test_a_known_portal_error_stays_corrected(store, run):
 
     reading, diff, _ = run(LATER)  # the next day the portal repeats its error
     assert not diff.needs_review and amount() == (32000, "EUR")
-    assert list(reading.corrected) == [M_BANKA_LOAN]
+    assert M_BANKA_LOAN in reading.corrected
     text = run_report(store, reading, diff)
     assert "amount_currency MKD → EUR: https://mbank.mk/loans" in text
     # "publish" in scripts/local-nbrm.sh can validate one reading more than once
     assert pipeline.validate(store, reading, LATER).corrected == reading.corrected
 
     reading, diff, _ = run(LATER, portal_says(currencyDescription="ЕУР"))  # the portal is fixed
-    assert not diff.needs_review and not reading.corrected
+    assert not diff.needs_review and M_BANKA_LOAN not in reading.corrected
 
     reading, diff, _ = run(LATER, portal_says(maxAmount=35000.0))  # another value: ask a person
     assert [new.id for _, new in diff.changed] == [M_BANKA_LOAN]
-    assert not reading.corrected and amount() == (32000, "EUR")
+    assert M_BANKA_LOAN not in reading.corrected and amount() == (32000, "EUR")
+
+
+def test_a_corrected_term_keeps_the_id(store):
+    """A new id would remove the loan on the first day that its page cannot be read."""
+    shutil.copy(ROOT / "data" / "corrections.yaml", store.data)
+    for known in store.corrections().values():
+        if "term_max_months" in known.set:
+            assert "id" not in known.set, known.offer
 
 
 HALK_DEPOSIT = "halk-deposit-term-{}-fixed-36m-from-50-139792"
@@ -515,7 +565,7 @@ def test_a_lost_purpose_phrase_goes_to_the_review_request(store, make_fetcher, m
 # --- where each source is read ---
 
 NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}
-LOCAL = NBRM | {"ttk-firm-loans"}
+LOCAL = NBRM | {"ttk-firm-loans", "ttk-household-loans"}
 
 
 def refuse_local(request):
@@ -555,6 +605,7 @@ def test_a_workflow_leaves_local_data_alone(store, run):
         "nbrm-portal-deposits",
         "nbrm-portal-loans",
         "ttk-firm-loans",
+        "ttk-household-loans",
     }
     assert kept == [o for o in store.offers() if o.source in LOCAL]
     assert store.market() == market

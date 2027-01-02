@@ -10,7 +10,7 @@
   website: https://www.kb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕИБ 7 and РБСМ pages. The bank's own loans and Green Finance Facility are priced by a formula, so they are not published."
+  notes: "Household loans: НБРМ portal, confirmed on the bank's pages, and the product pages for loans that the portal lacks. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the ЕИБ 7 and РБСМ pages. The bank's own loans and Green Finance Facility are priced by a formula, so they are not published."
 - id: stopanska
   name: Стопанска банка АД Скопје
   short_name: Стопанска банка
@@ -18,7 +18,7 @@
   website: https://www.stb.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the ЕИБ 7 page; the other firm pages show no rate that we can publish.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the ЕИБ 7 page; the other firm pages show no rate that we can publish.'
 - id: nlb
   name: НЛБ банка АД Скопје
   short_name: НЛБ банка
@@ -26,8 +26,8 @@
   website: https://www.nlb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the ЕИБ
-    and РБСМ pages. For its own loans the bank''s page gives fees and a reference rate, but no interest rate.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the ЕИБ
+    and РБСМ pages. For its own loans the bank''s page gives fees and a reference rate, but no interest rate. Household loans with a later rate given only as a formula are not published.'
 - id: halk
   name: Халк банка АД Скопје
   short_name: Халкбанк
@@ -35,7 +35,7 @@
   website: https://www.halkbank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: "Household loans: НБРМ portal, confirmed on the bank's pages. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the pages of its credit lines. Its own loans show no rate, and the РБСМ line for investment and working capital only a formula."
+  notes: "Household loans: НБРМ portal, confirmed on the bank's pages, and the product pages for loans that the portal lacks. Deposits: the bank's own spreadsheet for НБРМ. Firm loans: the pages of its credit lines. Its own loans show no rate, and the РБСМ line for investment and working capital only a formula."
 - id: sparkasse
   name: Шпаркасе банка АД Скопје
   short_name: Шпаркасе банка
@@ -43,7 +43,7 @@
   website: https://www.sparkasse.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s site prices two EBRD
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the bank''s site prices two EBRD
     programmes by a formula and shows no other rate, so none is published.'
 - id: prokredit
   name: ПроKредит банка АД Скопје
@@ -52,7 +52,7 @@
   website: https://www.pcb.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the
     bank''s price list for legal entities and its ЕИБ 7 and РБСМ pages.'
 - id: univerzalna
   name: Универзална инвестициона банка АД Скопје
@@ -69,7 +69,7 @@
   website: https://www.ccbank.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s product pages.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the bank''s product pages.'
 - id: alta
   name: АЛТА банка АД Битола
   short_name: АЛТА банка
@@ -77,7 +77,7 @@
   website: https://www.altabanka.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: "Firm loans: the bank's product pages. Households: none published, because НБРМ's portal and the bank's site both show a deposit table last saved in December 2025."
+  notes: "Firm loans: the bank's product pages. Household loans: the product pages. Deposits: none published, because НБРМ's portal and the bank's site both show a table last saved in December 2025."
 - id: ttk
   name: ТТК банка АД Скопје
   short_name: ТТК банка
@@ -85,7 +85,7 @@
   website: https://www.ttk.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s product pages.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the bank''s product pages.'
 - id: silk-road
   name: Силк Роуд Банка АД Скопје
   short_name: Силк Роуд Банка
@@ -93,7 +93,7 @@
   website: https://www.silkroadbank.com.mk/
   register_source: https://www.nbrm.mk/banki.nspx
   collection: scraper
-  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate. Firm loans: the bank''s site shows no interest rate for them.'
+  notes: 'Households: НБРМ portal, where the bank''s own page shows the same rate, and the product pages for loans that the portal lacks. Firm loans: the bank''s site shows no interest rate for them.'
 - id: m-banka
   name: M банка АД Скопје
   short_name: М Банка

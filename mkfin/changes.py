@@ -87,15 +87,18 @@ def _family(offer: Offer) -> tuple[Any, ...]:
     )
 
 
-def rematch(old: dict[str, Offer], new: dict[str, Offer]) -> dict[str, Offer]:
+def rematch(
+    old: dict[str, Offer], new: dict[str, Offer], rejected: set[str] = frozenset()
+) -> dict[str, Offer]:
     """Keep the old id when an offer only had its wording or link changed.
 
     Ids carry a fingerprint of the description. If exactly one offer of a family
-    disappeared and exactly one appeared, they are the same offer.
+    disappeared and exactly one appeared, they are the same offer. One that was
+    ``rejected`` or could not be read has not disappeared.
     """
     gone, came = defaultdict(list), defaultdict(list)
     for key, offer in old.items():
-        if key not in new:
+        if key not in new and key not in rejected:
             gone[_family(offer)].append(offer)
     for key, offer in new.items():
         if key not in old:
@@ -121,7 +124,7 @@ def compare(
     exactly as it was: it keeps its old ``checked_at`` and goes stale in time.
     """
     old = {o.id: o for o in stored}
-    new = rematch(old, {o.id: o for o in fresh})
+    new = rematch(old, {o.id: o for o in fresh}, rejected)
     difference = Difference()
     for key, offer in old.items():
         if key in new:

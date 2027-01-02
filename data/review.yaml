@@ -52,3 +52,9 @@
 - offer: ttk-deposit-term-eur-fixed-60m-from-50-787747
   rate: 1.35
   reason: "the bank's page lists terms up to 36 months only"
+- offer: halk-loan-pensioners-mkd-combined-95m-unsecured-salary-5cd381
+  rate: 5.4
+  reason: "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/za-penzioneri offers pensioners 5,2% only (2027-01-01)"
+- offer: ttk-loan-purpose-mkd-fixed-120m-secured-salary-414448
+  rate: 3
+  reason: "secured by a deposit, as its own conditions say; such loans are not published (2027-01-01)"
