@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument(
                 "--only",
                 choices=("github", "local"),
-                help="read only the sources for GitHub, or only НБРМ and ТТК (local)",
+                help="read only the sources for GitHub, or only НБРМ, ТТК and Силк Роуд (local)",
             )
         if name in ("build", "run"):
             command.add_argument(

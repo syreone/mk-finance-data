@@ -565,13 +565,13 @@ def test_a_lost_purpose_phrase_goes_to_the_review_request(store, make_fetcher, m
 # --- where each source is read ---
 
 NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}
-LOCAL = NBRM | {"ttk-firm-loans", "ttk-household-loans"}
+LOCAL = NBRM | {"ttk-firm-loans", "ttk-household-loans", "silk-road-household-loans"}
+LOCAL_HOSTS = ("nbrm.mk", "ttk.com.mk", "srb.mk")
 
 
 def refuse_local(request):
-    """Neither НБРМ nor ТТК answers GitHub's servers."""
-    host = request.url.host
-    assert "nbrm.mk" not in host and "ttk.com.mk" not in host, f"asked: {request.url}"
+    """НБРМ, ТТК and Силк Роуд do not answer GitHub's servers."""
+    assert not request.url.host.endswith(LOCAL_HOSTS), f"asked: {request.url}"
     return answer(request)
 
 
@@ -604,6 +604,7 @@ def test_a_workflow_leaves_local_data_alone(store, run):
     assert {o.source for o in kept} == {
         "nbrm-portal-deposits",
         "nbrm-portal-loans",
+        "silk-road-household-loans",
         "ttk-firm-loans",
         "ttk-household-loans",
     }
@@ -650,7 +651,7 @@ def test_meta_shows_where_and_when(store, run):
 
 def test_no_issue_for_a_source_that_was_not_read(store, run):
     def down(request):
-        refused = "nbrm.mk" in request.url.host or "ttk.com.mk" in request.url.host
+        refused = request.url.host.endswith(LOCAL_HOSTS)
         return httpx.Response(403) if refused else answer(request)
 
     run(accept=True)

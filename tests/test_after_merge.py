@@ -102,14 +102,67 @@ def test_a_merged_review_gets_a_new_time_without_a_conflict(clone, how):
     assert clone.git("rev-parse", "HEAD") == clone.git("ls-remote", "origin", "main").split()[0]
     assert clone.git("diff", "--name-only", "HEAD~1").split() == ["index.html", "v1/meta.json"]
 
-    assert "already moved" in after_merge(clone, before)  # a second run adds nothing
+    assert "up to date" in after_merge(clone, before)  # a second run adds nothing
     assert clone.published()[0] == time
 
 
-def test_a_push_without_new_data_keeps_the_time(clone):
+def head(clone: Clone) -> str:
+    return clone.git("ls-remote", "origin", "main").split()[0]
+
+
+def test_only_data_changed(clone):
+    before = clone.git("rev-parse", "HEAD")
+    clone.set_rate("nlb-a", 3.9)
+    pushed = clone.commit("a correction in data/")
+    clone.git("push", "origin", "main")
+    assert clone.published() == ("2026-12-24T12:00:00Z", {"nlb-a": 4.1, "ttk-b": 5.0})
+
+    after_merge(clone, before)
+    time, rates = clone.published()
+    assert time != "2026-12-24T12:00:00Z" and rates == {"nlb-a": 3.9, "ttk-b": 5.0}
+    assert clone.git("status", "--porcelain") == ""
+    assert clone.git("rev-parse", "HEAD~1") == pushed
+    assert clone.git("rev-parse", "HEAD") == head(clone)
+
+    rebuilt = head(clone)
+    for start in (before, pushed):  # a second run, and a run for the rebuild itself: no loop
+        assert "up to date" in after_merge(clone, start)
+    assert head(clone) == rebuilt and clone.published()[0] == time
+
+
+def test_a_push_that_rebuilt_everything_is_left_alone(clone):
+    """The local job, the daily check and "make accept" build before they push."""
+    before = clone.git("rev-parse", "HEAD")
+    clone.set_rate("nlb-a", 3.9)
+    build(clone.store, NOW + timedelta(hours=3))
+    pushed = clone.commit("data: НБРМ update")
+    clone.git("push", "origin", "main")
+    assert "up to date" in after_merge(clone, before)
+    assert head(clone) == pushed
+    assert clone.published()[0] == "2026-12-24T15:00:00Z"
+
+
+@pytest.mark.parametrize("path", ["data/review.yaml", "mkfin/http.py"])
+def test_a_push_that_changes_nothing_published(clone, path):
+    before = clone.git("rev-parse", "HEAD")
+    (clone.root / path).parent.mkdir(exist_ok=True)
+    (clone.root / path).write_text("# a comment\n")
+    pushed = clone.commit("a comment")
+    clone.git("push", "origin", "main")
+    assert "up to date" in after_merge(clone, before)
+    assert head(clone) == pushed
+    assert clone.published()[0] == "2026-12-24T12:00:00Z"
+
+
+def test_a_new_page_or_schema_keeps_the_time(clone):
+    """Sites download the data again when the time moves, and the data is the same."""
     before = clone.git("rev-parse", "HEAD")
     (clone.root / "v1" / "schema" / "offer.json").write_text("{}")
-    clone.commit("a schema")
+    (clone.root / "index.html").write_text("the page of an older version")
+    clone.commit("code that builds another page and schema")
     clone.git("push", "origin", "main")
-    assert "no published data changed" in after_merge(clone, before)
+    after_merge(clone, before)
+    changed = clone.git("diff", "--name-only", "HEAD~1").split()
+    assert changed == ["index.html", "v1/schema/offer.json"]
+    assert clone.git("rev-parse", "HEAD") == head(clone)
     assert clone.published()[0] == "2026-12-24T12:00:00Z"
