@@ -8,7 +8,7 @@
     "offers": 4,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -20,7 +20,7 @@
     "offers": 20,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -32,7 +32,7 @@
     "offers": 7,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -44,7 +44,7 @@
     "offers": 13,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -56,7 +56,7 @@
     "offers": 57,
     "rejected": 0,
     "skipped": 9,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -68,7 +68,7 @@
     "offers": 10,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -80,7 +80,7 @@
     "offers": 9,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -92,7 +92,7 @@
     "offers": 176,
     "rejected": 0,
     "skipped": 48,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -104,7 +104,7 @@
     "offers": 6,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -116,7 +116,7 @@
     "offers": 9,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -128,7 +128,7 @@
     "offers": 3,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -188,7 +188,7 @@
     "offers": 5,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -200,7 +200,7 @@
     "offers": 19,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -212,7 +212,7 @@
     "offers": 9,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -221,10 +221,10 @@
     "url": "https://www.pcb.mk/stanben-kredit.nspx",
     "runs_on": "github",
     "status": "ok",
-    "offers": 6,
+    "offers": 9,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -236,7 +236,7 @@
     "offers": 7,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -244,12 +244,12 @@
     "name": "Силк Роуд Банка: кредити за граѓани",
     "url": "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_HipPotKred",
     "runs_on": "github",
-    "status": "ok",
-    "offers": 6,
+    "status": "failing",
+    "offers": 0,
     "rejected": 0,
     "skipped": 0,
     "last_success": "2027-01-02T16:26:24Z",
-    "error": null
+    "error": "SourceError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011) from https://www.srb.mk/robots.txt after 3 attempts; not asked for, because www.srb.mk does not answer"
   },
   {
     "id": "sparkasse-household-loans",
@@ -260,7 +260,7 @@
     "offers": 1,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -272,7 +272,7 @@
     "offers": 3,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T12:01:59Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
@@ -284,7 +284,7 @@
     "offers": 35,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-02T16:26:24Z",
+    "last_success": "2027-01-02T17:39:53Z",
     "error": null
   },
   {
