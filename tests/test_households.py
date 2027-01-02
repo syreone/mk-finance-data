@@ -126,7 +126,10 @@ LOANS = {
         "1% + 1000 + 4000 + 1000",
         4.2,
     ),
-    "prokredit consumer-insured": (6.0, "fixed", 120, 3_000_000, "1% + 1000", None),
+    "prokredit consumer-insured": (6.0, "fixed", 120, None, "1% + 1000", None),
+    "prokredit consumer-package-1": (5.7, "fixed", 95, 1_500_000, "1% + 1000", None),
+    "prokredit consumer-package-2": (6.4, "fixed", 95, 1_500_000, "1% + 1000", None),
+    "prokredit consumer-package-3": (7.2, "fixed", 95, 1_500_000, "1% + 1000", None),
     "prokredit consumer-green": (6.9, "36m→8 minimum", 84, 3_000_000, "1.25% + 1000", None),
     "prokredit consumer-green-other-clients": (
         8.5,

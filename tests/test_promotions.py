@@ -161,22 +161,36 @@ def test_a_promotion_that_is_over_hides_no_loan_on_the_banks_page(make_offer):
 PROKREDIT = "prokredit-loan-general-mkd-fixed-95m-unsecured-salary-f3e974"
 
 
-def test_the_extended_promotion_of_prokredit_is_corrected(store, make_offer):
-    """The portal says 31.12.2026; the bank's list of packages says 31.01.2027."""
+def test_the_refinancing_loan_of_prokredit_is_corrected(store, make_offer):
+    """The portal does not say that the 5,5% is for refinancing, nor that it goes on."""
     shutil.copy(ROOT / "data" / "corrections.yaml", store.data)
     row = store.corrections()[PROKREDIT]
     now = datetime(2027, 1, 2, 12, tzinfo=UTC)
-    values = {"id": PROKREDIT, "institution_id": "prokredit", "segment": "consumer", "rate": 5.5}
-    portal = make_offer(**values | row.when, checked_at=now)
+    portal = make_offer(
+        id=PROKREDIT,
+        institution_id="prokredit",
+        segment="consumer",
+        product="Потрошувачки кредит (ненаменски)",
+        amount_max=1_500_000,
+        apr_published=6.03,
+        checked_at=now,
+        **row.when,
+    )
     assert ended(portal, now) == date(2026, 12, 31)
 
-    def read(day):
-        return pipeline.validate(store, Reading(started_at=day, offers=[portal]), day)
+    def read(offer, day):
+        return pipeline.validate(store, Reading(started_at=day, offers=[offer]), day)
 
-    (offer,) = read(now).offers
-    assert last_day(offer) == date(2027, 1, 31) and offer.amount_max == 3_000_000
-    (rejection,) = read(datetime(2027, 2, 1, 12, tzinfo=UTC)).rejected
+    (offer,) = read(portal, now).offers
+    assert offer.product == "Потрошувачки кредит за рефинансирање (наменски)"
+    assert (offer.rate, offer.amount_max, offer.apr_published) == (5.5, 1_500_000, 6.03)
+    assert "најмалку 70%" in offer.conditions and last_day(offer) == date(2027, 1, 31)
+    (rejection,) = read(portal, datetime(2027, 2, 1, 12, tzinfo=UTC)).rejected
     assert "its promotion ended on 31.01.2027" in rejection.problems[0]
+
+    # The proof is for 5,5% only: another rate does not get the new day.
+    other = portal.model_copy(update={"rate": 5.9})
+    assert not read(other, now).corrected
 
 
 def test_the_published_files(store, make_offer):

@@ -27,7 +27,7 @@ from mkfin.sources.loan_pages import (
     LoanPages,
     PageSpec,
 )
-from mkfin.sources.pages import Reader, articles, plain, scripted
+from mkfin.sources.pages import Reader, articles, linked_table, plain, scripted
 
 CONSUMER, HOUSING = "consumer", "housing"
 #: Who the loan is for, and what secures it. ``secured`` means property, a vehicle or a deposit.
@@ -1331,6 +1331,75 @@ def pcb_green(slug: str, who: str, position: str, extra: dict[str, object], *fac
     )
 
 
+PCB_CONSUMER = PCB + "potroshuvacki-kredit.nspx"
+#: The page shows only the lowest rate, as „од 5,5%“. The loans themselves are the packages of the
+#: PDF that it links to. Package 4, the 5,5%, comes from НБРМ's portal (data/corrections.yaml).
+PCB_PACKAGES = linked_table(r"линк\.")
+PCB_COLUMNS = (
+    r"Валута \| Износ \| Максимален рок \(месеци\) \| "
+    r"Фиксна каматна стапка за примател на плата \| "
+    r"Фиксна каматна стапка за непримател на плата \| "
+    r"Период на фиксна каматна стапка \(години\) \| "
+    r"Обезбедување \| Провизија за исплата \| Дополнителен услов \| Намена \| "
+)
+
+
+def pcb_package(number: int, product: str, who: str, amount: str, salary: str, *facts: str):
+    """``amount`` and ``salary`` are regexes of the cells „Износ“ and „Обезбедување“."""
+
+    def cell(column: int, pattern: str) -> str:
+        return rf"ПАКЕТ {number} \| {PCB_COLUMNS}" + r"[^|]*\| " * column + pattern
+
+    return PageSpec(
+        f"package-{number}",
+        product,
+        PCB_CONSUMER,
+        rate=cell(3, rf"{PCT} \|"),
+        term=cell(2, r"(\d+) \|"),
+        amount_min=cell(1, rf"Мин {NUM} до") if amount.startswith("Мин") else None,
+        amount_max=cell(1, amount),
+        fees=(
+            *pcb_fees(
+                cell(7, r"{PCT} или минимум {least} ден"),
+                "4.500",
+                PCB_APPLICATION,  # only on the page
+            ),
+        ),
+        conditions=f"Пакет {number}: {who}; со дозволено пречекорување од најмалку една плата; над "
+        "1.000.000 ден. со солемнизиран договор или нотарски акт на меница, и/или со полиса за "
+        "животно осигурување; без надомест за исплата ако 80% од кредитот е за рефинансирање или "
+        "со полиса за животно осигурување",
+        facts=(
+            cell(0, r"МКД \|"),
+            cell(
+                2, r"(\d+) \| [^|]*\| / \| \1 месеци \|"
+            ),  # only with a salary, and fixed to the end
+            cell(
+                6,
+                r"- Солемнизиран договор/Нотарски акт на меница над 1\.000\.000 мкд и плата "
+                rf"{salary} ?мкд - и /или полиса за животно осигурување \|",
+            ),
+            cell(
+                7,
+                r"[^|]*0% доколку 80% од кредитот е со намена рефинансирање обврски во друга банка "
+                r"или обезбеден со полиса за животно осигурување \|",
+            ),
+            cell(8, r"Задолжително одобрување на дозволено пречекорување на износ од минимум една"),
+            cell(9, r"Ненаменски \|"),
+            *facts,
+        ),
+        last_day=r"ПОТРОШУВАЧКИ КРЕДИТИ / ПАКЕТИ со важност до ([\d.]+\d)",
+        # No СВТ: 6,03% is for 5,5%.
+        read=scripted,
+        also=((PCB_CONSUMER, PCB_PACKAGES),),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    )
+
+
+PCB_FROM_300001 = rf"Мин 300\.001 до {NUM} МКД \|"
+
 PROKREDIT_PAGES = (
     PageSpec(
         "10-years",
@@ -1379,10 +1448,11 @@ PROKREDIT_PAGES = (
     PageSpec(
         "insured",
         "Потрошувачки кредит (ненаменски)",
-        PCB + "potroshuvacki-kredit.nspx",
+        PCB_CONSUMER,
         rate=rf"до максимум 120 месеци, но со камата од {PCT}",
         term=r"За кредити обезбедени со полиса, рокот на кредитот може да биде до максимум (\d+)",
-        amount_max=rf"Максимален износ на кредит {NUM} ден",
+        # No highest amount: the 3.000.000 of the page is not said to be for this loan, and no
+        # package goes above 1.500.000.
         fees=pcb_fees(PCB_DISBURSEMENT, "4.500", PCB_APPLICATION),
         conditions="Само со полиса за животно осигурување и со дозволено пречекорување од најмалку "
         "една плата; за вработени со плата во банката или кои ќе ја префрлат; без надомест за "
@@ -1398,6 +1468,32 @@ PROKREDIT_PAGES = (
         segment=CONSUMER,
         extra=SALARY,
         **MKD_LIMIT,
+    ),
+    pcb_package(
+        1,
+        "Потрошувачки кредит за плата од најмалку 50.000 ден. (ненаменски)",
+        "за плата од најмалку 50.000 ден. во банката",
+        PCB_FROM_300001,
+        r"=> ?50\.000",
+    ),
+    pcb_package(
+        2,
+        "Потрошувачки кредит за плата од 30.001 до 50.000 ден. (ненаменски)",
+        "за плата од 30.001 до 50.000 ден. во банката",
+        PCB_FROM_300001,
+        r"во ранг од 30\.001 мкд до 50\.000",
+    ),
+    pcb_package(
+        3,
+        "Потрошувачки кредит за плата до 30.000 ден. или за износ до 300.000 ден. (ненаменски)",
+        "за плата до 30.000 ден. во банката, а за износ до 300.000 ден. со која било плата во "
+        "банката (банката вели „под 300.000“, а другите пакети почнуваат од 300.001, па износот од "
+        "точно 300.000 ден. го вбројуваме тука)",
+        rf"До {NUM} мкд\* \|",
+        r"=< ?30\.000",
+        r"за износи на кредит под 300\.000 денари без оглед на рангот на платата на "
+        r"кредитобарателот важат условите од Пакет 3",
+        r"ПАКЕТ 1 [^*]*?\| Мин 300\.001 до .*? ПАКЕТ 2 [^*]*?\| Мин 300\.001 до ",
     ),
     pcb_green(
         "green",

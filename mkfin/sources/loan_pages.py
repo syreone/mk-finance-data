@@ -100,6 +100,9 @@ class PageSpec:
     #: Regexes of what ``conditions`` repeats from the page: a formula, a last date, who can apply.
     #: If one is gone, the loan is not read, so that old conditions never stand beside a new rate.
     facts: tuple[str, ...] = ()
+    #: Regex, one group: the last day of the loan's promotion. It is read together with the rate and
+    #: written into ``conditions``, so that a new day never stands beside an old rate.
+    last_day: str | None = None
     #: Rates of other offers that ``conditions`` names as „{package}“: name -> regex, one group.
     #: They are read each time, so that an old one never stands beside a new rate.
     quoted: dict[str, str] = field(default_factory=dict)
@@ -205,6 +208,9 @@ def read_page(spec: PageSpec, text: str, institution: str, source: str, now: dat
         fields["apr_published"] = parse_percent(find(spec.apr.value, text, "СВТ", spec.slug)[0])
         example = f"е за {spec.apr.example}" if spec.apr.example else "е без пример на страницата"
         conditions.append(f"СВТ {percent(fields['apr_published'])} {example}")
+    if spec.last_day:
+        day = datetime.strptime(find(spec.last_day, text, "last day", spec.slug)[0], "%d.%m.%Y")
+        conditions.append(f"во промотивен период до {day:%d.%m.%Y}")
     return Offer(
         id=spec.offer_id(institution),
         institution_id=institution,

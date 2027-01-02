@@ -99,7 +99,7 @@ The models are in [`mkfin/models.py`](mkfin/models.py) and exported to [`schema/
 | [sporedi.nbrm.mk](https://sporedi.nbrm.mk) | Household loans and deposits | The JSON behind the public page, `POST /to/api/public/loan` and `/deposit` |
 | Комерцијална банка, Халкбанк | Deposits | The spreadsheets they publish for НБРМ |
 | РБСМ, ТТК, ЦКБ, М банка, Стопанска, Халкбанк, Комерцијална, НЛБ, АЛТА | Firm loans | Their product pages |
-| Комерцијална, Стопанска, НЛБ, Халкбанк, Шпаркасе, ПроКредит, ЦКБ, АЛТА, ТТК, Силк Роуд | Household loans that the portal lacks, or lists with an old rate | Their product pages |
+| Комерцијална, Стопанска, НЛБ, Халкбанк, Шпаркасе, ПроКредит, ЦКБ, АЛТА, ТТК, Силк Роуд | Household loans that the portal lacks, or lists with an old rate | Their product pages; ПроКредит's consumer packages from the PDF that its page links to |
 | ПроКредит | Firm loans | The price list for legal entities that is in force (PDF), and the product pages of its credit lines |
 
 **A portal rate is published only if the bank's own page shows the same rate that day.** The portal gives no hint when a bank's row is out of date. On the first run it listed 3.2% for a deposit for which the bank's own list said 3.6%. An offer that cannot be confirmed goes to the run report, not to the API. A few numbers match a page by coincidence; those found by hand are listed with a reason in [`data/review.yaml`](data/review.yaml). A value that the portal or a bank's spreadsheet is known to report wrongly is corrected in [`data/corrections.yaml`](data/corrections.yaml), with the proof from the bank's page. Other amounts that look implausible are only listed in the run report.
@@ -260,7 +260,7 @@ make serve     # the site at http://localhost:8000
 - **Fail loudly.** Each page has to contain the wording the parser expects. A redesigned page becomes an issue, not a wrong number.
 - **Ids come from the terms, not from the rate,** so an offer keeps its id when its rate moves. If only the wording changes, the old id is matched again.
 - **Known gaps stay visible.** `null` fees, `manual` institutions and stale files say what we do not know.
-- **Few dependencies.** `httpx`, `pydantic`, `selectolax`, `openpyxl` and `pyyaml`; `pdfplumber` only for Стопанска's rate list.
+- **Few dependencies.** `httpx`, `pydantic`, `selectolax`, `openpyxl` and `pyyaml`; `pdfplumber` only for the lists that Стопанска and ПроКредит publish as PDF.
 
 ## Licences
 
