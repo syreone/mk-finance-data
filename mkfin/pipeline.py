@@ -21,6 +21,7 @@ from mkfin.sources import nbrm_market
 from mkfin.sources.base import OfferSource
 from mkfin.sources.deposit_tables import deposit_tables
 from mkfin.sources.firm_pages import firm_sources
+from mkfin.sources.household_pages import household_sources
 from mkfin.sources.nbrm_portal import PortalSource
 from mkfin.store import Store, dump
 from mkfin.twins import repeated
@@ -61,6 +62,7 @@ def offer_sources() -> list[OfferSource]:
         PortalSource("deposit", exclude=tuple(t.institutions[0] for t in tables)),
         *tables,
         *firm_sources(),
+        *household_sources(),
     ]
 
 

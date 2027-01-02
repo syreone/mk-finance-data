@@ -1,0 +1,8 @@
+{
+ "https://www.kb.mk/Services/Templates.asmx/GetTemplates?group=4": "household_komercijalna_rates.json",
+ "https://www.kb.mk/hipotekaren-kredit.nspx": "household_komercijalna_hipotekaren_kredit.html",
+ "https://www.kb.mk/kredit-energetska-efikasnost.nspx": "household_komercijalna_kredit_energetska_efikasnost.html",
+ "https://www.kb.mk/online-kredit.nspx": "household_komercijalna_online_kredit.html",
+ "https://www.kb.mk/potroshuvacki-kredit-za-penzioneri.nspx": "household_komercijalna_potroshuvacki_kredit_za_penzioneri.html",
+ "https://www.kb.mk/potrosuvacki-2600000.nspx": "household_komercijalna_potrosuvacki_2600000.html"
+}
