@@ -1,8 +1,9 @@
 """Loans read from the pages of the banks that offer them.
 
 Each loan is described by a ``PageSpec``: where its page is and how the sentences with the rate,
-term, fees and amount are worded. If a sentence no longer matches, the source fails loudly
-instead of publishing a guess. ``firm_pages`` and ``household_pages`` hold the descriptions.
+term, fees and amount are worded. If a sentence no longer matches, the loan is reported as not
+read instead of publishing a guess; the other loans of the bank are still read. If no loan can
+be read, the source fails. ``firm_pages`` and ``household_pages`` hold the descriptions.
 
 The sentence about a firm loan's purpose is the exception: if it is gone, the offer is read
 without a purpose. That differs from the published data, so it waits for a person.
@@ -11,10 +12,12 @@ without a purpose. That differs from the published data, so it waits for a perso
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
+from urllib.parse import urlsplit
 
-from mkfin.http import Fetcher, SourceError
+from mkfin.http import Fetcher, NoAnswer, SourceError
 from mkfin.models import Fee, Offer, RunsOn
 from mkfin.sources.base import SourceResult, parse_amount, parse_percent
 from mkfin.sources.pages import Reader, plain
@@ -65,10 +68,13 @@ class Later:
 
 @dataclass(frozen=True)
 class Apr:
-    """The СВТ of the page's own example, and which example that is."""
+    """The СВТ that the page gives for this loan's rate, and for which amount and term.
 
-    value: str  # regex, one group; it also holds the numbers that ``example`` repeats
-    example: str
+    ``facts`` prove the amount and the term of the example.
+    """
+
+    value: str  # regex, one group
+    example: str | None = None  # None: the page gives the СВТ without an amount and a term
 
 
 @dataclass(frozen=True)
@@ -89,7 +95,7 @@ class PageSpec:
     no_fees: str | None = None  # regex of the sentence that says there are none
     conditions: str | None = None
     #: Regexes of what ``conditions`` repeats from the page: a formula, a last date, who can apply.
-    #: If one is gone, the source fails, so that old conditions never stand beside a new rate.
+    #: If one is gone, the loan is not read, so that old conditions never stand beside a new rate.
     facts: tuple[str, ...] = ()
     purpose: Purpose | None = None  # None: the page does not say what the loan is for
     read: Reader = plain
@@ -99,6 +105,9 @@ class PageSpec:
     apr: Apr | None = None
     #: More addresses whose text belongs to this loan, e.g. the page of the same loan in a package.
     also: tuple[tuple[str, Reader], ...] = ()
+
+    def offer_id(self, institution: str) -> str:
+        return f"{institution}-loan-{self.segment}-{self.slug}"
 
 
 def find(pattern: str, text: str, what: str, slug: str) -> tuple[str, ...]:
@@ -176,9 +185,10 @@ def read_page(spec: PageSpec, text: str, institution: str, source: str, now: dat
         conditions.insert(0, _stages(spec, fields["rate"], text))
     if spec.apr:
         fields["apr_published"] = parse_percent(find(spec.apr.value, text, "СВТ", spec.slug)[0])
-        conditions.append(f"СВТ {percent(fields['apr_published'])} е за {spec.apr.example}")
+        example = f"е за {spec.apr.example}" if spec.apr.example else "е без пример на страницата"
+        conditions.append(f"СВТ {percent(fields['apr_published'])} {example}")
     return Offer(
-        id=f"{institution}-loan-{spec.segment}-{spec.slug}",
+        id=spec.offer_id(institution),
         institution_id=institution,
         kind="loan",
         segment=spec.segment,
@@ -235,9 +245,50 @@ class LoanPages:
         return self.pages[0].url
 
     def collect(self, fetcher: Fetcher, now: datetime) -> SourceResult:
+        """Read every loan it can. Only a bank without any readable loan is a failed source."""
         result = SourceResult()
+        texts = Texts(fetcher)
         for spec in self.pages:
             places = ((spec.url, spec.read), *spec.also)
-            text = " ".join(read(fetcher, url) for url, read in places)
-            result.offers.append(read_page(spec, text, self.institution, self.id, now))
+            try:
+                text = " ".join(texts.read(url, read) for url, read in places)
+                offer = read_page(spec, text, self.institution, self.id, now)
+            except (SourceError, ValueError) as error:
+                result.unread[spec.offer_id(self.institution)] = str(error)[:300]
+            else:
+                result.offers.append(offer)
+        if not result.offers:
+            raise SourceError("; ".join(dict.fromkeys(result.unread.values())))
         return result
+
+
+class Texts:
+    """The texts of a bank's pages. Each page is read once, also when it cannot be read."""
+
+    #: After so many pages without an answer, the rest of the site is not asked for.
+    PATIENCE = 2
+
+    def __init__(self, fetcher: Fetcher) -> None:
+        self._fetcher = fetcher
+        self._found: dict[tuple[str, Reader], str | Exception] = {}
+        self._silent: Counter[str] = Counter()
+
+    def read(self, url: str, read: Reader) -> str:
+        if (url, read) not in self._found:
+            self._found[url, read] = self._read(url, read)
+        found = self._found[url, read]
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    def _read(self, url: str, read: Reader) -> str | Exception:
+        site = urlsplit(url).netloc
+        if self._silent[site] >= self.PATIENCE:
+            return NoAnswer(f"not asked for, because {site} does not answer")
+        try:
+            return read(self._fetcher, url)
+        except NoAnswer as error:
+            self._silent[site] += 1
+            return error
+        except (SourceError, ValueError) as error:
+            return error

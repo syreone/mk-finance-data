@@ -13,6 +13,7 @@ RATE_LIMITS = {"loan": (0, 25), "leasing": (0, 25), "deposit": (0, 10)}
 FEE_LIMIT = 5
 APR_LIMIT = 60
 AMOUNT_LIMITS_EUR = {"loan": (50, 25_000_000), "leasing": (50, 25_000_000), "deposit": (0, 5e6)}
+STALE_AFTER = timedelta(days=30)  # how long an offer stays current without a confirmation
 TERM_LIMITS = {"loan": (1, 480), "leasing": (1, 240), "deposit": (1, 120)}
 EUR_IN_MKD = 61.5  # only to compare orders of magnitude
 
@@ -46,7 +47,7 @@ def problems(offer: Offer, now: datetime) -> list[str]:
     return found
 
 
-def _in_eur(value: float, offer: Offer) -> float:
+def in_eur(value: float, offer: Offer) -> float:
     return value / EUR_IN_MKD if offer.amount_currency == "MKD" else value
 
 
@@ -57,17 +58,17 @@ def doubtful_amounts(offers: Iterable[Offer]) -> list[tuple[Offer, str]]:
     low, high = USUAL_HOUSEHOLD_LOAN_EUR
     for o in offers:
         if o.kind == "deposit" and o.amount_min:
-            if (eur := _in_eur(o.amount_min, o)) < USUAL_DEPOSIT_MINIMUM_EUR:
+            if (eur := in_eur(o.amount_min, o)) < USUAL_DEPOSIT_MINIMUM_EUR:
                 found.append((o, f"a deposit from about {eur:.2f} EUR"))
         elif o.kind == "loan" and o.segment != "firm" and o.amount_max:
-            if not low <= (eur := _in_eur(o.amount_max, o)) <= high:
+            if not low <= (eur := in_eur(o.amount_max, o)) <= high:
                 found.append((o, f"a household loan up to about {eur:,.0f} EUR"))
             terms = (o.institution_id, o.product, o.rate_type, o.term_max_months, o.secured)
             same_loan[(*terms, o.salary_in_bank, o.conditions)].append(o)
     for group in same_loan.values():
         for o in group:
             for other in group:
-                pair = (_in_eur(o.amount_max, o), _in_eur(other.amount_max, other))
+                pair = (in_eur(o.amount_max, o), in_eur(other.amount_max, other))
                 if o.currency < other.currency and max(pair) >= USUAL_CURRENCY_GAP * min(pair):
                     gap = max(pair) / min(pair)
                     found.append((o, f"{gap:.0f} times apart from `{other.id}`"))
@@ -83,9 +84,9 @@ def _amount_problems(offer: Offer) -> list[str]:
         value = getattr(offer, name)
         if value is None:
             continue
-        in_eur = _in_eur(value, offer)
+        euros = in_eur(value, offer)
         minimum = 0 if name == "amount_min" else low
-        if not minimum <= in_eur <= high:
+        if not minimum <= euros <= high:
             found.append(f"{name} {value:.0f} {offer.amount_currency} is not plausible")
     if offer.amount_min and offer.amount_max and offer.amount_min > offer.amount_max:
         found.append("amount_min is above amount_max")

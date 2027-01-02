@@ -1,3 +1,7 @@
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
 import httpx
 import pytest
 
@@ -78,3 +82,23 @@ def test_once_a_day_does_not_repeat_a_failed_request(make_fetcher, tmp_path):
     with pytest.raises(SourceError, match="after 1 attempts"):
         make_fetcher(down, snapshot_dir=tmp_path, once_a_day=True).get("https://nbrm.mk/a")
     assert len(log) == 2
+
+
+def test_one_request_at_a_time_per_site(make_fetcher):
+    """Also when several sources of a run read the same site side by side."""
+    busy, most = Counter(), Counter()
+
+    def slow(request):
+        host = request.url.host
+        busy[host] += 1
+        most[host] = max(most[host], busy[host])
+        time.sleep(0.005)
+        busy[host] -= 1
+        return httpx.Response(404 if request.url.path == "/robots.txt" else 200)
+
+    def read(number):
+        make_fetcher(slow).get(f"https://bank{number % 2}.mk/{number}")
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(read, range(16)))
+    assert most == {"bank0.mk": 1, "bank1.mk": 1}

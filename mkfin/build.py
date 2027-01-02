@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import json
 import shutil
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time
 from importlib.resources import files
 from pathlib import Path
 from string import Template
@@ -28,10 +28,9 @@ from mkfin.models import (
     SourceStatus,
 )
 from mkfin.store import Store, dump, offer_order
-from mkfin.validate import problems
+from mkfin.validate import STALE_AFTER, problems
 
 SITE_URL = "https://syreone.github.io/mk-finance-data"
-STALE_AFTER = timedelta(days=30)
 KIND_FILES = {"loan": "loans", "deposit": "deposits", "leasing": "leasing"}
 ATTRIBUTION = "mk-finance-data (https://github.com/syreone/mk-finance-data), CC BY 4.0"
 DISCLAIMER = (

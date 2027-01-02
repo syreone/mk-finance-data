@@ -1257,7 +1257,12 @@ class DevelopmentBank:
             if title not in self.CARDS:
                 result.problems.append(f"new loan card, not mapped yet: {title}")
                 continue
-            result.offers.append(self._read_card(title, info, now))
+            try:
+                result.offers.append(self._read_card(title, info, now))
+            except (SourceError, ValueError) as error:
+                result.unread[f"rbsm-loan-firm-{self.CARDS[title]}"] = str(error)[:300]
+        if result.unread and not result.offers:
+            raise SourceError("; ".join(result.unread.values()))
         return result
 
     def _read_card(self, title: str, info: str, now: datetime) -> Offer:

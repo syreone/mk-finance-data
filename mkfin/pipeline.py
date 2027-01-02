@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -23,6 +23,7 @@ from mkfin.sources.deposit_tables import deposit_tables
 from mkfin.sources.firm_pages import firm_sources
 from mkfin.sources.nbrm_portal import PortalSource
 from mkfin.store import Store, dump
+from mkfin.twins import repeated
 from mkfin.validate import problems
 
 MARKET_NAMES = {
@@ -45,6 +46,7 @@ class Reading(BaseModel):
     offers: list[Offer] = []
     rejected: list[Rejection] = []
     unreadable: dict[str, list[str]] = {}
+    unread: dict[str, str] = {}  # offer id -> why its page could not be read this time
     examples: dict[str, list[Example]] = {}  # offer id -> СВТ examples on the bank's page
     corrected: dict[str, str] = {}  # offer id -> what data/corrections.yaml changed, and why
     answered: list[tuple[str, str]] = []
@@ -88,8 +90,14 @@ def _read_offers(source: OfferSource, fetcher: Fetcher, now: datetime, stored: C
         reading.sources = [status]
         return reading
     reading.offers = result.offers
-    if result.problems:
-        reading.unreadable[source.id] = result.problems
+    reading.unread = result.unread
+    if lines := result.problems + [f"`{i}`: {why}" for i, why in result.unread.items()]:
+        reading.unreadable[source.id] = lines
+    if result.unread:
+        status.error = f"{len(result.unread)} offers could not be read: " + "; ".join(
+            f"{i}: {why}" for i, why in result.unread.items()
+        )
+        status.error = status.error[:300]
     answered = {o.institution_id for o in result.offers}
     silent = [i for i in source.institutions if i not in answered and stored[(source.id, i)]]
     if silent:
@@ -105,7 +113,7 @@ def _read_offers(source: OfferSource, fetcher: Fetcher, now: datetime, stored: C
         ]
         reading.examples = page_examples(reading.offers, fetcher)
     status.offers, status.skipped = len(result.offers), result.skipped
-    status.rejected = len(result.problems)
+    status.rejected = len(result.problems) + len(result.unread)
     status.last_success = now if status.status == "ok" else None
     reading.sources = [status]
     return reading
@@ -147,12 +155,16 @@ def fetch(
 ) -> Reading:
     """Read every source of ``where``.
 
-    Bank sources run side by side. The НБРМ sources take turns and share one client, so that
-    no address, ``robots.txt`` included, is asked for twice.
+    The banks are read side by side. The sources of one bank take turns and share one client, so
+    that no address, ``robots.txt`` included, is asked for twice. So do all the local sources.
     """
     stored = Counter((o.source, o.institution_id) for o in store.offers())
     sources = [s for s in offer_sources() if s.runs_on in where]
-    groups = [[s] for s in sources if s.runs_on == "github"]
+    banks: dict[str, list[OfferSource]] = defaultdict(list)
+    for source in sources:
+        if source.runs_on == "github":
+            banks[source.institutions[0]].append(source)
+    groups = list(banks.values())
     if "local" in where:
         groups.insert(0, [s for s in sources if s.runs_on == "local"])
 
@@ -163,11 +175,12 @@ def fetch(
             return market + [_read_offers(s, fetcher, now, stored) for s in group]
 
     total = Reading(started_at=now)
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         for part in chain.from_iterable(pool.map(read, groups)):
             total.offers += part.offers
             total.rejected += part.rejected
             total.unreadable |= part.unreadable
+            total.unread |= part.unread
             total.examples |= part.examples
             total.answered += part.answered
             total.sources += part.sources
@@ -195,7 +208,13 @@ def validate(store: Store, reading: Reading, now: datetime) -> Reading:
             reading.rejected.append(Rejection(offer=offer, problems=found))
             continue
         accepted.append(apr.checked(offer))
-    reading.offers = accepted
+    twins = repeated(accepted, store.offers(), now)
+    reading.offers = [o for o in accepted if o.id not in twins]
+    reading.rejected += [
+        Rejection(offer=o, problems=[f"the same loan is published as {twins[o.id]}"])
+        for o in accepted
+        if o.id in twins
+    ]
     for status in reading.sources:
         status.rejected = len(reading.unreadable.get(status.id, [])) + sum(
             r.offer.source == status.id for r in reading.rejected
@@ -208,7 +227,7 @@ def difference(store: Store, reading: Reading) -> Difference:
         store.offers(),
         reading.offers,
         {(source, institution) for source, institution in reading.answered},
-        {r.offer.id for r in reading.rejected},
+        {r.offer.id for r in reading.rejected} | set(reading.unread),
     )
 
 
