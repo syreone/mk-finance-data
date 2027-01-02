@@ -75,6 +75,9 @@ class Apr:
 
     value: str  # regex, one group
     example: str | None = None  # None: the page gives the СВТ without an amount and a term
+    #: Regex, one group: the rate that the example uses. Banks change a rate and forget the
+    #: example, so without this loan's rate in it the СВТ is left out.
+    rate: str | None = None
 
 
 @dataclass(frozen=True)
@@ -162,6 +165,12 @@ def _stages(spec: PageSpec, rate: float, text: str) -> str:
     return found
 
 
+def _same_rate(spec: PageSpec, rate: float, text: str) -> bool:
+    if not spec.apr.rate:
+        return True
+    return parse_percent(find(spec.apr.rate, text, "rate of the example", spec.slug)[0]) == rate
+
+
 def read_page(spec: PageSpec, text: str, institution: str, source: str, now: datetime) -> Offer:
     fields: dict[str, object] = rate_fields(find(spec.rate, text, "rate", spec.slug), spec.up_to)
     if spec.term:
@@ -183,7 +192,7 @@ def read_page(spec: PageSpec, text: str, institution: str, source: str, now: dat
     conditions = [spec.conditions]
     if spec.later:
         conditions.insert(0, _stages(spec, fields["rate"], text))
-    if spec.apr:
+    if spec.apr and _same_rate(spec, fields["rate"], text):
         fields["apr_published"] = parse_percent(find(spec.apr.value, text, "СВТ", spec.slug)[0])
         example = f"е за {spec.apr.example}" if spec.apr.example else "е без пример на страницата"
         conditions.append(f"СВТ {percent(fields['apr_published'])} {example}")

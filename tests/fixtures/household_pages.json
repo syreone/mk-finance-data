@@ -1,8 +1,23 @@
 {
+ "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/avtomobilski-krediti": "household_halk_avtomobilski_krediti.html",
+ "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/eko-kredit": "household_halk_eko_kredit.html",
+ "https://halkbank.mk/mk-MK/krediti/potrosuvacki-krediti/so-polisa-od-nezgoda": "household_halk_so_polisa_od_nezgoda.html",
+ "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/comfort-kredit": "household_halk_comfort_kredit.html",
+ "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/so-zivotno-osiguruvanje": "household_halk_so_zivotno_osiguruvanje.html",
+ "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/stanben-kredit-za-prvo-kupuvanje-izgradba-stan-kukja-so-polisa-od-nezgoda": "household_halk_stanben_kredit_za_prvo_kupuvanje_izgradba_stan_kukja_so.html",
+ "https://halkbank.mk/mk-MK/krediti/stanbeni-krediti/stanbeniot-kredit-za-prvo-kupuvanje-izgradba-stan-kukja": "household_halk_stanbeniot_kredit_za_prvo_kupuvanje_izgradba_stan_kukja.html",
  "https://www.kb.mk/Services/Templates.asmx/GetTemplates?group=4": "household_komercijalna_rates.json",
  "https://www.kb.mk/hipotekaren-kredit.nspx": "household_komercijalna_hipotekaren_kredit.html",
  "https://www.kb.mk/kredit-energetska-efikasnost.nspx": "household_komercijalna_kredit_energetska_efikasnost.html",
  "https://www.kb.mk/online-kredit.nspx": "household_komercijalna_online_kredit.html",
  "https://www.kb.mk/potroshuvacki-kredit-za-penzioneri.nspx": "household_komercijalna_potroshuvacki_kredit_za_penzioneri.html",
- "https://www.kb.mk/potrosuvacki-2600000.nspx": "household_komercijalna_potrosuvacki_2600000.html"
+ "https://www.kb.mk/potrosuvacki-2600000.nspx": "household_komercijalna_potrosuvacki_2600000.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/avtomobilski-krediti": "household_nlb_avtomobilski_krediti.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/instant-kredit": "household_nlb_instant_kredit.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/nlb-mklik-kredit": "household_nlb_nlb_mklik_kredit.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/nlb-violetovi-krediti": "household_nlb_nlb_violetovi_krediti.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/potrosuvacki-kredit-za-refinansiranje": "household_nlb_potrosuvacki_kredit_za_refinansiranje.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/potrosuvacki-krediti/srebreni-krediti": "household_nlb_srebreni_krediti.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zelen-avtomobilski-kredit": "household_nlb_zelen_avtomobilski_kredit.html",
+ "https://www.nlb.mk/fizicki-lica/krediti/zeleni-krediti/zeleni-potrosuvacki-kredit": "household_nlb_zeleni_potrosuvacki_kredit.html"
 }

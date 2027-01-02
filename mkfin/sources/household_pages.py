@@ -24,7 +24,7 @@ from mkfin.sources.loan_pages import (
     LoanPages,
     PageSpec,
 )
-from mkfin.sources.pages import articles
+from mkfin.sources.pages import articles, plain
 
 CONSUMER, HOUSING = "consumer", "housing"
 #: Who the loan is for, and what secures it. ``secured`` means property, a vehicle or a deposit.
@@ -302,7 +302,624 @@ KOMERCIJALNA_PAGES = (
 )
 
 
+# --- НЛБ Банка ---
+
+NLB = "https://www.nlb.mk/fizicki-lica/krediti/"
+NLB_CONSUMER = NLB + "potrosuvacki-krediti/"
+NLB_CAR = "Автомобилски кредит (наменски)"
+NLB_LIFE = "Со животно осигурување („Сигурност плус“)"
+NLB_ACCIDENT = "Со осигурување од незгода (1.000 ден. годишно)"
+NLB_ACCIDENT_FACT = r"Годишен трошок за полиса од незгода: 1\.000 МКД"
+#: The two terms of most of the loans: how long, and what the page calls them.
+NLB_TERMS = {
+    95: r"до (95) месеци",
+    120: r"од (9[56]) до (120) месеци",
+}
+
+
+def nlb_example(section: str, months: int, amount: str = r"2\.500\.000") -> tuple[str, str]:
+    """The СВТ and the rate in the example of one loan, for one term."""
+    example = (
+        rf"{section}:? (?:(?!кредит \d|цели: \d|осигурување \d|незгода \d).)*?"
+        rf"{{}} СВТ за износ на кредит од {amount} МКД, каматна стапка {{}}"
+        rf"(?:(?!СВТ).)*?рок на отплата {months} месеци"
+    )
+    any_rate = r"[\d,.]+\s*%"
+    return example.format(PCT, any_rate), example.format(any_rate, PCT)
+
+
+def nlb_consumer(
+    slug: str,
+    product: str,
+    page: str,
+    rate: str,
+    months: int,
+    conditions: str,
+    *,
+    facts: tuple[str, ...],
+    apr: str | None = None,
+    limit: str = "2.500.000",
+    example: str = "2.500.000",
+    later: Later | None = None,
+    term: str | None = None,
+) -> PageSpec:
+    """One of НЛБ's consumer loans with the same two fees; ``apr`` is the title of its example."""
+    value = nlb_example(apr, months, example.replace(".", r"\.")) if apr else None
+    return PageSpec(
+        slug,
+        product,
+        page,
+        rate=rate,
+        later=later,
+        term=term or NLB_TERMS[months],
+        amount_max=rf"До ({limit.replace('.', chr(92) + '.')}) МКД",
+        fees=(
+            FeeSpec("Манипулативен трошок", fixed=rf"Манипулативен трошок {NUM} МКД"),
+            FeeSpec("Апликација", fixed=rf"Трошок за апликација: {NUM} (?:МКД|мкд)"),
+        ),
+        conditions=conditions,
+        facts=facts,
+        apr=Apr(value[0], f"{example} ден. на {months} месеци", rate=value[1]) if value else None,
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    )
+
+
+def nlb_fixed(loan: str, months: int) -> str:
+    """The rate beside „за рок до 95 месеци“ or „за рок од 96 до 120 месеци“ of one loan.
+
+    The name must stand right before the rate: the page also has it in its menu.
+    """
+    if months == 95:
+        return rf"{loan} Фиксна каматна стапка од {PCT} за рок до 95 месеци"
+    return (
+        rf"{loan} (?:Промотивна )?Фиксна каматна стапка од [\d,]+ ?% за рок до 95 месеци "
+        rf"Фиксна каматна стапка од {PCT} за рок од 9[56] до 120 месеци"
+    )
+
+
+NLB_VIOLET = NLB_CONSUMER + "nlb-violetovi-krediti"
+NLB_VIOLET_WHO = "за вработени со плата во банката"
+NLB_VIOLET_FACTS = (r"Виолетов Плус кредит Услов/ Обезбедување: Приматели на плата во НЛБ Банка",)
+NLB_SILVER = NLB_CONSUMER + "srebreni-krediti"
+NLB_SILVER_WHO = "за пензионери со пензија во банката, до навршени 75 години"
+NLB_SILVER_FACTS = (
+    r"За приматели на пензија во НЛБ Банка",
+    r"Максимална возраст при аплицирање/достасување на кредитот: До навршување на 75 години",
+)
+NLB_REFINANCE = NLB_CONSUMER + "potrosuvacki-kredit-za-refinansiranje"
+NLB_REFINANCE_NAME = "Потрошувачки кредит за рефинансирање и други цели (ненаменски)"
+NLB_REFINANCE_WHO = (
+    "за вработени со плата во банката; без манипулативен трошок за рефинансирање на кредит од "
+    "друга банка"
+)
+NLB_REFINANCE_FACTS = (
+    r"Приматели на плата во НЛБ Банка",
+    r"Манипулативен трошок 2\.000 МКД еднократно, без трошок за рефинансирање во други банки",
+)
+NLB_GREEN = NLB + "zeleni-krediti/zeleni-potrosuvacki-kredit"
+NLB_GREEN_WHO = (
+    "за еколошки решенија за домот; за клиенти со плата или пензија во банката, или со Лично "
+    "банкарство"
+)
+NLB_GREEN_FACTS = (
+    r"Инвестирајте во одржливи еколошки решенија за Вашиот дом",
+    r"Клиенти кои својата плата/пензија ја примаат на сметка во Банката и/или корисници на Лично",
+)
+
+
+def nlb_refinance(slug: str, months: int, loan: str, apr: str | None, conditions: str) -> PageSpec:
+    term = "до 95" if months == 95 else "од 96 до 120"
+    margin = "4,5" if months == 95 else "5"
+    section = rf"{loan} за рефинансирање и останати потрошувачки цели"
+    after = (
+        rf"{section}: (?:(?!Потрошувачки кредит).)*?варијабилна за остатокот од периодот на "
+        rf"отплата: {PCT} \({margin} пп \+ НРКС\), рок на отплата {months} месеци"
+    )
+    return nlb_consumer(
+        slug,
+        NLB_REFINANCE_NAME,
+        NLB_REFINANCE,
+        rf"{section} (?:(?!Задолжителна).)*?Фиксна каматна стапка од {PCT} за првите две години "
+        rf"за рок на отплата {term} месеци",
+        months,
+        f"{conditions}; {NLB_REFINANCE_WHO}",
+        facts=NLB_REFINANCE_FACTS + ((NLB_ACCIDENT_FACT,) if "незгода" in conditions else ()),
+        apr=apr,
+        later=Later(24, rate=after, formula=f"НРКС + {margin} п.п."),
+    )
+
+
+def nlb_car(slug: str, rate: str, who: str, fee: str, conditions: str, **more) -> PageSpec:
+    return PageSpec(
+        slug,
+        NLB_CAR,
+        NLB + "avtomobilski-krediti",
+        rate=rf"Варијабилна каматна стапка {PCT} \({rate}\) за {who}",
+        rate_type="variable",
+        term=r"Рок на отплата До (\d+) месеци",
+        amount_max=rf"со залог на возилото кое се купува до {NUM} МКД",
+        fees=(
+            FeeSpec("Манипулативен трошок", fixed=rf"Манипулативен трошок: {NUM} МКД еднократна"),
+            FeeSpec("Апликација", fixed=fee),
+        ),
+        conditions=f"{conditions}; за нови патнички возила; со залог "
+        "на возилото, а без залог до 1.500.000 ден.; без сопствено учество; полиса од незгода: "
+        "1.600 ден. годишно",
+        segment=CONSUMER,
+        **MKD_LIMIT,
+        **more,
+    )
+
+
+NLB_CAR_FACTS = (
+    r"Намена Нови патнички возила",
+    r"Максимален износ без залог на возилото кое се купува До 1\.500\.000 МКД",
+    r"Без сопствено учество",
+    r"Трошок за полиса од незгода \(годишен трошок\): 1\.600 МКД",
+)
+
+NLB_PAGES = (
+    *(
+        nlb_consumer(
+            f"violet-{kind}-{months}",
+            f"Потрошувачки кредит „{title}“ (ненаменски)",
+            NLB_VIOLET,
+            # The rates in the list above are written with stray spaces („6, 19%“).
+            nlb_example(f"{title} кредит", months)[1],
+            months,
+            f"{insurance}; {NLB_VIOLET_WHO}",
+            facts=(*NLB_VIOLET_FACTS, *facts),
+            apr=f"{title} кредит",
+        )
+        for kind, title, insurance, facts in (
+            (
+                "life",
+                "Виолетов Плус",
+                f"{NLB_LIFE} или осигурување од неможност за плаќање",
+                (
+                    r"стапка од 6, ?19% за рок до 95 месеци",
+                    r"стапка од 7,3% за рок од 96 до 120 месеци",
+                    r"или CPI осигурување од неможност за плаќање",
+                ),
+            ),
+            (
+                "accident",
+                "Виолетов",
+                NLB_ACCIDENT,
+                (
+                    r"стапка од 6,39 ?% за рок до 95 месеци",
+                    r"стапка од 7,5% за рок од 96 до 120 месеци",
+                    NLB_ACCIDENT_FACT,
+                ),
+            ),
+        )
+        for months in (95, 120)
+    ),
+    *(
+        nlb_consumer(
+            f"pensioners-{kind}-{months}",
+            "Потрошувачки кредит за пензионери",
+            NLB_SILVER,
+            rate,
+            months,
+            f"{insurance}; {NLB_SILVER_WHO}",
+            facts=(*NLB_SILVER_FACTS, *facts),
+            apr=apr,
+        )
+        for kind, months, insurance, rate, apr, facts in (
+            (
+                "life",
+                95,
+                f"{NLB_LIFE}; промотивна каматна стапка, без краен датум на страницата",
+                rf"Сребрен Плус кредит Промотивна фиксна каматна стапка од {PCT} за рок до 95",
+                None,  # the example for 5,99% repeats the СВТ and the instalment of 6,19%
+                (),
+            ),
+            (
+                "life",
+                120,
+                NLB_LIFE,
+                nlb_fixed("Сребрен Плус кредит", 120),
+                "Сребрен Плус кредит",
+                (),
+            ),
+            (
+                "accident",
+                95,
+                NLB_ACCIDENT,
+                nlb_fixed("Сребрен кредит", 95),
+                "Сребрен кредит",
+                (NLB_ACCIDENT_FACT,),
+            ),
+            (
+                "accident",
+                120,
+                NLB_ACCIDENT,
+                nlb_fixed("Сребрен кредит", 120),
+                "Сребрен кредит",
+                (NLB_ACCIDENT_FACT,),
+            ),
+        )
+    ),
+    PageSpec(
+        "mklik",
+        "Онлајн потрошувачки кредит „мКлик“ (ненаменски)",
+        NLB_CONSUMER + "nlb-mklik-kredit",
+        rate=rf"Фиксна каматна стапка {PCT} за целиот период на отплата",
+        term=r"Рок на отплата До (\d+) месеци",
+        amount_max=rf"Максимален износ на кредитот До {NUM} МКД",
+        fees=(FeeSpec("Манипулативен трошок", fixed=rf"манипулативен трошок {NUM} МКД"),),
+        conditions="Преку апликацијата НЛБ мКлик; за клиенти со плата или пензија во банката "
+        "најмалку 6 месеци; без обезбедување и без полиса од незгода; без трошок за апликација",
+        facts=(
+            r"Онлајн кредит преку мобилната апликација мКлик",
+            r"Примател на плата/пензија во НЛБ Банка најмалку 6 месеци",
+            r"Без обезбедување за кредитот",
+            r"Без трошоци за апликација и предвремена отплата и без полиса од незгода",
+        ),
+        # No СВТ: the page gives 5,80%, which is below the rate.
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    PageSpec(
+        "training",
+        "Потрошувачки кредит за стручно усовршување (наменски)",
+        NLB_CONSUMER + "instant-kredit",
+        rate=rf"Internship програми“ (?:(?!Трошоци).)*?{PCT} фиксна каматна стапка за целиот",
+        term=r"Internship програми“ (?:(?!Трошоци).)*?Рок на отплата ?[-–]? ?(\d+) месеци",
+        amount_max=rf"До {NUM} МКД Инстант кредит „Internship програми“",
+        fees=(
+            FeeSpec(
+                "Манипулативен трошок",
+                rf"Internship програми“ .*?манипулативен трошок од {PCT} од износот",
+            ),
+            FeeSpec(
+                "Апликација",
+                fixed=rf"Internship програми“ .*?Трошоци за кредитот {NUM} МКД за апликација",
+            ),
+        ),
+        conditions="За програми за дообразување и стручно усовршување (Internship); без камата "
+        "во грејс-периодот од 12 месеци; со животно осигурување",
+        facts=(
+            r"Internship програми“ Намена Финансирање на програми за дообразување и стручно",
+            r"Internship програми“ .*?Со бескаматен грејс период од 12 месеци",
+            r"Internship програми“ .*?Полиса за животно осигурување",
+        ),
+        segment=CONSUMER,
+        **MKD_LIMIT,
+    ),
+    nlb_refinance(
+        "refinance-life-95",
+        95,
+        "Потрошувачки ПЛУС кредит",
+        "Потрошувачки ПЛУС кредит за рефинансирање и останати потрошувачки цели",
+        NLB_LIFE,
+    ),
+    nlb_refinance(
+        "refinance-life-120",
+        120,
+        "Потрошувачки ПЛУС кредит",
+        "Потрошувачки ПЛУС кредит за рефинансирање и останати потрошувачки цели",
+        NLB_LIFE,
+    ),
+    # No СВТ for 95 months: the page gives 5,75%, as much as the first rate alone.
+    nlb_refinance("refinance-accident-95", 95, "Потрошувачки кредит", None, NLB_ACCIDENT),
+    nlb_refinance(
+        "refinance-accident-120",
+        120,
+        "Потрошувачки кредит",
+        "Потрошувачки кредит за рефинансирање и останати потрошувачки цели",
+        NLB_ACCIDENT,
+    ),
+    *(
+        nlb_consumer(
+            f"green-{kind}-{months}",
+            "Зелен потрошувачки кредит (наменски)",
+            NLB_GREEN,
+            rate,
+            months,
+            f"{insurance}; {NLB_GREEN_WHO}",
+            facts=(*NLB_GREEN_FACTS, *facts),
+            apr=f"Зелен потрошувачки кредит со {title}",
+            limit="2.000.000",
+            example="1.500.000",
+        )
+        for kind, months, insurance, title, rate, facts in (
+            (
+                "life",
+                95,
+                NLB_LIFE,
+                "животно осигурување",
+                # The list above writes „4 7 %“, without the comma.
+                nlb_example("Зелен потрошувачки кредит со животно осигурување", 95, r"1\.500\.000")[
+                    1
+                ],
+                (r"Фиксна каматна стапка од 4[ ,.]?7 ?% за рок до 95 месеци",),
+            ),
+            (
+                "accident",
+                95,
+                NLB_ACCIDENT,
+                "осигурување од незгода",
+                nlb_fixed("Зелен потрошувачки кредит со осигурување од незгода", 95),
+                (NLB_ACCIDENT_FACT,),
+            ),
+            (
+                "accident",
+                120,
+                NLB_ACCIDENT,
+                "осигурување од незгода",
+                nlb_fixed("Зелен потрошувачки кредит со осигурување од незгода", 120),
+                (NLB_ACCIDENT_FACT,),
+            ),
+        )
+    ),
+    nlb_car(
+        "car",
+        r"НРКС \+ 4 п\.п",
+        "приматели на плата/пензија/корисници на Лично банкарство",
+        rf"{NUM} МКД \(за приматели на плата\)",
+        "НРКС + 4 п.п.; за клиенти со плата или пензија во банката, или со Лично банкарство; "
+        "исто и за електрични и хибридни возила",
+        facts=(
+            *NLB_CAR_FACTS,
+            # The green car loan has a page of its own: one loan as long as the rate is the same.
+            r"каматна стапка ([\d,]+)% \(НРКС \+ 4 п\.п\).*Електрични и хибридни патнички возила"
+            r".*каматна стапка \1% \(НРКС \+ 4 п\.п\)",
+        ),
+        also=((NLB + "zeleni-krediti/zelen-avtomobilski-kredit", plain),),
+        apr=Apr(
+            rf"автомобилски кредит со полиса од незгода : {PCT} СВТ за износ на кредит од "
+            r"3\.000\.000 МКД, варијабилна каматна стапка [\d,.]+%, рок на отплата 95 месеци",
+            "3.000.000 ден. на 95 месеци",
+            rate=rf"СВТ за износ на кредит од 3\.000\.000 МКД, варијабилна каматна стапка {PCT}",
+        ),
+        extra=SALARY_SECURED,
+    ),
+    nlb_car(
+        "car-other-clients",
+        r"НРКС \+ 5 п\.п",
+        "вработени и пензионери",
+        rf"{NUM} МКД \(за неприматели на плата\)",
+        "НРКС + 5 п.п.; за вработени и пензионери без плата или пензија во банката",
+        facts=NLB_CAR_FACTS,
+        extra=ANYONE_SECURED,
+    ),
+)
+
+
+# --- Халкбанк ---
+
+HALK = "https://halkbank.mk/mk-MK/krediti/"
+HALK_WHO = "за вработени со плата во банката или кои ќе ја префрлат платата"
+HALK_WHO_FACT = (
+    r"(?:примател на плата во Халкбанк АД Скопје или ќе ја префрлаш платата"
+    r"|приматели на плата во Халкбанк АД Скопје или лица кои ќе ја префрлат платата)"
+)
+HALK_FEES = (
+    FeeSpec(
+        "Проверка во Кредитно биро", fixed=rf"Трошоци за кредитот {NUM}(?:,00)? мкд (?:- )?проверка"
+    ),
+    FeeSpec("Апликација", fixed=rf"барања\) {NUM}(?:,00)? мкд (?:- )?апликација за кредит"),
+)
+HALK_LEGAL = "референтна стапка за законската камата + 3,5 п.п."
+HALK_EURIBOR = "6-месечен ЕУРИБОР + 3 п.п."
+HALK_TERM = r"Максимален рок:? до (\d+) месеци"
+
+
+def halk_housing(
+    slug: str,
+    page: str,
+    years: int,
+    conditions: str,
+    *,
+    product: str = "Станбен кредит",
+    processing: bool = False,
+    accident: str | None = None,
+    example: bool = False,
+    facts: tuple[str, ...] = (),
+) -> PageSpec:
+    """The same later rate on all four pages; ``years`` picks one of the two fixed periods."""
+    fees = HALK_FEES
+    if processing:
+        fee = rf"Провизија за обработка на кредитот: {NUM} мкд еднократно"
+        fees = (FeeSpec("Обработка", fixed=fee), *HALK_FEES)
+    if accident:
+        facts = (*facts, accident)
+    return PageSpec(
+        slug,
+        product,
+        f"{HALK}stanbeni-krediti/{page}",
+        # The first one: a line further down has a lower rate for listed employers.
+        rate=rf"Каматна стапка:? (?:(?!За остат|За останат).)*?{PCT} фиксна каматна стапка за "
+        rf"првите {years} години",
+        later=Later(
+            12 * years,
+            rate=rf"За оста(?:токот|натиот) (?:од периодот|период) [^()]*\({PCT}\), не пониско",
+            least=rf"\), не пониско од {PCT} Доколку",
+            formula=HALK_EURIBOR,
+        ),
+        currency="MKD_EUR",
+        term=HALK_TERM,
+        amount_max=rf"Износ:? до {NUM} ЕУР",
+        fees=fees,
+        conditions=f"{conditions}; {HALK_WHO}",
+        facts=(
+            HALK_WHO_FACT,
+            r"3 процентни поени \+ променлива стапка на 6 месечен Еурибор",
+            *facts,
+        ),
+        apr=Apr(
+            rf"{PCT} СВТ за износ на кредит од 75\.000 еур, каматна стапка [\d,]+% фиксна за "
+            rf"првите {years} години",
+            "75.000 евра на 300 месеци",
+            rate=rf"СВТ за износ на кредит од 75\.000 еур, каматна стапка {PCT} фиксна за првите "
+            rf"{years} години ?, [\d,]+% варијабилна за остаток од период, рок на отплата 300",
+        )
+        if example
+        else None,
+        segment=HOUSING,
+        extra=SALARY_SECURED,
+    )
+
+
+HALK_ACCIDENT_3000 = r"Скопје, 3\.000 мкд годишно за период еднаков на рокот на отплата"
+HALK_FIRST_HOME = "Станбен кредит за прв дом"
+HALK_FIRST_HOME_FACTS = (
+    r"Станбен кредит за прво купување/изградба стан/куќа",
+    r"Учество: минимум 10% учество",
+)
+
+HALK_PAGES = (
+    PageSpec(
+        "accident",
+        "Потрошувачки кредит (ненаменски)",
+        HALK + "potrosuvacki-krediti/so-polisa-od-nezgoda",
+        rate=rf"Каматна стапка {PCT} фиксна каматна стапка за првите 2 години",
+        later=Later(
+            24,
+            rate=rf"за остаток од период [^()]*\({PCT} номинална",
+            least=rf"номинална каматна стапка\), не пониско од {PCT}",
+            formula=HALK_LEGAL,
+        ),
+        term=HALK_TERM,
+        amount_max=rf"Износ до {NUM} МКД",
+        fees=HALK_FEES,
+        conditions=f"Со полиса од незгода (2.000 ден. годишно); {HALK_WHO}",
+        facts=(
+            HALK_WHO_FACT,
+            r"за остаток од период 3,5 пп \+ референтна стапка",
+            r"Задолжителна полиса од незгода од [^.]*?2000 мкд годишно",
+        ),
+        apr=Apr(
+            rf"{PCT} СВТ за износ на кредит од 300\.000 МКД, [\d,]+% фиксна",
+            "300.000 ден. на 120 месеци",
+            rate=rf"СВТ за износ на кредит од 300\.000 МКД, {PCT} фиксна каматна стапка за првите "
+            r"две години, за останатиот период [^*]*?рок на отплата 120 месеци",
+        ),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    PageSpec(
+        "eco",
+        "Еко кредит (наменски)",
+        HALK + "potrosuvacki-krediti/eko-kredit",
+        rate=rf"Каматна стапка: {PCT} фиксна за првите 2 години",
+        later=Later(
+            24,
+            rate=rf"за остатокот од периодот [^()]*\({PCT} номинална",
+            least=rf"номинална годишна\), не пониско од {PCT}",
+            formula=HALK_LEGAL,
+        ),
+        term=HALK_TERM,
+        amount_max=rf"Износ: до {NUM},00 МКД",
+        fees=(
+            FeeSpec("Обработка", rf"Провизија за обработка на кредитот: {PCT} од износот"),
+            *HALK_FEES,
+        ),
+        conditions=f"Со полиса од незгода (2.000 ден.); {HALK_WHO}",
+        facts=(
+            HALK_WHO_FACT,
+            r"за остатокот од периодот 3,5 процентни поени \+ референтна стапка",
+            r"2\.000,00 МКД полиса од незгода",
+        ),
+        apr=Apr(
+            rf"{PCT} СВТ за износ на кредит од 300\.000 МКД, каматна стапка фиксна",
+            "300.000 ден. на 95 месеци",
+            rate=rf"СВТ за износ на кредит од 300\.000 МКД, каматна стапка фиксна од {PCT} за "
+            r"првите 2 години, [^*]*?рок на отплата 95 месеци",
+        ),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    PageSpec(
+        "car",
+        "Автомобилски кредит (наменски)",
+        HALK + "potrosuvacki-krediti/avtomobilski-krediti",
+        rate=rf"отплата за останати автомобили од {PCT}",
+        currency="MKD_EUR",
+        # The page also says 120 months; the example and the card of the loan say 95.
+        term=r"до 75\.000 ЕУР до (\d+) месеци",
+        amount_max=rf"Износ: до {NUM} ЕУР",
+        fees=(
+            FeeSpec(
+                "Проверка во Кредитно биро",
+                fixed=rf"Проверка во Македонско Кредитно Биро {NUM} мкд",
+            ),
+            FeeSpec("Апликација", fixed=rf"Апликација {NUM} мкд"),
+        ),
+        conditions="За автомобили што не се електрични или хибридни; за вработени со плата во "
+        "банката; сопствено учество од 20% ако возилото чини над 12.000 евра; со залог на "
+        "возилото и каско осигурување; без жиранти",
+        facts=(
+            r"20% за вредност на возилото над 12\.000 ЕУР",
+            r"Залог на возилото, каско осигурување",
+            r"За приматели на плата во Халкбанк",
+            r"автомобилски кредити без жиранти",
+        ),
+        apr=Apr(
+            rf"{PCT} СВТ за износ на кредитот од 15\.000 ЕУР",
+            "15.000 евра на 95 месеци",
+            rate=rf"СВТ за износ на кредитот од 15\.000 ЕУР, каматна стапка {PCT} фиксна каматна "
+            r"стапка за цел период на отплата, рок на отплата 95 месеци",
+        ),
+        segment=CONSUMER,
+        extra=SALARY_SECURED,
+    ),
+    *(
+        halk_housing(
+            f"comfort-{years}",
+            "comfort-kredit",
+            years,
+            "Со полиса од незгода (3.000 ден. годишно)",
+            processing=True,
+            accident=HALK_ACCIDENT_3000,
+            example=years == 10,
+        )
+        for years in (5, 10)
+    ),
+    *(
+        halk_housing(
+            f"life-{years}",
+            "so-zivotno-osiguruvanje",
+            years,
+            "Со животно осигурување",
+            facts=(r"Трошок за полиса за животно осигурување",),
+            example=years == 10,
+        )
+        for years in (5, 10)
+    ),
+    halk_housing(
+        "first-home-accident",
+        "stanben-kredit-za-prvo-kupuvanje-izgradba-stan-kukja-so-polisa-od-nezgoda",
+        10,
+        "За прво купување или изградба на стан или куќа; со полиса од незгода; сопствено учество "
+        "од 10%",
+        product=HALK_FIRST_HOME,
+        processing=True,
+        accident=r"Задолжителна полиса од незгода",
+        facts=HALK_FIRST_HOME_FACTS,
+    ),
+    halk_housing(
+        "first-home-life",
+        "stanbeniot-kredit-za-prvo-kupuvanje-izgradba-stan-kukja",
+        10,
+        "За прво купување или изградба на стан или куќа; со животно осигурување; сопствено "
+        "учество од 10%",
+        product=HALK_FIRST_HOME,
+        facts=(*HALK_FIRST_HOME_FACTS, r"Провизија за обработка на кредитот 0% од износот"),
+    ),
+)
+
+
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
+        LoanPages.households("nlb", "НЛБ Банка", NLB_PAGES),
+        LoanPages.households("halk", "Халкбанк", HALK_PAGES),
     ]
