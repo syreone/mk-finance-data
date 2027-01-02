@@ -100,6 +100,9 @@ class PageSpec:
     #: Regexes of what ``conditions`` repeats from the page: a formula, a last date, who can apply.
     #: If one is gone, the loan is not read, so that old conditions never stand beside a new rate.
     facts: tuple[str, ...] = ()
+    #: Rates of other offers that ``conditions`` names as „{package}“: name -> regex, one group.
+    #: They are read each time, so that an old one never stands beside a new rate.
+    quoted: dict[str, str] = field(default_factory=dict)
     purpose: Purpose | None = None  # None: the page does not say what the loan is for
     read: Reader = plain
     extra: dict[str, object] = field(default_factory=dict)
@@ -190,6 +193,12 @@ def read_page(spec: PageSpec, text: str, institution: str, source: str, now: dat
     for fact in spec.facts:
         find(fact, text, "condition", spec.slug)
     conditions = [spec.conditions]
+    if spec.quoted:
+        rates = {
+            name: percent(parse_percent(find(pattern, text, f"rate „{name}“", spec.slug)[0]))
+            for name, pattern in spec.quoted.items()
+        }
+        conditions = [spec.conditions.format_map(rates)]
     if spec.later:
         conditions.insert(0, _stages(spec, fields["rate"], text))
     if spec.apr and _same_rate(spec, fields["rate"], text):

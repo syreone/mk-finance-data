@@ -1906,6 +1906,270 @@ STOPANSKA_PAGES = (
 )
 
 
+# --- АЛТА банка ---
+#
+# The bank gives no СВТ for these loans.
+
+ALTA = (
+    "https://altabanka.com.mk/platen-promet-vo-zemjata-fizicki-lica.nspx/kreditiranje-na-naselenie/"
+)
+ALTA_PACKAGES = ALTA + "potroshuvacki-krediti-paketi/"
+ALTA_COVER = (("risk", 0, "Со полиса за ризико животно осигурување"), ("none", 1, "Без полиса"))
+ALTA_APPLICATION = FeeSpec("Апликација", fixed=rf"Трошок за аплицирање за кредит - {NUM},00 МКД")
+
+
+def alta_table(kind: str, row: int, column: int) -> str:
+    """One cell of „95 М 120 М КРЕДИТ СО РИЗИКО 5.60% 5.80% БЕЗ РИЗИКО 6.00% 6.20%“."""
+    cells = [PCT_ANY] * 4
+    cells[2 * row + column] = PCT
+    return (
+        rf"95 М 120 М {kind} СО РИЗИКО {cells[0]} {cells[1]} БЕЗ РИЗИКО "
+        rf"{cells[2]} {cells[3]}"
+    )
+
+
+def alta_employees(
+    slug: str, product: str, page: str, package: str, who: str, **more
+) -> tuple[PageSpec, ...]:
+    """Four loans: with and without a risk policy, for up to 95 and up to 120 months."""
+    return tuple(
+        PageSpec(
+            f"{slug}-{cover}-{months}",
+            product,
+            ALTA_PACKAGES + page,
+            rate=alta_table("КРЕДИТ", row, column),
+            term=rf"РОК НА ВРАЌАЊЕ:?(?: -)? до 95 месеци (?:до|на) ({months}) месеци"
+            if months == 120
+            else rf"РОК НА ВРАЌАЊЕ:?(?: -)? до ({months}) месеци",
+            fees=(
+                FeeSpec("Апликација", fixed=rf"Трошок за аплицирање [^\d]*{NUM},00 МКД"),
+                FeeSpec("Провизија", fixed=rf"{NUM},00 МКД - за ненаменски кредити"),
+            ),
+            conditions=f"{words}; {who}; без провизија за рефинансирање; со пакет од картички и "
+            "дозволено пречекорување стапката е {package}",
+            quoted={"package": alta_table("ПАКЕТ", row, column)},
+            also=((ALTA_PACKAGES + package, plain),),
+            segment=CONSUMER,
+            **MKD_LIMIT,
+            **more,
+        )
+        for cover, row, words in ALTA_COVER
+        for column, months in enumerate((95, 120))
+    )
+
+
+def alta_other_clients(cover: str, words: str, rate: str, margin: str) -> PageSpec:
+    return PageSpec(
+        f"other-clients-{cover}",
+        "Потрошувачки кредит за клиенти со отпремнина или приход од земјоделство",
+        ALTA_PACKAGES + "Paket-za-ostanati-klienti/kredit-za-ostanati-klienti.nspx",
+        rate=rf"{rate} (\d\.\d\d)%? НРКС",
+        later=Later(
+            36,
+            least=rf"{rate} [\d.]+%? НРКС\+ {margin} п\.п\., но не пониска од {PCT}",
+            formula=f"НРКС + {margin} п.п.",
+        ),
+        term=r"до (\d+) месеци за сите останати",
+        amount_max=rf"до {NUM},00 МКД Трошок",
+        fees=(
+            ALTA_APPLICATION,
+            FeeSpec("Провизија", rf"Провизија за одобрен кредит {PCT}"),
+        ),
+        conditions=f"{words}; за земјоделци и млекопроизводители до 60 месеци; без провизија за "
+        "рефинансирање; во пакет со картичка и СМС-известување првата стапка е {package}, а "
+        "најниската следна {package_least}",
+        facts=(
+            r"Приматели на технолошки вишок, приматели на приходи од земјоделска дејност/млеко-",
+            r"до 60 месеци за земјоделци и млеко-производители",
+            r"фиксна каматна стапка Период на променлва каматна стапка до 3-та година",
+        ),
+        quoted={
+            "package": r"по 3-та година (\d\.\d\d)% НРКС\+ 6 п\.п\., но не пониска од 8%",
+            "package_least": r"по 3-та година \d\.\d\d% НРКС\+ 6 п\.п\., но не пониска од (\d)%",
+        },
+        also=((ALTA_PACKAGES + "Paket-za-ostanati-klienti.nspx", plain),),
+        segment=CONSUMER,
+        extra=ANYONE,
+        **MKD_LIMIT,
+    )
+
+
+def alta_housing(slug: str, years: int, cover: str, words: str) -> PageSpec:
+    section = rf"Станбен - ФИКС {years} - {cover} ризико животно осигурување "
+    rates = section + r"(?:(?!Станбен).)*?Каматни стапки "
+    fees = (ALTA_APPLICATION,)
+    if cover == "Без":
+        percent_fee = rf"{PCT}, минимум 6\.000,00 МКД од износот на кредитот без ризико"
+        fees = (*fees, FeeSpec("Провизија (најмалку 6.000 ден.)", percent_fee))
+    return PageSpec(
+        f"{slug}-{years}",
+        "Станбен кредит",
+        ALTA + "stanben-kredit/stanben-so-fiksna-za-deset-godini.nspx",
+        rate=rates + PCT,
+        later=Later(
+            12 * years,
+            least=rf"{rates}{PCT_ANY} 6М Еурибор \+ ?1,639 п\.п\., но не помала стапка од {PCT}",
+            formula="6-месечен ЕУРИБОР + 1,639 п.п.",
+        ),
+        currency="MKD_EUR",
+        term=r"РОК НА ВРАЌАЊЕ: - до (\d+) месеци",
+        fees=fees,
+        conditions=f"{words}; сопствено учество од 25%, а за прв дом од 10%",
+        facts=(
+            r"25% сопствено учество доколку предмет на обезбедување е имот .*?односно 10% за прво "
+            r"купување/градба",
+            r"Провизија за одобрен кредит : 0% од износот на кредитот со ризико животно",
+        ),
+        segment=HOUSING,
+        extra={"secured": True},
+    )
+
+
+def alta_mortgage(slug: str, cover: str, words: str, margin: str | None) -> PageSpec:
+    """``margin``: of the rate after five years; None for the loan that is fixed to its end."""
+    if margin:
+        row = (
+            rf"вкупен рок до 240 месеци Период (?:(?!Каматни).)*?{cover} ризико животно "
+            rf"осигурување "
+        )
+        later = Later(
+            60,
+            least=rf"{row}{PCT_ANY} 6М Еурибор \+ {margin} п\.п\. но не помала од {PCT}",
+            formula=f"6-месечен ЕУРИБОР + {margin.removesuffix(',0')} п.п.",
+        )
+    else:
+        row = (
+            rf"до 95 месеци Фиксна каматна стапка за целиот период на отплата {cover} ризико "
+            rf"животно осигурување "
+        )
+        later = None
+    fees = (ALTA_APPLICATION,)
+    if cover == "Без":
+        share = rf"{PCT}, минимум 6\.000,00 МКД и максимум 15\.000,00 МКД"
+        fees = (*fees, FeeSpec("Провизија (од 6.000 до 15.000 ден.)", share))
+    return PageSpec(
+        f"mortgage-{slug}",
+        "Хипотекарен потрошувачки кредит",
+        ALTA + "krediti-obezbedeni-so-hipoteka/nenamenski-krediti-obezbedeni-so-hipoteka/"
+        "nenamenski-kredit-so-fiksna-kamata-za-5-godini.nspx",
+        rate=row + PCT,
+        later=later,
+        currency="MKD_EUR",
+        term=r"вкупен рок до (\d+) месеци НАДОМЕСТОЦИ" if margin else r"- до (\d+) месеци - вкупен",
+        amount_max=r"не повеќе од (\d{3},\d{3})\.00 еур - за ненаменски кредити",
+        fees=fees,
+        conditions=f"{words}; ненаменски, за рефинансирање или за имот и реновирање; највисокиот "
+        "износ е за ненаменски кредит; до 50% од вредноста на имотот",
+        facts=(
+            r"Провизија за одобрен кредит: 0% од износот на кредитот со ризико животно осигурување",
+            r"реновирање на постоечки имот",
+            r"ЛТВ показател не поголем од 50%",
+        ),
+        segment=CONSUMER,
+        extra={"secured": True},
+    )
+
+
+ALTA_PAGES = (
+    *alta_employees(
+        "administration",
+        "Потрошувачки кредит за вработени во јавна администрација",
+        "paket-za-javna-administracija/paket-za-administracija-za-bitola.nspx",
+        "paket-za-javna-administracija/paket-za-administracija.nspx",
+        "и за вработени во акционерски друштва и во ПЗУ Аџибадем Систина; со плата во банката или "
+        "префрлена во рок од 45 дена",
+        amount_max=rf"МАКСИМАЛЕН ИЗНОС: до {NUM},00 МКД вкупна кредитна изложеност",
+        facts=(
+            r"Вработени во јавна администрација\*, вработени во Акционерски друштва и ПЗУ Аџибадем",
+            r"Задолжително префрлување на личниот доход преку Банката",
+            r"преку Банката во рок од 45 дена",
+        ),
+        extra=SALARY,
+    ),
+    *alta_employees(
+        "private-firms",
+        "Потрошувачки кредит за вработени во приватни фирми",
+        "paket-za-vraboteni-vo-privatni-firmi/kredit-za-vraboteni-vo-privatni-firmi.nspx",
+        "paket-za-vraboteni-vo-privatni-firmi.nspx",
+        "за вработени повеќе од 12 месеци во фирма што постои најмалку 3 години, не е во загуба "
+        "две години по ред, нема блокирана сметка повеќе од 60 дена и не доцни со плати (доволни "
+        "се 3 од 5 услови)",
+        amount_max=rf"Максимален износ на вкупна изложеност: - до {NUM},00 МКД",
+        facts=(
+            r"Друштвото да постои најмалку 3 години",
+            r"Да нема последователна загуба од работењето за последните 2 години",
+            r"во траење повеќе од 60 денови",
+            r"Друштвото да нема задоцнување во исплата на плати",
+            r"минимум 3 од 5 те пред-услови за одобрување со задолжителен услов бр\.5",
+        ),
+        extra={"secured": False},
+    ),
+    PageSpec(
+        "pensioners",
+        "Потрошувачки кредит за пензионери",
+        ALTA_PACKAGES + "kredit-za-penzioneri.nspx",
+        rate=rf"до 95 месеци Пакет {PCT_ANY} Кредит {PCT}",
+        term=r"РОК НА ВРАЌАЊЕ до (\d+) месеци",
+        amount_max=rf"Максимален износ на кредит - до {NUM},00 МКД",
+        fees=(
+            ALTA_APPLICATION,
+            FeeSpec("Провизија", fixed=rf"други банки кредит {NUM},00 МКД"),
+        ),
+        conditions="Без провизија за рефинансирање; со пакет од картички и дозволено пречекорување "
+        "стапката е {package}",
+        quoted={"package": rf"до 95 месеци Пакет {PCT} Кредит"},
+        facts=(r"КАМАТНА СТАПКА : фиксна за целиот период на отплата",),
+        segment=CONSUMER,
+        extra={"secured": False},
+        **MKD_LIMIT,
+    ),
+    PageSpec(
+        "pensioners-insured",
+        "Потрошувачки кредит за пензионери",
+        ALTA_PACKAGES + "paket-za-penzioneri.nspx",
+        rate=rf"до 120 месеци Пакет {PCT}",
+        term=r"РОК НА ВРАЌАЊЕ до (\d+) месеци",
+        amount_max=rf"МАКСИМАЛЕН ИЗНОС: до {NUM},00 МКД кредит",
+        fees=(
+            FeeSpec("Апликација", fixed=r"Трошок за аплицирање на кредит - (1,000),00 МКД"),
+            FeeSpec("Провизија", fixed=rf"Провизија за одобрен кредит: {NUM},00 МКД"),
+        ),
+        conditions="Само во пакет со картички и дозволено пречекорување; со животно осигурување на "
+        "трошок на банката; до навршени 80 години; за пензија во банката или префрлена во рок од "
+        "45 дена; без провизија за рефинансирање",
+        facts=(
+            r"единствено доколку се искористат сите наведени производи од пакетот",
+            r"целосно покриено од банката за целиот период на отплата",
+            r"максимум 80 години на денот на достасување",
+            r"или да се префрли преку Банката во рок од 45 дена",
+            r"0% - за рефинансирање",
+        ),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+    ),
+    alta_other_clients("none", "Без полиса", "Без ризико полиса", "7"),
+    alta_other_clients("risk", "Со ризико полиса", "Со ризико полиса", "6"),
+    *(
+        alta_housing(slug, years, cover, words)
+        for slug, cover, words in (
+            ("life", "Со", "Со ризико животно осигурување"),
+            ("no-life", "Без", "Без ризико животно осигурување"),
+        )
+        for years in (5, 10)
+    ),
+    *(
+        alta_mortgage(slug, cover, words, margin)
+        for slug, cover, words, margin in (
+            ("life-fixed", "Со", "Со ризико животно осигурување", None),
+            ("no-life-fixed", "Без", "Без ризико животно осигурување", None),
+            ("life-240", "Со", "Со ризико животно осигурување", "3,0"),
+            ("no-life-240", "Без", "Без ризико животно осигурување", "3,932"),
+        )
+    ),
+)
+
+
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
@@ -1914,4 +2178,5 @@ def household_sources() -> list[LoanPages]:
         LoanPages.households("ckb", "Централна кооперативна банка", CKB_PAGES),
         LoanPages.households("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
         LoanPages.households("stopanska", "Стопанска банка", STOPANSKA_PAGES),
+        LoanPages.households("alta", "АЛТА банка", ALTA_PAGES),
     ]
