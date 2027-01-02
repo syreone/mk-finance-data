@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from mkfin.models import Offer
+from mkfin.promotions import ended
 
 RATE_LIMITS = {"loan": (0, 25), "leasing": (0, 25), "deposit": (0, 10)}
 FEE_LIMIT = 5
@@ -21,6 +22,11 @@ EUR_IN_MKD = 61.5  # fixed: to compare orders of magnitude, and for fixed fees i
 USUAL_HOUSEHOLD_LOAN_EUR = (1_000, 1_000_000)
 USUAL_DEPOSIT_MINIMUM_EUR = 1
 USUAL_CURRENCY_GAP = 5  # times, between the same loan in denars and with a euro clause
+
+
+def is_current(offer: Offer, now: datetime) -> bool:
+    """Confirmed in the last 30 days, and not a promotion that is over."""
+    return now - offer.checked_at <= STALE_AFTER and ended(offer, now) is None
 
 
 def problems(offer: Offer, now: datetime) -> list[str]:

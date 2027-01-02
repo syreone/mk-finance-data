@@ -17,7 +17,7 @@ Base address: `https://syreone.github.io/mk-finance-data`
 | `/v1/loans.json` | All loan offers; also `/v1/loans/firm.json`, `consumer.json`, `housing.json` |
 | `/v1/deposits.json` | Deposit offers |
 | `/v1/leasing.json` | Leasing offers |
-| `/v1/loans-stale.json`, `deposits-stale.json`, `leasing-stale.json` | Offers nobody could confirm for 30 days |
+| `/v1/loans-stale.json`, `deposits-stale.json`, `leasing-stale.json` | Offers nobody could confirm for 30 days, or whose promotion is over |
 | `/v1/market/latest.json`, `history.json` | НБРМ average rates since January 2015 and the EUR/MKD middle rate |
 | `/v1/changes.json`, `/feed.xml` | Confirmed changes, newest first, as JSON and Atom |
 | `/v1/schema/*.json` | JSON Schema of every record type |
@@ -151,6 +151,8 @@ The daily workflow and the local job take the same steps:
 
 **Staleness.** An offer that no run has confirmed for 30 days moves to the `-stale` file.
 
+**Promotions.** If an offer's text gives the last day of its promotion („во промотивен период до 31.01.2027“), the offer moves to the `-stale` file the day after, even if НБРМ's portal and the bank's page still show it. The run report names it with the reason. If the bank has extended the promotion, a person corrects the date in `data/corrections.yaml`, with the proof. A date that only ends a lower fee does not count ([`promotions.py`](mkfin/promotions.py)).
+
 **Validation.** Loan and leasing rates must be within 0–25%, deposit rates within 0–10% and fees within 0–5%, with plausible amounts and terms and an ЕКС that is not below the rate. Anything else is reported and not published.
 
 ### If GitHub stops the schedule
@@ -274,7 +276,7 @@ mk-finance-data е слободен збир податоци за камати�
 
 **Од каде се податоците.** Од јавните страници на банките, од споредбата на НБРМ (sporedi.nbrm.mk) и од статистиката на НБРМ (nbstat.nbrm.mk). Стапка од споредбата на НБРМ ја објавуваме само ако истата стапка стои и на страницата на банката. Секоја понуда има линк до изворот и датум на последна проверка.
 
-**Како се менуваат.** Кога некоја камата ќе се смени, промената прво ја прегледува човек, па потоа се објавува. Понуда што не е потврдена 30 дена излегува од главниот список.
+**Како се менуваат.** Кога некоја камата ќе се смени, промената прво ја прегледува човек, па потоа се објавува. Понуда што не е потврдена 30 дена, или чија промоција завршила, излегува од главниот список.
 
 **Како да ги користите.** Адресите се во табелата [Endpoints](#endpoints). За вашата страница има готова табела што се вметнува со два реда код, во делот [Feed and widget](#feed-and-widget). Промените може да ги следите преку [feed.xml](https://syreone.github.io/mk-finance-data/feed.xml).
 
