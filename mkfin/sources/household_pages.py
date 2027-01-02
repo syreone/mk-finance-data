@@ -2571,7 +2571,7 @@ SPARKASSE_PAGES = (
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
-        LoanPages.households("nlb", "НЛБ Банка", NLB_PAGES),
+        LoanPages.households("nlb", "НЛБ банка", NLB_PAGES),
         LoanPages.households("halk", "Халкбанк", HALK_PAGES),
         LoanPages.households("ckb", "Централна кооперативна банка", CKB_PAGES),
         LoanPages.households("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
