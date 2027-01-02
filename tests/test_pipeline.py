@@ -565,7 +565,7 @@ def test_a_lost_purpose_phrase_goes_to_the_review_request(store, make_fetcher, m
 # --- where each source is read ---
 
 NBRM = {"nbrm-exchange-rate", "nbrm-interest-rates", "nbrm-portal-deposits", "nbrm-portal-loans"}
-LOCAL = NBRM | {"ttk-firm-loans"}
+LOCAL = NBRM | {"ttk-firm-loans", "ttk-household-loans"}
 
 
 def refuse_local(request):
@@ -605,6 +605,7 @@ def test_a_workflow_leaves_local_data_alone(store, run):
         "nbrm-portal-deposits",
         "nbrm-portal-loans",
         "ttk-firm-loans",
+        "ttk-household-loans",
     }
     assert kept == [o for o in store.offers() if o.source in LOCAL]
     assert store.market() == market

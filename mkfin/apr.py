@@ -10,6 +10,7 @@ and the yearly figure is ``(1 + i) ** 12 - 1``. It is always an estimate.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from mkfin.models import AprEstimate, Fee, Offer
@@ -17,6 +18,9 @@ from mkfin.stages import with_stages
 
 #: How far a published ЕКС may be below ours, in percentage points, before it is flagged.
 TOLERANCE = 0.1
+
+#: How ``loan_pages`` names the bank's example in ``conditions``: amount, currency and term.
+EXAMPLE = re.compile(r"СВТ [\d,]+% е за ([\d.]+) (ден\.|евра) на (\d+) (месеци|години)")
 
 
 def annuity(principal: float, yearly_rate: float, months: int) -> float:
@@ -123,9 +127,29 @@ def for_offer(offer: Offer) -> AprEstimate | None:
     )
 
 
+def for_example(offer: Offer) -> AprEstimate | None:
+    """Our ЕКС for the amount and term of the bank's own example, if ``conditions`` names it.
+
+    A later rate weighs less in a short loan, so an example is not compared with the longest term.
+    """
+    example = EXAMPLE.search(offer.conditions or "")
+    if not example:
+        return None
+    amount, currency, term, unit = example.groups()
+    return for_offer(
+        offer.model_copy(
+            update={
+                "amount_max": float(amount.replace(".", "")),
+                "amount_currency": "EUR" if currency == "евра" else "MKD",
+                "term_max_months": int(term) * (12 if unit == "години" else 1),
+            }
+        )
+    )
+
+
 def published_too_low(offer: Offer) -> bool | None:
     """Is the published ЕКС below what the two rate stages already cost, before any fee?"""
-    estimate = offer.apr_estimate
+    estimate = for_example(offer) or offer.apr_estimate
     if offer.apr_published is None or estimate is None or offer.rate_later is None:
         return None
     if round(estimate.value - offer.apr_published, 2) > TOLERANCE:

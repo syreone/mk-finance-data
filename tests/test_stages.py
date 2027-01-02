@@ -148,3 +148,25 @@ def test_another_price_for_other_clients_is_not_a_second_stage(make_offer):
         make_offer(rate=4.9, conditions="Каматна стапка за неприматели на плата изнесува 6.9%")
     )
     assert offer.rate_later_status is None and offer.apr_estimate.basis == "rate"
+
+
+def test_an_example_is_checked_with_its_own_term(make_offer):
+    """ТТК's eco loan: 6,49 % is right for 60 months, and our value for 95 months is higher."""
+    stages = "4,7% фиксна за првите 2 години, потоа 7,45% променлива"
+    loan = dict(
+        kind="loan",
+        segment="consumer",
+        rate=4.7,
+        rate_type="combined",
+        term_max_months=95,
+        apr_published=6.49,
+        fees=[{"name": "Одобрување", "percent": 1.3, "period": "one_off"}],
+    )
+    shown = apr.checked(make_offer(**loan, conditions=stages))
+    assert shown.apr_estimate.value == 6.73 and shown.apr_published_too_low is True
+    example = f"{stages}; СВТ 6,49% е за 200.000 ден. на 60 месеци"
+    offer = apr.checked(make_offer(**loan, conditions=example))
+    assert offer.apr_estimate == shown.apr_estimate  # the published estimate keeps its term
+    assert offer.apr_published_too_low is False
+    long = f"{stages}; СВТ 6,49% е за 200.000 ден. на 95 месеци"
+    assert apr.checked(make_offer(**loan, conditions=long)).apr_published_too_low is True

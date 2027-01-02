@@ -41,6 +41,11 @@
  "https://www.pcb.mk/kreditna-karticka-fizicki-lica.nspx": "household_prokredit_kreditna_karticka_fizicki_lica.html",
  "https://www.pcb.mk/potroshuvacki-kredit.nspx": "household_prokredit_potroshuvacki_kredit.html",
  "https://www.pcb.mk/stanben-kredit.nspx": "household_prokredit_stanben_kredit.html",
+ "https://www.sparkasse.mk/mk/private-clients/krediti/nenamenski-krediti1/vibe-on-namenski-kredit-za-mladi": "household_sparkasse_vibe_on_namenski_kredit_za_mladi.html",
+ "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_HipPotKred": "household_silk-road_cat_kreditipotrosuvacki_hippotkred.html",
+ "https://www.srb.mk/KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_ZelenEko": "household_silk-road_cat_kreditipotrosuvacki_zeleneko.html",
+ "https://www.srb.mk/KreditiStanben": "household_silk-road_kreditistanben.html",
+ "https://www.srb.mk/KreditiStanben?Cat=KreditiStanben_Part2": "household_silk-road_cat_kreditistanben_part2.html",
  "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/do-1-500-000-denari-25-000-evra/": "household_stopanska_do_1_500_000_denari_25_000_evra.html",
  "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/do-1800000-denari-30000-evra/": "household_stopanska_do_1800000_denari_30000_evra.html",
  "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/kredit-za-mladi-bez-obezbeduvanje/": "household_stopanska_kredit_za_mladi_bez_obezbeduvanje.html",
@@ -50,5 +55,10 @@
  "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/potroshuvacki-obezbeden-kredit/": "household_stopanska_potroshuvacki_obezbeden_kredit.html",
  "https://www.stb.com.mk/naselenie/krediti/potroshuvacki-kredit/zelen-kredit-so-obezbeduvanje/": "household_stopanska_zelen_kredit_so_obezbeduvanje.html",
  "https://www.stb.com.mk/naselenie/krediti/stanbeni-krediti/glavni-karakteristiki/": "household_stopanska_glavni_karakteristiki.html",
- "https://www.stb.com.mk/naselenie/krediti/stanbeni-krediti/karakteristiki-za-stanovi-vo-izgradba/": "household_stopanska_karakteristiki_za_stanovi_vo_izgradba.html"
+ "https://www.stb.com.mk/naselenie/krediti/stanbeni-krediti/karakteristiki-za-stanovi-vo-izgradba/": "household_stopanska_karakteristiki_za_stanovi_vo_izgradba.html",
+ "https://www.ttk.com.mk/Web/ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/ЕКО_кредит.aspx": "household_ttk_1.html",
+ "https://www.ttk.com.mk/Web/ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/ИНСТАНТ_кредит_со_електронско_одобрување.aspx": "household_ttk_2.html",
+ "https://www.ttk.com.mk/Web/ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/Кредит_по_фактура.aspx": "household_ttk_3.html",
+ "https://www.ttk.com.mk/Web/ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/Ненаменски_потрошувачки_кредит_за_неприматели_на_плата/пензија_преку_ТТК_Банка_АД_Скопје.aspx": "household_ttk_4.html",
+ "https://www.ttk.com.mk/Web/ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/СУПЕР_станбен_кредит_5.aspx": "household_ttk_5.html"
 }

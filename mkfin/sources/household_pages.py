@@ -15,6 +15,7 @@ Rules that the descriptions keep to:
 
 from __future__ import annotations
 
+import re
 from urllib.parse import quote
 
 from mkfin.sources.loan_pages import (
@@ -2170,6 +2171,403 @@ ALTA_PAGES = (
 )
 
 
+# --- ТТК банка ---
+
+TTK = "https://www.ttk.com.mk/Web/"
+TTK_PATH = "ФИЗИЧКИ_ЛИЦА/Кредити/Кредити_без_ризико_животно_осигурување/"
+TTK_EMPLOYEES = (
+    "за вработени во државни институции, акционерски друштва и фирми прифатливи за банката"
+)
+TTK_EMPLOYEES_FACT = (
+    r"државни институции, акционерски друштва, приватни фирми прифатливи за Банката"
+)
+TTK_PENALTY = "Референтна стапка за казнената камата + 8 п.п."
+TTK_PENALTY_FACT = (
+    r"Референтна (?:каматна )?стапка за пресметување на стапката на казнена камата \+ 8 процентни"
+)
+TTK_LIMITS = {
+    "amount_min": rf"Од {NUM} денари до [\d.]+ денари",
+    "amount_max": rf"Од [\d.]+ денари до {NUM} денари",
+    "term": r"Рок на отплата Од (\d+) месеци до (\d+) месеци",
+}
+
+
+def ttk_apr(amount: str, months: int) -> Apr:
+    """The example of the page: one amount, one term and one rate."""
+    example = (
+        rf"Износ {re.escape(amount)},00 денари\. "
+        rf"Рок на отплата {months} месеци\. .*?"
+    )
+    return Apr(
+        rf"{example}Годишна стапка на вкупни трошоци \(СВТ\) {PCT}",
+        f"{amount} ден. на {months} месеци",
+        rate=rf"{example}Каматна стапка {PCT}",
+    )
+
+
+def ttk_eco(
+    slug: str, product: str, backing: str, margin: str, fees: tuple[FeeSpec, ...], **more
+) -> PageSpec:
+    section = rf"Кредит обезбеден со {backing}: "
+    first = rf"{section}{{}} годишна фиксна каматна стапка во првите две години "
+    return PageSpec(
+        slug,
+        product,
+        TTK + quote(TTK_PATH + "ЕКО_кредит.aspx"),
+        rate=first.format(PCT),
+        later=Later(
+            24,
+            rate=rf"{first.format(PCT_ANY)}{PCT} \(НРКС \+ {margin}0 процентни поени\)",
+            formula=f"НРКС + {margin} п.п.",
+        ),
+        term=rf"Рок на отплата .{{0,60}}?{section}До (\d+) месеци",
+        amount_min=rf"{section}Од {NUM} денари до",
+        amount_max=rf"{section}Од [\d.]+ денари до {NUM} денари",
+        fees=fees,
+        conditions="За енергетска ефикасност на домот, апарати за домаќинство и електрични или "
+        f"хибридни возила; со плата или пензија во банката; {TTK_EMPLOYEES}, и за пензионери; со "
+        f"ризико животно осигурување нема надомест за одобрување",
+        facts=(
+            r"Купување на еколошки превозни средства",
+            r"кои се приматели на плата преку ТТК Банка",
+            r"Пензионери кои се приматели на пензија \(од ПИОМ\) преку ТТК Банка",
+            TTK_EMPLOYEES_FACT,
+            r"Без надоместок за одобрување за кредит со ризико животно осигурување \(обезбеден со "
+            r"меница или хипотека\)",
+        ),
+        segment=CONSUMER,
+        **MKD_LIMIT,
+        **more,
+    )
+
+
+TTK_HOUSEHOLD_PAGES = (
+    ttk_eco(
+        "eco",
+        "Еко кредит, со меница (наменски)",
+        "меница",
+        "4,8",
+        (
+            FeeSpec("Обработка", fixed=rf"Обработка на барање за кредит - {NUM} денари"),
+            FeeSpec(
+                "Одобрување (најмалку 2.000 ден.)",
+                rf"Надоместок од {PCT} мин\. 2\.000 ден\. за кредит обезбеден со меница",
+            ),
+        ),
+        apr=ttk_apr("200.000", 60),
+        extra=SALARY,
+    ),
+    ttk_eco(
+        "eco-mortgage",
+        "Еко кредит, со хипотека (наменски)",
+        "хипотека",
+        "3,9",
+        (
+            FeeSpec(
+                "Обработка",
+                fixed=rf"за кредит обезбеден со меница, {NUM} денари, еднократно за кредит "
+                r"обезбеден со хипотека",
+            ),
+            FeeSpec(
+                "Одобрување (најмалку 3.000 ден.)",
+                rf"Надоместок {PCT} мин\. 3\.000 ден\. за кредит обезбеден со хипотека",
+            ),
+        ),
+        extra=SALARY_SECURED,
+    ),
+    PageSpec(
+        "instant",
+        "Инстант потрошувачки кредит (ненаменски)",
+        TTK + quote(TTK_PATH + "ИНСТАНТ_кредит_со_електронско_одобрување.aspx"),
+        rate=rf"{PCT} годишна фиксна каматна стапка .{{0,30}}?за целиот период на отплата",
+        fees=(FeeSpec("Одобрување", fixed=rf"Одобрување на кредитот - {NUM} денари"),),
+        conditions="Преку интернет-банката TTK E-bank или M-bank; за вработени со плата во банката "
+        f"последните 12 месеци; {TTK_EMPLOYEES}; без жиранти и меница",
+        facts=(
+            r"ДОСТАПЕН ЗА КОРИСНИЦИТЕ НА ИНТЕРНЕТ БАНКАРСТВО",
+            r"приливи по основ на плата во последните 12 месеци",
+            TTK_EMPLOYEES_FACT,
+            r"Без жиранти\. Без меница",
+        ),
+        apr=ttk_apr("60.000", 12),
+        segment=CONSUMER,
+        extra=SALARY,
+        **MKD_LIMIT,
+        **TTK_LIMITS,
+    ),
+    PageSpec(
+        "invoice",
+        "Потрошувачки кредит по фактура (наменски)",
+        TTK + quote(TTK_PATH + "Кредит_по_фактура.aspx"),
+        rate=rf"Каматна стапка {PCT} годишна променлива каматна стапка",
+        rate_type="variable",
+        fees=(
+            FeeSpec("Одобрување", fixed=rf"Надоместок за одобрување на кредитот - {NUM} денари"),
+        ),
+        conditions=f"{TTK_PENALTY}; за производи и услуги по фактура; со плата или пензија во "
+        "банката или без неа; за вработени во институции и фирми прифатливи за банката; без "
+        "жиранти",
+        facts=(
+            TTK_PENALTY_FACT,
+            r"кои примаат/не примаат плата/пензија \(од ПИОМ\) преку ТТК Банка",
+            r"претпријатија и институции прифатливи за Банката",
+            r"Без жиранти\.",
+        ),
+        apr=ttk_apr("30.000", 24),
+        segment=CONSUMER,
+        extra=ANYONE,
+        **MKD_LIMIT,
+        **TTK_LIMITS,
+    ),
+    PageSpec(
+        "other-clients",
+        "Потрошувачки кредит (ненаменски)",
+        TTK
+        + quote(
+            TTK_PATH + "Ненаменски_потрошувачки_кредит_за_неприматели_на_плата/пензија_преку_ТТК_"
+            "Банка_АД_Скопје.aspx"
+        ),
+        rate=rf"Каматна стапка {PCT} годишна променлива каматна стапка",
+        rate_type="variable",
+        fees=(
+            FeeSpec("Обработка", fixed=rf"Обработка на барање за кредит - {NUM} денари"),
+            FeeSpec(
+                "Одобрување (најмалку 2.000 ден.)",
+                rf"Одобрување на кредитот - {PCT} мин\. 2\.000 денари",
+            ),
+        ),
+        conditions=f"{TTK_PENALTY}; без плата и без пензија во банката; {TTK_EMPLOYEES}, и за "
+        "пензионери; без жиранти до 300.000 ден.",
+        facts=(
+            TTK_PENALTY_FACT,
+            r"кои не се приматели на плата преку ТТК Банка",
+            r"Пензионери кои не се приматели на пензија",
+            TTK_EMPLOYEES_FACT,
+            r"БЕЗ ЖИРАНТИ за кредити до 300\.000 денари",
+        ),
+        apr=ttk_apr("150.000", 60),
+        segment=CONSUMER,
+        extra=ANYONE,
+        **MKD_LIMIT,
+        **TTK_LIMITS,
+    ),
+    PageSpec(
+        "other-clients",
+        "Станбен кредит",
+        TTK + quote(TTK_PATH + "СУПЕР_станбен_кредит_5.aspx"),
+        rate=rf"{PCT} годишна фиксна каматна стапка за првите три години",
+        later=Later(
+            36,
+            rate=rf"\(II категорија\) {PCT} \(6 месечен ЕУРИБОР",
+            least=rf"\+ 6,90 процентни поени,? но не пониска од {PCT}",
+            formula="6-месечен ЕУРИБОР + 6,9 п.п.",
+        ),
+        currency="MKD_EUR",
+        term=r"Рок на отплата Од (\d+) месеци до 300 месеци \(до (\d+) месеци",
+        amount_min=rf"Од {NUM} евра до [\d.]+ евра во денарска",
+        amount_max=rf"Од [\d.]+ евра до {NUM} евра во денарска",
+        # The approval fee is a promotion with an end: it stands in ``conditions`` only.
+        conditions="Без плата и без пензија во банката; до 360 месеци за прв дом за сопствено "
+        "живеење, за другите до 300 месеци; сопствено учество од 10%; надомест за одобрување од "
+        "0,5% (најмалку 6.000, најмногу 10.000 ден.) до 31.01.2027; без надомест за обработка и "
+        "администрирање",
+        facts=(
+            r"Неприматели на плата/пензија \(од ПИОМ\) преку ТТК Банка АД Скопје \(II категорија\)",
+            r"до 360 месеци за станбен кредит за прво купување/изградба",
+            r"Сопствено учество од 10%",
+            r"0,50% мин\. 6\.000 денари макс\. 10\.000 денари надоме\w* за одобрување кредит во "
+            r"промотивен период до 31\.1\.2027",
+            r"БЕЗ НАДОМЕСТОК за обработка на барање за кредит\. БЕЗ НАДОМЕСТОК за администрирање",
+        ),
+        # No СВТ: 4,48% is for clients with a salary in the bank.
+        segment=HOUSING,
+        extra=ANYONE_SECURED,
+    ),
+)
+
+# --- Силк Роуд Банка ---
+
+SRB = "https://www.srb.mk/"
+
+
+def srb_mortgage(
+    slug: str, margin: str, who: str, words: str, extra: dict[str, object]
+) -> PageSpec:
+    return PageSpec(
+        slug,
+        "Хипотекарен потрошувачки кредит",
+        SRB + "KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_HipPotKred",
+        rate=rf"МКД {PCT} \(СВТ [\d,]+%\) ?\*\* - променлива каматна стапка за целиот период на "
+        rf"отплата \(НРКС\+{margin.replace(',', '[.,]')}%",
+        rate_type="variable",
+        term=r"Рок Од (\d+) ?- ?(\d+) месеци",
+        amount_min=rf"Минимум ЕУР 5\.000 / МКД {NUM}",
+        amount_max=rf"Максимум ЕУР 400\.000 / МКД {NUM}",
+        fees=SRB_MORTGAGE_FEES,
+        conditions=f"НРКС + {margin} п.п., не пониска од {{least}}; {words}; плус трошоци за "
+        "проценка; до 75% од вредноста на имотот",
+        quoted={"least": rf"\(НРКС\+{margin.replace(',', '[.,]')}%, минимум {PCT}\)"},
+        facts=(
+            rf"НРКС\+{margin.replace(',', '[.,]')}%, минимум [\d.]+%\) за {who}",
+            r"Надоместоци за проценка на имот",
+            r"ЛТВ максимум до 75%",
+        ),
+        apr=Apr(
+            rf"МКД {PCT_ANY} \(СВТ {PCT}\) ?\*\* - променлива каматна стапка за целиот период на "
+            rf"отплата \(НРКС\+{margin.replace(',', '[.,]')}%"
+        ),
+        segment=CONSUMER,
+        extra=extra,
+        **MKD_LIMIT,
+    )
+
+
+SRB_MORTGAGE_FEES = (
+    FeeSpec("Администрирање", fixed=rf"{NUM} МКД за администрирање на кредит"),
+    FeeSpec("Апликација", fixed=rf"{NUM} МКД за разгледување и обработка"),
+)
+
+
+def srb_green(slug: str, margin: str, who: str, words: str, extra: dict[str, object]) -> PageSpec:
+    column = rf"за {who} на плата\. "
+    return PageSpec(
+        slug,
+        "Зелен еко кредит (наменски)",
+        SRB + "KreditiPotrosuvacki?Cat=KreditiPotrosuvacki_ZelenEko",
+        rate=rf"{column}{PCT} ?- \({margin}% \+ НРКС",
+        rate_type="variable",
+        term=r"Рок (\d+) - (\d+) месеци",
+        amount_min=rf"Износ на кредит МКД {NUM} -",
+        amount_max=rf"Износ на кредит МКД [\d.]+ - {NUM}",
+        fees=(FeeSpec("Апликација", fixed=r"до 31\.12\.2026 (\d+) МКД за апликација"),),
+        conditions=f"НРКС + {margin} п.п., не пониска од {{least}}; {words}; за енергетска "
+        "ефикасност и обновливи извори; страницата не кажува дали има надомест за исплата по "
+        "31.12.2026",
+        quoted={"least": rf"\({margin}% \+ НРКС, минимум {PCT}\)"},
+        facts=(r"проекти за користење на обновливи извори на енергија",),
+        apr=Apr(rf"{margin}% \+ НРКС, минимум {PCT_ANY}\) \(СВТ {PCT}\)"),
+        segment=CONSUMER,
+        extra=extra,
+        **MKD_LIMIT,
+    )
+
+
+SRB_HOUSING = {
+    "product": "Станбен кредит",
+    "currency": "MKD_EUR",
+    "amount_currency": "MKD",
+    "amount_min": r"Минимален износ ЕУР 5\.000/МКД (\d{3}[.,]\d{3})",
+    "amount_max": rf"Максимален ЕУР 400\.000/МКД {NUM}",
+    "segment": HOUSING,
+}
+SRB_ADMINISTRATION = FeeSpec(
+    "Администрирање", fixed=rf"{NUM},00 денари (?:- )?за администрирање на кредит"
+)
+
+SILK_ROAD_PAGES = (
+    srb_mortgage(
+        "mortgage",
+        "4,38",
+        "клиенти кои примаат плата преку Силк Роуд Банка",
+        "за вработени со плата во банката",
+        SALARY_SECURED,
+    ),
+    srb_mortgage(
+        "mortgage-other-clients",
+        "4,93",
+        "останати клиенти",
+        "за клиенти без плата во банката",
+        ANYONE_SECURED,
+    ),
+    srb_green("green", "4,79", "приматели", "за вработени со плата во банката", SALARY),
+    srb_green(
+        "green-other-clients", "5,29", "неприматели", "за клиенти без плата во банката", ANYONE
+    ),
+    PageSpec(
+        slug="new-clients",
+        url=SRB + "KreditiStanben",
+        rate=rf"нема платежна сметка во Силк Роуд Банка АД Скопје ЕУР {PCT} - фиксна каматна "
+        r"стапка за првите 10 години",
+        later=Later(
+            120,
+            rate=rf"ЕУР {PCT} - варијабилна за останатиот период \(6 мес\.ЕУРИБОР\* \+ 4[.,]338%",
+            least=rf"\(6 мес\.ЕУРИБОР\* \+ 4[.,]338%, минимум {PCT}\)",
+            formula="6-месечен ЕУРИБОР + 4,338 п.п.",
+        ),
+        term=r"Од (\d+) до 300\* месеци/од 5 до 25 години \*По исклучок, максимум (\d+) месеци",
+        fees=(
+            SRB_ADMINISTRATION,
+            FeeSpec("Апликација", fixed=rf"{NUM},00 денари - апликативен надоместок"),
+        ),
+        conditions="За нови клиенти без платежна сметка во банката; до 360 месеци за прв дом за "
+        "сопствено живеење, за другите до 300 месеци; сопствено учество од 10%; плус трошоци за "
+        "проценка",
+        facts=(
+            r"За нов клиент што нема платежна сметка",
+            r"за прво купување/изградба на семејна куќа/стан",
+            r"Сопствено учество Почнувајќи од 10%",
+            r"Трошоци за процена",
+        ),
+        extra=ANYONE_SECURED,
+        **SRB_HOUSING,
+    ),
+    PageSpec(
+        slug="no-life",
+        url=SRB + "KreditiStanben?Cat=KreditiStanben_Part2",
+        rate=rf"За приматели на плата во Банката ЕУР {PCT} - фиксна каматна стапка за првите 10 "
+        r"години без полиса",
+        later=Later(
+            120,
+            least=rf"6 месечен ЕУРИБОР\* \+ 3[.,]404%, минимум {PCT} - варијабилна",
+            formula="6-месечен ЕУРИБОР + 3,404 п.п.",
+        ),
+        term=r"Рок Од (\d+) до (\d+) месеци/од 5 до 30 години",
+        fees=(
+            SRB_ADMINISTRATION,
+            FeeSpec("Апликација", fixed=rf"{NUM},00 денари за разгледување и обработка"),
+        ),
+        conditions="Без животно осигурување; за вработени со плата во банката; сопствено учество "
+        "од 10%",
+        facts=(r"Сопствено учество Почнувајќи од 10%",),
+        extra=SALARY_SECURED,
+        **SRB_HOUSING,
+    ),
+)
+
+# --- Шпаркасе банка ---
+
+SPARKASSE_PAGES = (
+    PageSpec(
+        "youth",
+        "Потрошувачки кредит за млади (наменски)",  # the page gives no ages
+        "https://www.sparkasse.mk/mk/private-clients/krediti/nenamenski-krediti1/"
+        "vibe-on-namenski-kredit-za-mladi",
+        rate=rf"Фиксна каматна стапка {PCT} за целиот период на отплата",
+        term=r"Рок на отплата до (\d+) месеци",
+        amount_min=rf"Максимален износ: {NUM} мкд - ",
+        amount_max=rf"Максимален износ на кредит до {NUM} МКД",
+        fees=(FeeSpec("Проверка во Кредитно биро", fixed=rf"МКБ: {NUM} МКД"),),
+        conditions="По фактура: ИТ-опрема, возачки испит, образование, Work & Travel, апсолвентска "
+        "екскурзија, тротинет или велосипед; без административен трошок и без трошок за апликација",
+        facts=(
+            r"IT Опрема Полагање на возачки испит Образование, дообразување",
+            r"Work&Travel програми Апсолвентски екскурзии За купување на тротинет и велосипед",
+            r"Административен трошок: 0 МКД",
+            r"Трошок за апликација: 0 МКД",
+        ),
+        apr=Apr(
+            rf"вклучено кредитно животно осигурување, СВТ изнесува {PCT}",
+            "500.000 ден. на 60 месеци, со животно осигурување",
+            rate=r"во износ од 500\.000 МКД и со рок на отплата од 60 месеци со фиксна каматна "
+            rf"стапка {PCT}",
+        ),
+        segment=CONSUMER,
+        extra={"secured": False},
+        **MKD_LIMIT,
+    ),
+)
+
+
 def household_sources() -> list[LoanPages]:
     return [
         LoanPages.households("komercijalna", "Комерцијална банка", KOMERCIJALNA_PAGES),
@@ -2179,4 +2577,8 @@ def household_sources() -> list[LoanPages]:
         LoanPages.households("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
         LoanPages.households("stopanska", "Стопанска банка", STOPANSKA_PAGES),
         LoanPages.households("alta", "АЛТА банка", ALTA_PAGES),
+        # ttk.com.mk answers a computer in North Macedonia, but not GitHub's servers.
+        LoanPages.households("ttk", "ТТК банка", TTK_HOUSEHOLD_PAGES, runs_on="local"),
+        LoanPages.households("silk-road", "Силк Роуд Банка", SILK_ROAD_PAGES),
+        LoanPages.households("sparkasse", "Шпаркасе банка", SPARKASSE_PAGES),
     ]

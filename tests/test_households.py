@@ -433,6 +433,29 @@ LOANS = {
         "1000 + 0.85%",
         None,
     ),
+    # ТТК банка
+    "ttk consumer-eco": (4.7, "24m→7.45 stated", 95, 600_000, "600 + 1%", 6.49),
+    "ttk consumer-eco-mortgage": (3.9, "24m→6.55 stated", 180, 3_000_000, "900 + 1.5%", None),
+    "ttk consumer-instant": (6.5, "fixed", 12, 60_000, "600", 9.06),
+    "ttk consumer-invoice": (12.25, "variable", 36, 180_000, "900", 16.89),
+    "ttk consumer-other-clients": (12.25, "variable", 84, 600_000, "800 + 2.8%", 14.83),
+    "ttk housing-other-clients": (4.9, "36m→9.496 stated", 360, 300_000, None, None),
+    # Силк Роуд Банка
+    "silk-road consumer-mortgage": (7.03, "variable", 180, 24_600_000, "4000 + 1000", 7.47),
+    "silk-road consumer-mortgage-other-clients": (
+        7.58,
+        "variable",
+        180,
+        24_600_000,
+        "4000 + 1000",
+        8.06,
+    ),
+    "silk-road consumer-green": (7.44, "variable", 95, 900_000, "800", 7.73),
+    "silk-road consumer-green-other-clients": (7.94, "variable", 95, 900_000, "800", 8.27),
+    "silk-road housing-new-clients": (5.5, "120m→7.5 stated", 360, 24_600_000, "4000 + 1000", None),
+    "silk-road housing-no-life": (3.95, "120m→6 minimum", 360, 24_600_000, "4000 + 1000", None),
+    # Шпаркасе банка
+    "sparkasse consumer-youth": (2.99, "fixed", 60, 500_000, "450", 3.15),
     # TABLE
 }
 
