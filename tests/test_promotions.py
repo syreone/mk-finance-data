@@ -185,6 +185,8 @@ def test_the_refinancing_loan_of_prokredit_is_corrected(store, make_offer):
     assert offer.product == "Потрошувачки кредит за рефинансирање (наменски)"
     assert (offer.rate, offer.amount_max, offer.apr_published) == (5.5, 1_500_000, 6.03)
     assert "најмалку 70%" in offer.conditions and last_day(offer) == date(2027, 1, 31)
+    assert "под 300.000 ден. банката ги применува условите од Пакет 3 (7,2%)" in offer.conditions
+    assert offer.amount_min is None and offer.rate_later is None  # 7,2% is not a later rate
     (rejection,) = read(portal, datetime(2027, 2, 1, 12, tzinfo=UTC)).rejected
     assert "its promotion ended on 31.01.2027" in rejection.problems[0]
 
