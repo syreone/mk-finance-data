@@ -92,7 +92,7 @@
     "offers": 0,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-01T22:27:51Z",
+    "last_success": "2027-01-02T15:56:49Z",
     "error": null
   },
   {
@@ -104,7 +104,7 @@
     "offers": 0,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-01T22:27:51Z",
+    "last_success": "2027-01-02T15:56:49Z",
     "error": null
   },
   {
@@ -116,7 +116,7 @@
     "offers": 261,
     "rejected": 147,
     "skipped": 17,
-    "last_success": "2027-01-01T22:27:51Z",
+    "last_success": "2027-01-02T15:56:49Z",
     "error": null
   },
   {
@@ -128,7 +128,7 @@
     "offers": 164,
     "rejected": 99,
     "skipped": 1,
-    "last_success": "2027-01-01T22:27:51Z",
+    "last_success": "2027-01-02T15:56:49Z",
     "error": null
   },
   {
@@ -188,7 +188,7 @@
     "offers": 19,
     "rejected": 0,
     "skipped": 0,
-    "last_success": "2027-01-01T22:27:51Z",
+    "last_success": "2027-01-02T15:56:49Z",
     "error": null
   }
 ]
