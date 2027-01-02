@@ -105,4 +105,118 @@
 #     conditions:
 #     source_url: https://unibank.mk/mk-MK/pocetna/pravni-lica/krediti-pravni.nspx
 #     checked_at:
+#
+# Household loans on the bank's site, ready to fill in the same way. All six are on one page. A loan
+# for one purpose only needs „(наменски)“ in its name.
+#
+# offers:
+#   # The loan that is applied for online: say so in conditions.
+#   - id: univerzalna-loan-consumer-online
+#     kind: loan
+#     segment: consumer
+#     product: "Потрошувачки кредит (ненаменски)"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+#   # The regular consumer loan.
+#   - id: univerzalna-loan-consumer
+#     kind: loan
+#     segment: consumer
+#     product: "Потрошувачки кредит (ненаменски)"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+#   # The one with a fixed rate.
+#   - id: univerzalna-loan-housing-fixed
+#     kind: loan
+#     segment: housing
+#     product: "Станбен кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+#   # The regular one.
+#   - id: univerzalna-loan-housing
+#     kind: loan
+#     segment: housing
+#     product: "Станбен кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+#   # Backed by a mortgage.
+#   - id: univerzalna-loan-consumer-mortgage
+#     kind: loan
+#     segment: consumer
+#     product: "Хипотекарен потрошувачки кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+#   # Say in conditions what it is for and who gets it.
+#   - id: univerzalna-loan-consumer-uniplus
+#     kind: loan
+#     segment: consumer
+#     product: "УниПлус кредит"
+#     currency:
+#     rate:
+#     rate_qualifier:          # exact, or up_to if the page says "до"
+#     rate_type:
+#     amount_max:
+#     amount_currency:
+#     term_max_months:
+#     fees:
+#     secured:                 # true for a mortgage or a pledge
+#     salary_in_bank:
+#     conditions:
+#     source_url: https://unibank.mk/fizicki-lica/krediti
+#     checked_at:
+
 offers: []
