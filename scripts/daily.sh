@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The daily check of the banks' pages, as the scheduled workflow runs it.
-# НБРМ is read by scripts/local-nbrm.sh.
+# НБРМ, ТТК банка and Силк Роуд Банка are read by scripts/local-nbrm.sh.
 #
 # 1. Dates of confirmed offers, market series and the status files go straight to main.
 # 2. Changed, new and removed offers go to one pull request, which a person merges.

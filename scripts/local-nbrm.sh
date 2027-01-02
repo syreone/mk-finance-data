@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The daily check of НБРМ and ТТК банка, run from the maintainer's computer by a systemd user
-# timer: their servers do not answer GitHub's.
+# The daily check of НБРМ, ТТК банка and Силк Роуд Банка, run from the maintainer's computer by a
+# systemd user timer: their servers do not answer GitHub's.
 #
 # Reads only the sources with runs_on "local", rebuilds the published files and pushes them to
 # main. Changed, new and removed offers are not published: they wait in out/report.md for

@@ -125,10 +125,10 @@ The client reads `robots.txt` first, asks for each page once per run with a paus
 
 | Sources | Read from | When |
 | --- | --- | --- |
-| The banks' own pages and spreadsheets, except ТТК | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
-| НБРМ (nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk) and the loans that are read from ТТК банка's own pages | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
+| The banks' own pages and spreadsheets, except ТТК and Силк Роуд | GitHub Actions, [`daily.yml`](.github/workflows/daily.yml) | Every day at 05:00 UTC |
+| НБРМ (nbstat.nbrm.mk, the exchange rate, sporedi.nbrm.mk) and the loans that are read from the own pages of ТТК банка and Силк Роуд Банка | The maintainer's computer, [`local-nbrm.sh`](scripts/local-nbrm.sh) | Once a day, when the computer is on |
 
-НБРМ's servers answer requests from GitHub's servers with 401 or 403, and ТТК's do not answer them reliably, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
+НБРМ's servers answer requests from GitHub's servers with 401 or 403, ТТК's do not answer them reliably and Силк Роуд's cut off the connection, so the workflow does not ask them. They answer the same client from an ordinary connection. In `meta.json` every source has `runs_on` (`github` or `local`) and `last_success`, the last run that read it.
 
 Anyone can read these sources on their own computer:
 
@@ -144,7 +144,7 @@ This updates the files in your copy and pushes nothing. The answers are saved in
 The daily workflow and the local job take the same steps:
 
 1. **Nothing changed:** the new dates and market series are committed to `main`.
-2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it.
+2. **A rate, fee or condition changed, or an offer appeared or disappeared:** the workflow opens or updates one pull request, "Changes YYYY-MM-DD", with a table of old and new values and links to the sources. Merging it is the review. Until then the API keeps the old value. The request leaves `generated_at` alone, so that it does not conflict with the checks committed in the meantime; after the merge [`after-merge.yml`](.github/workflows/after-merge.yml) sets it. The same workflow rebuilds the published files after any other push to `main` that changed `data/` or the code without rebuilding them; if they are up to date, it does nothing.
    The local job opens no pull request. Its changes are listed in `out/report.md` on that computer, where a person checks them, writes them with `make accept` and commits them.
    If the phrase that proves a loan's purpose is gone from the bank's page, the request names the lost phrase. Merging it publishes the loan without a purpose; if the bank only changed the wording, the phrase in `firm_pages.py` is updated instead.
 3. **A source fails:** its data stays as it was. For a source read on GitHub an issue "Source failing: …" opens; a local one is shown as `failing` in `meta.json`. The issue closes itself when the source answers again. If only some loans of a bank cannot be read, for example because one sentence on a page changed, the others are checked as usual. Those loans are neither removed nor confirmed, and the issue "Loans not read: …" or `meta.json` names them. An institution that vanishes from a source counts as a failure, not as a removal.

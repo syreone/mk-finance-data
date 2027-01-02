@@ -2673,8 +2673,8 @@ def household_sources() -> list[LoanPages]:
         LoanPages.households("prokredit", "ПроКредит банка", PROKREDIT_PAGES),
         LoanPages.households("stopanska", "Стопанска банка", STOPANSKA_PAGES),
         LoanPages.households("alta", "АЛТА банка", ALTA_PAGES),
-        # ttk.com.mk answers a computer in North Macedonia, but not GitHub's servers.
+        # ttk.com.mk and srb.mk answer a computer in North Macedonia, but not GitHub's servers.
         LoanPages.households("ttk", "ТТК банка", TTK_HOUSEHOLD_PAGES, runs_on="local"),
-        LoanPages.households("silk-road", "Силк Роуд Банка", SILK_ROAD_PAGES),
+        LoanPages.households("silk-road", "Силк Роуд Банка", SILK_ROAD_PAGES, runs_on="local"),
         LoanPages.households("sparkasse", "Шпаркасе банка", SPARKASSE_PAGES),
     ]

@@ -1,12 +1,13 @@
 name: After a merge
 
-# Merging "Changes YYYY-MM-DD" publishes new data with the old generated_at. This moves it.
-# The commits of the daily check do not start workflows, and any other push that has already
-# moved the time is left alone.
+# A push that changes data/ or the code can leave v1/ out of date: this rebuilds it. Merging
+# "Changes YYYY-MM-DD" publishes new data with the old generated_at: this moves it.
+# The commits of the daily check and of this workflow do not start workflows, and a push that has
+# already rebuilt everything, such as the local job's, is left alone.
 on:
   push:
     branches: [main]
-    paths: ["v1/**"]
+    paths: ["data/**", "mkfin/**", "v1/**"]
 
 permissions: {}
 
@@ -15,12 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  stamp:
+  rebuild:
     if: github.repository == 'syreone/mk-finance-data'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # commit the new generated_at to main
+      contents: write # commit the rebuilt files to main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
